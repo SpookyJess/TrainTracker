@@ -3,9 +3,10 @@
     "name": "Gym App",
     "slug": "gym-app",
     "version": "1.0.0",
+    "scheme": "traintracker",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
@@ -21,6 +22,6 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-sqlite"]
+    "plugins": ["expo-sqlite", "expo-router", "expo-font", "expo-image"]
   }
 }
