@@ -1,4 +1,7 @@
 /** @jest-environment node */
+import { mkdtempSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { createTestDatabase } from '../testing/testDb';
 import { migrate } from '../migrations';
 import type { SqlDatabase } from '../SqlDatabase';
@@ -262,6 +265,49 @@ describe('workoutRepo', () => {
     expect(w?.routineId).toBeNull();
     expect(w?.exercises).toEqual([]);
     expect(w?.startedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it('after an app restart getActiveWorkout returns the workout with its exercises and sets', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gym-app-test-'));
+    const file = join(dir, 'gym.db');
+    try {
+      const before = createTestDatabase(file);
+      await migrate(before);
+      const a = await seedExercise(before, 'A');
+      const b = await seedExercise(before, 'B');
+      const routineId = await createRoutine(before, 'R');
+      await setRoutineExercises(before, routineId, [item(a, 1), item(b, 1)]);
+      const id = await startWorkout(before, routineId, () => '2026-03-01T10:00:00.000Z');
+      const [weA, weB] = (await getWorkout(before, id))?.exercises.map((e) => e.id) ?? [];
+      const s1 = await addSet(before, weA, { weightKg: 60, reps: 10 });
+      await addSet(before, weA, { kind: 'drop', parentSetId: s1, weightKg: 40, reps: 8 });
+      await addSet(before, weB, { weightKg: 20, reps: 12 });
+      await completeSet(before, s1, () => '2026-03-01T10:05:00.000Z');
+      const expected = await getWorkout(before, id);
+      before.close();
+
+      // "Restart": a new connection to the same file, migrated as on app startup.
+      const after = createTestDatabase(file);
+      await migrate(after);
+      const active = await getActiveWorkout(after);
+      after.close();
+
+      expect(active).toEqual(expected);
+      expect(active?.exercises.map((e) => [e.exerciseId, e.supersetGroup, e.targetSets])).toEqual([
+        [a, 1, 3],
+        [b, 1, 3],
+      ]);
+      expect(active?.exercises.map((e) => e.sets.length)).toEqual([2, 1]);
+      expect(active?.exercises[0].sets[0]).toMatchObject({
+        weightKg: 60,
+        reps: 10,
+        completed: true,
+        completedAt: '2026-03-01T10:05:00.000Z',
+      });
+      expect(active?.exercises[0].sets[1]).toMatchObject({ kind: 'drop', parentSetId: s1 });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('getActiveWorkout returns the unfinished workout, and null after finishing', async () => {
