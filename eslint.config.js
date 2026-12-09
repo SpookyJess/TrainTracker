@@ -14,11 +14,33 @@ const baseRestricted = [
   'react-native/*',
   'expo',
   'expo-*',
+  '@expo/*',
+  '@expo-google-fonts/*',
   '**/ui',
   '**/ui/**',
 ];
 const message =
   'domain, db, backup and library layers must not depend on react, react-native, expo-* or the UI.';
+
+// Services: pure async functions over SqlDatabase (no React, React Native or Expo). They may use
+// src/db, but only src/services/bootstrap.ts may reach the expo-sqlite adapter.
+const servicesFiles = ['src/services/**/*.{ts,tsx}'];
+const expoAdapter = ['**/db/expoSqliteDatabase', '**/db/expoSqliteDatabase.*'];
+const servicesMessage =
+  'services must not depend on react, react-native, expo-* or the UI; only services/bootstrap.ts opens the expo-sqlite database.';
+
+// UI (routes and src/ui): talks to the data only through src/services.
+const uiFiles = ['app/**/*.{ts,tsx}', 'src/ui/**/*.{ts,tsx}'];
+const uiRestricted = [
+  '**/db',
+  '**/db/**',
+  '**/backup',
+  '**/backup/**',
+  'expo-sqlite',
+  'expo-sqlite/*',
+];
+const uiMessage =
+  'The UI must not import src/db, src/backup or expo-sqlite: go through src/services.';
 
 module.exports = [
   { ignores: ['node_modules/', 'dist/', '.expo/', '.superpowers/', 'coverage/', 'docs/'] },
@@ -49,7 +71,7 @@ module.exports = [
     },
   },
   {
-    // The only file allowed to import expo-sqlite (added in a later task).
+    // The only file allowed to import expo-sqlite.
     files: ['src/db/expoSqliteDatabase.ts'],
     rules: {
       'no-restricted-imports': [
@@ -57,5 +79,45 @@ module.exports = [
         { patterns: [{ group: [...baseRestricted, '!expo-sqlite'], message }] },
       ],
     },
+  },
+  {
+    files: servicesFiles,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: [...baseRestricted, ...expoAdapter], message: servicesMessage }] },
+      ],
+    },
+  },
+  {
+    // Opens the database for the app, so it may import the expo-sqlite adapter (not expo-sqlite).
+    files: ['src/services/bootstrap.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: baseRestricted, message: servicesMessage }] },
+      ],
+    },
+  },
+  {
+    files: uiFiles,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: uiRestricted, message: uiMessage }] },
+      ],
+      // Colors come from useTheme(); raw hex values live only in src/ui/theme.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]',
+          message: 'No hardcoded colors: use useTheme().colors (tokens live in src/ui/theme).',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/ui/theme/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
 ];
