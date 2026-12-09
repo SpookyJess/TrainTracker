@@ -266,4 +266,28 @@ describe('backup', () => {
     );
     expect(rows).toHaveLength(2);
   });
+
+  it('rejects wrong value types before touching the database', async () => {
+    const src = await freshDb();
+    await populate(src);
+    const dst = await freshDb();
+    await populate(dst);
+    const before = await snapshot(dst);
+    const cases: [string, string, unknown][] = [
+      ['sets', 'weight_kg', 'abc'],
+      ['sets', 'completed', 7],
+      ['sets', 'id', null],
+      ['workouts', 'started_at', 123],
+      ['sets', 'reps', 1.5],
+      ['settings', 'value', 5],
+    ];
+    for (const [table, col, val] of cases) {
+      const f = JSON.parse(await exportBackup(src)) as {
+        tables: Record<string, Record<string, unknown>[]>;
+      };
+      f.tables[table][0][col] = val;
+      await expectCode(importBackup(dst, JSON.stringify(f)), 'invalid_data');
+      expect(await snapshot(dst)).toEqual(before);
+    }
+  });
 });

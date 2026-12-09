@@ -23,6 +23,82 @@ export class BackupError extends Error {
   }
 }
 
+/**
+ * Column type codes (upper case = NOT NULL, lower case = nullable):
+ * I/i integer, R/r finite real, T/t text, B/b boolean stored as 0 or 1.
+ * NOTE: if a future migration adds a NOT NULL column, backups with an older
+ * schemaVersion need an explicit upgrade path (defaults) before validation.
+ */
+const COLUMN_TYPES: Record<string, Record<string, string>> = {
+  exercises: {
+    id: 'I',
+    slug: 't',
+    name_es: 'T',
+    name_en: 'T',
+    name_search: 'T',
+    type: 'T',
+    muscle_group: 'T',
+    equipment: 't',
+    instructions_es: 't',
+    instructions_en: 't',
+    image_start: 't',
+    image_end: 't',
+    is_custom: 'B',
+  },
+  routines: { id: 'I', name: 'T', created_at: 'T', updated_at: 'T' },
+  routine_exercises: {
+    id: 'I',
+    routine_id: 'I',
+    exercise_id: 'I',
+    position: 'I',
+    superset_group: 'i',
+    target_sets: 'I',
+    rep_min: 'i',
+    rep_max: 'i',
+    target_duration_s: 'i',
+    rest_s: 'i',
+  },
+  workouts: { id: 'I', routine_id: 'i', started_at: 'T', finished_at: 't', notes: 't' },
+  workout_exercises: {
+    id: 'I',
+    workout_id: 'I',
+    exercise_id: 'I',
+    position: 'I',
+    superset_group: 'i',
+    rep_min: 'i',
+    rep_max: 'i',
+    notes: 't',
+  },
+  sets: {
+    id: 'I',
+    workout_exercise_id: 'I',
+    position: 'I',
+    kind: 'T',
+    parent_set_id: 'i',
+    weight_kg: 'r',
+    reps: 'i',
+    duration_s: 'i',
+    distance_m: 'r',
+    completed: 'B',
+    completed_at: 't',
+  },
+  settings: { key: 'T', value: 'T' },
+};
+
+function validValue(code: string, v: unknown): boolean {
+  if (v === null || v === undefined) return code === code.toLowerCase();
+  switch (code.toUpperCase()) {
+    case 'I':
+      return typeof v === 'number' && Number.isInteger(v);
+    case 'R':
+      return typeof v === 'number' && Number.isFinite(v);
+    case 'T':
+      return typeof v === 'string';
+    default:
+      return v === 0 || v === 1;
+  }
+}
+
 /** Parent -> child order (insert order). Deletion uses the reverse. Columns are a fixed whitelist. */
 const TABLES: { name: string; columns: string[] }[] = [
   {
@@ -158,6 +234,11 @@ function parseAndValidate(json: string): BackupFile {
       throw new BackupError('invalid_data', `table ${name} must be an array`);
     for (const row of rows) {
       if (!isRecord(row)) throw new BackupError('invalid_data', `bad row in ${name}`);
+      for (const [col, code] of Object.entries(COLUMN_TYPES[name])) {
+        if (!validValue(code, row[col])) {
+          throw new BackupError('invalid_data', `bad value for ${name}.${col}`);
+        }
+      }
     }
   }
   return data as unknown as BackupFile;
