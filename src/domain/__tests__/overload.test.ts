@@ -324,3 +324,73 @@ describe('suggestNext: time', () => {
     expect(suggestNext('time', history, target, STEP)?.reason).toBe('repeat');
   });
 });
+
+describe('suggestNext: sets without the exercise metric', () => {
+  it('returns null for time history where every duration is null', () => {
+    const history = [
+      session([set({ durationS: null }), set({ durationS: null })]),
+      session([set({ durationS: null })]),
+    ];
+    expect(suggestNext('time', history, target, STEP)).toBeNull();
+  });
+
+  it('skips a metric-less time session and judges only the real one', () => {
+    // without skipping, the empty session would count as one of the last 2
+    const history = [holds([45, 45]), session([set({ durationS: null })]), holds([45, 45])];
+    expect(suggestNext('time', history, target, STEP)).toEqual({
+      weightKg: null,
+      reps: null,
+      durationS: 50,
+      reason: 'increase_time',
+    });
+    const single = [session([set({ durationS: 0 })]), holds([45, 45])];
+    expect(suggestNext('time', single, target, STEP)).toEqual({
+      weightKg: null,
+      reps: null,
+      durationS: 45,
+      reason: 'repeat',
+    });
+  });
+
+  it('returns null (no deload) for weight_reps history where every reps is null', () => {
+    const history = [
+      session([set({ weightKg: 60, reps: null })]),
+      session([set({ weightKg: 60, reps: null })]),
+      session([set({ weightKg: 60, reps: null })]),
+    ];
+    expect(suggestNext('weight_reps', history, target, STEP)).toBeNull();
+  });
+
+  it('judges a mixed time session only on its sets with a duration', () => {
+    const mixed = (): SessionLog => session([set({ durationS: 45 }), set({ durationS: null })]);
+    expect(suggestNext('time', [mixed(), mixed()], target, STEP)).toEqual({
+      weightKg: null,
+      reps: null,
+      durationS: 50,
+      reason: 'increase_time',
+    });
+  });
+
+  it('ignores a set whose weight is NaN', () => {
+    const withNaN = (): SessionLog =>
+      session([
+        set({ weightKg: 60, reps: 12 }),
+        set({ weightKg: Number.NaN, reps: 3 }),
+        set({ weightKg: 60, reps: 12 }),
+      ]);
+    expect(suggestNext('weight_reps', [withNaN(), withNaN()], target, STEP)).toEqual({
+      weightKg: 62.5,
+      reps: 8,
+      durationS: null,
+      reason: 'increase_weight',
+    });
+  });
+
+  it('ignores a bodyweight set whose ballast is NaN', () => {
+    const history = [
+      session([set({ weightKg: Number.NaN, reps: 12 })]),
+      session([set({ weightKg: Number.NaN, reps: 12 })]),
+    ];
+    expect(suggestNext('bodyweight', history, target, STEP)).toBeNull();
+  });
+});

@@ -4,8 +4,11 @@
  * Rules (reused in the README):
  *
  * - Only completed sets of kind "normal" count. Warmups, drop sets and sets that
- *   were not completed are ignored. A session with no such sets is skipped as if
- *   it never happened. With nothing left, there is no suggestion.
+ *   were not completed are ignored. So are sets with no value for the exercise's
+ *   metric (reps for weight + reps and bodyweight, a duration above 0 for timed
+ *   exercises) and weight + reps sets with no valid weight. A session left with
+ *   no counted sets is skipped as if it never happened. With nothing left, there
+ *   is no suggestion.
  * - The reference weight is the heaviest normal set of the last session.
  * - A streak counts consecutive sessions, going back from the last one, done at
  *   the reference weight. A session at any other weight ends the streak.
@@ -58,9 +61,28 @@ export const OVERLOAD_CONFIG = {
   timeStepS: 5,
 } as const;
 
-/** Completed normal sets only: no warmups, no drop sets. */
-function normalSets(log: SessionLog): LoggedSet[] {
-  return workingSets(log.sets).filter((s) => s.kind === 'normal');
+function usable(value: number | null): value is number {
+  return value !== null && Number.isFinite(value) && value >= 0;
+}
+
+/** True when the set has a usable value for the exercise type's metric. */
+function hasMetric(type: ExerciseType, s: LoggedSet): boolean {
+  switch (type) {
+    case 'weight_reps':
+      return usable(s.reps) && usable(s.weightKg);
+    case 'bodyweight':
+      // null ballast means none (0); any other ballast must be usable
+      return usable(s.reps) && (s.weightKg === null || usable(s.weightKg));
+    case 'time':
+      return usable(s.durationS) && s.durationS > 0;
+    case 'cardio':
+      return false;
+  }
+}
+
+/** Completed normal sets (no warmups, no drop sets) that carry the type's metric. */
+function countedSets(type: ExerciseType, log: SessionLog): LoggedSet[] {
+  return workingSets(log.sets).filter((s) => s.kind === 'normal' && hasMetric(type, s));
 }
 
 const weightOf = (s: LoggedSet): number => s.weightKg ?? 0;
@@ -171,7 +193,7 @@ export function suggestNext(
 ): Suggestion | null {
   if (type === 'cardio') return null;
 
-  const sessions = history.map(normalSets).filter((sets) => sets.length > 0);
+  const sessions = history.map((log) => countedSets(type, log)).filter((sets) => sets.length > 0);
   if (sessions.length === 0) return null;
 
   return type === 'time' ? suggestTime(sessions) : suggestReps(type, sessions, target, stepKg);
