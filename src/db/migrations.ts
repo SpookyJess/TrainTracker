@@ -77,6 +77,15 @@ CREATE INDEX idx_sets_workout_exercise ON sets(workout_exercise_id);
 CREATE INDEX idx_workout_exercises_exercise ON workout_exercises(exercise_id);
 CREATE INDEX idx_workouts_started_at ON workouts(started_at);
 `,
+  // 2: muscle lists for the bundled library, and custom exercises start at id 100000 so the
+  // library (ids below 100000) can grow without ever colliding with user data.
+  `
+ALTER TABLE exercises ADD COLUMN primary_muscles TEXT;
+ALTER TABLE exercises ADD COLUMN secondary_muscles TEXT;
+INSERT INTO sqlite_sequence (name, seq)
+  SELECT 'exercises', 99999 WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'exercises');
+UPDATE sqlite_sequence SET seq = 99999 WHERE name = 'exercises' AND seq < 99999;
+`,
 ];
 
 export async function migrate(db: SqlDatabase): Promise<number> {

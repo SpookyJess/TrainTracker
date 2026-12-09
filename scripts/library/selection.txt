@@ -1,0 +1,247 @@
+# id|free-exercise-db id|nombre en español|grupo|tipo (w=peso, b=peso corporal, t=tiempo, c=cardio)
+# Los ids son permanentes: nunca cambiarlos ni reutilizarlos. Los nuevos van al final.
+1|Barbell_Bench_Press_-_Medium_Grip|Press de banca|chest|w
+2|Barbell_Incline_Bench_Press_-_Medium_Grip|Press inclinado con barra|chest|w
+3|Decline_Barbell_Bench_Press|Press declinado con barra|chest|w
+4|Wide-Grip_Barbell_Bench_Press|Press de banca agarre ancho|chest|w
+5|Dumbbell_Bench_Press|Press de banca con mancuernas|chest|w
+6|Incline_Dumbbell_Press|Press inclinado con mancuernas|chest|w
+7|Decline_Dumbbell_Bench_Press|Press declinado con mancuernas|chest|w
+8|Hammer_Grip_Incline_DB_Bench_Press|Press inclinado con mancuernas agarre neutro|chest|w
+9|Dumbbell_Bench_Press_with_Neutral_Grip|Press de banca con mancuernas agarre neutro|chest|w
+10|Dumbbell_Flyes|Aperturas con mancuernas|chest|w
+11|Incline_Dumbbell_Flyes|Aperturas inclinadas con mancuernas|chest|w
+12|Decline_Dumbbell_Flyes|Aperturas declinadas con mancuernas|chest|w
+13|Cable_Crossover|Cruce de poleas|chest|w
+14|Low_Cable_Crossover|Cruce de poleas desde abajo|chest|w
+15|Incline_Cable_Flye|Aperturas inclinadas en polea|chest|w
+16|Flat_Bench_Cable_Flyes|Aperturas en polea en banco plano|chest|w
+17|Butterfly|Contractor de pecho (peck deck)|chest|w
+18|Machine_Bench_Press|Press de pecho en máquina|chest|w
+19|Leverage_Chest_Press|Press de pecho en máquina de palanca|chest|w
+20|Smith_Machine_Bench_Press|Press de banca en multipower|chest|w
+21|Smith_Machine_Incline_Bench_Press|Press inclinado en multipower|chest|w
+22|Cable_Chest_Press|Press de pecho en polea|chest|w
+23|Pushups|Flexiones|chest|b
+24|Push-Up_Wide|Flexiones abiertas|chest|b
+25|Incline_Push-Up|Flexiones inclinadas|chest|b
+26|Decline_Push-Up|Flexiones declinadas|chest|b
+27|Dips_-_Chest_Version|Fondos para pecho|chest|b
+28|Straight-Arm_Dumbbell_Pullover|Pullover con mancuerna|chest|w
+29|Svend_Press|Press Svend con disco|chest|w
+30|Pullups|Dominadas|back|b
+31|Chin-Up|Dominadas supinas|back|b
+32|Band_Assisted_Pull-Up|Dominadas asistidas con banda|back|b
+33|Wide-Grip_Lat_Pulldown|Jalón al pecho agarre ancho|back|w
+34|Close-Grip_Front_Lat_Pulldown|Jalón al pecho agarre estrecho|back|w
+35|V-Bar_Pulldown|Jalón con agarre en V|back|w
+36|Underhand_Cable_Pulldowns|Jalón al pecho agarre supino|back|w
+37|One_Arm_Lat_Pulldown|Jalón a una mano|back|w
+38|Straight-Arm_Pulldown|Pullover en polea alta|back|w
+39|Rope_Straight-Arm_Pulldown|Pullover en polea con cuerda|back|w
+40|Muscle_Up|Muscle up|back|b
+41|Bent_Over_Barbell_Row|Remo con barra|back|w
+42|Reverse_Grip_Bent-Over_Rows|Remo con barra agarre supino|back|w
+43|One-Arm_Dumbbell_Row|Remo con mancuerna a una mano|back|w
+44|Bent_Over_Two-Dumbbell_Row|Remo con dos mancuernas|back|w
+45|Dumbbell_Incline_Row|Remo con mancuernas en banco inclinado|back|w
+46|Seated_Cable_Rows|Remo sentado en polea|back|w
+47|T-Bar_Row_with_Handle|Remo en T|back|w
+48|Lying_T-Bar_Row|Remo en T en máquina|back|w
+49|Leverage_High_Row|Remo alto en máquina|back|w
+50|Leverage_Iso_Row|Remo en máquina de palanca|back|w
+51|Smith_Machine_Bent_Over_Row|Remo en multipower|back|w
+52|Inverted_Row|Remo invertido|back|b
+53|Bent_Over_One-Arm_Long_Bar_Row|Remo con barra en landmine a una mano|back|w
+54|Incline_Bench_Pull|Remo con barra en banco inclinado|back|w
+55|Barbell_Deadlift|Peso muerto|back|w
+56|Rack_Pulls|Peso muerto desde rack|back|w
+57|Deficit_Deadlift|Peso muerto con déficit|back|w
+58|Hyperextensions_Back_Extensions|Hiperextensiones lumbares|back|b
+59|Barbell_Shrug|Encogimientos con barra|back|w
+60|Dumbbell_Shrug|Encogimientos con mancuernas|back|w
+61|Cable_Shrugs|Encogimientos en polea|back|w
+62|Leverage_Shrug|Encogimientos en máquina|back|w
+63|Barbell_Shoulder_Press|Press de hombros con barra|shoulders|w
+64|Standing_Military_Press|Press militar de pie|shoulders|w
+65|Seated_Barbell_Military_Press|Press militar sentado con barra|shoulders|w
+66|Dumbbell_Shoulder_Press|Press de hombros con mancuernas|shoulders|w
+67|Seated_Dumbbell_Press|Press de hombros sentado con mancuernas|shoulders|w
+68|Standing_Dumbbell_Press|Press de hombros de pie con mancuernas|shoulders|w
+69|Arnold_Dumbbell_Press|Press Arnold|shoulders|w
+70|Machine_Shoulder_Military_Press|Press de hombros en máquina|shoulders|w
+71|Leverage_Shoulder_Press|Press de hombros en máquina de palanca|shoulders|w
+72|Smith_Machine_Overhead_Shoulder_Press|Press de hombros en multipower|shoulders|w
+73|Cable_Shoulder_Press|Press de hombros en polea|shoulders|w
+74|Push_Press|Push press|shoulders|w
+75|Side_Lateral_Raise|Elevaciones laterales|shoulders|w
+76|Seated_Side_Lateral_Raise|Elevaciones laterales sentado|shoulders|w
+77|One-Arm_Side_Laterals|Elevación lateral a una mano|shoulders|w
+78|Cable_Seated_Lateral_Raise|Elevaciones laterales en polea sentado|shoulders|w
+79|Standing_Low-Pulley_Deltoid_Raise|Elevación lateral en polea baja|shoulders|w
+80|Lateral_Raise_-_With_Bands|Elevaciones laterales con banda|shoulders|w
+81|Front_Dumbbell_Raise|Elevaciones frontales con mancuernas|shoulders|w
+82|Front_Plate_Raise|Elevación frontal con disco|shoulders|w
+83|Front_Cable_Raise|Elevación frontal en polea|shoulders|w
+84|Reverse_Flyes|Pájaros con mancuernas|shoulders|w
+85|Seated_Bent-Over_Rear_Delt_Raise|Pájaros sentado|shoulders|w
+86|Reverse_Machine_Flyes|Aperturas inversas en máquina|shoulders|w
+87|Cable_Rear_Delt_Fly|Aperturas inversas en polea|shoulders|w
+88|Face_Pull|Face pull|shoulders|w
+89|Upright_Barbell_Row|Remo al mentón con barra|shoulders|w
+90|Standing_Dumbbell_Upright_Row|Remo al mentón con mancuernas|shoulders|w
+91|Upright_Cable_Row|Remo al mentón en polea|shoulders|w
+92|Band_Pull_Apart|Separación de banda|shoulders|w
+93|External_Rotation_with_Cable|Rotación externa en polea|shoulders|w
+94|Handstand_Push-Ups|Flexiones en pino|shoulders|b
+95|Clean_and_Press|Cargada y press|shoulders|w
+96|Barbell_Curl|Curl con barra|biceps|w
+97|EZ-Bar_Curl|Curl con barra Z|biceps|w
+98|Dumbbell_Bicep_Curl|Curl con mancuernas|biceps|w
+99|Dumbbell_Alternate_Bicep_Curl|Curl alterno con mancuernas|biceps|w
+100|Hammer_Curls|Curl martillo|biceps|w
+101|Alternate_Hammer_Curl|Curl martillo alterno|biceps|w
+102|Cross_Body_Hammer_Curl|Curl martillo cruzado|biceps|w
+103|Incline_Dumbbell_Curl|Curl inclinado con mancuernas|biceps|w
+104|Concentration_Curls|Curl concentrado|biceps|w
+105|Preacher_Curl|Curl en banco Scott con barra|biceps|w
+106|One_Arm_Dumbbell_Preacher_Curl|Curl Scott con mancuerna|biceps|w
+107|Machine_Preacher_Curls|Curl Scott en máquina|biceps|w
+108|Machine_Bicep_Curl|Curl de bíceps en máquina|biceps|w
+109|Standing_Biceps_Cable_Curl|Curl de bíceps en polea|biceps|w
+110|Cable_Hammer_Curls_-_Rope_Attachment|Curl martillo en polea con cuerda|biceps|w
+111|High_Cable_Curls|Curl en polea alta|biceps|w
+112|Cable_Preacher_Curl|Curl Scott en polea|biceps|w
+113|Spider_Curl|Curl araña|biceps|w
+114|Drag_Curl|Curl arrastrado|biceps|w
+115|Reverse_Barbell_Curl|Curl inverso con barra|biceps|w
+116|Zottman_Curl|Curl Zottman|biceps|w
+117|Close-Grip_EZ_Bar_Curl|Curl con barra Z agarre estrecho|biceps|w
+118|Palms-Up_Barbell_Wrist_Curl_Over_A_Bench|Curl de muñeca con barra|biceps|w
+119|Palms-Down_Wrist_Curl_Over_A_Bench|Curl de muñeca inverso con barra|biceps|w
+120|Seated_Dumbbell_Palms-Up_Wrist_Curl|Curl de muñeca con mancuernas|biceps|w
+121|Wrist_Roller|Rodillo de muñeca|biceps|w
+122|Plate_Pinch|Pinza con discos|biceps|t
+123|Triceps_Pushdown|Extensión de tríceps en polea|triceps|w
+124|Triceps_Pushdown_-_Rope_Attachment|Extensión de tríceps en polea con cuerda|triceps|w
+125|Triceps_Pushdown_-_V-Bar_Attachment|Extensión de tríceps en polea con barra en V|triceps|w
+126|Reverse_Grip_Triceps_Pushdown|Extensión de tríceps en polea agarre inverso|triceps|w
+127|Cable_One_Arm_Tricep_Extension|Extensión de tríceps a una mano en polea|triceps|w
+128|Triceps_Overhead_Extension_with_Rope|Extensión de tríceps tras nuca con cuerda|triceps|w
+129|EZ-Bar_Skullcrusher|Press francés con barra Z|triceps|w
+130|Lying_Dumbbell_Tricep_Extension|Press francés con mancuernas|triceps|w
+131|Standing_Dumbbell_Triceps_Extension|Extensión de tríceps tras nuca con mancuerna|triceps|w
+132|Seated_Triceps_Press|Extensión de tríceps sentado con mancuerna|triceps|w
+133|Dumbbell_One-Arm_Triceps_Extension|Extensión de tríceps a una mano con mancuerna|triceps|w
+134|Tricep_Dumbbell_Kickback|Patada de tríceps|triceps|w
+135|Close-Grip_Barbell_Bench_Press|Press de banca agarre estrecho|triceps|w
+136|JM_Press|Press JM|triceps|w
+137|Tate_Press|Press Tate|triceps|w
+138|Dips_-_Triceps_Version|Fondos para tríceps|triceps|b
+139|Bench_Dips|Fondos en banco|triceps|b
+140|Parallel_Bar_Dip|Fondos en paralelas|triceps|b
+141|Ring_Dips|Fondos en anillas|triceps|b
+142|Dip_Machine|Fondos en máquina|triceps|w
+143|Machine_Triceps_Extension|Extensión de tríceps en máquina|triceps|w
+144|Push-Ups_-_Close_Triceps_Position|Flexiones cerradas|triceps|b
+145|Floor_Press|Press en el suelo con barra|triceps|w
+146|Dumbbell_Floor_Press|Press en el suelo con mancuernas|triceps|w
+147|Standing_Overhead_Barbell_Triceps_Extension|Extensión de tríceps de pie con barra|triceps|w
+148|Barbell_Squat|Sentadilla con barra|legs|w
+149|Front_Barbell_Squat|Sentadilla frontal|legs|w
+150|Box_Squat|Sentadilla al cajón|legs|w
+151|Wide_Stance_Barbell_Squat|Sentadilla con barra pies abiertos|legs|w
+152|Overhead_Squat|Sentadilla por encima de la cabeza|legs|w
+153|Zercher_Squats|Sentadilla Zercher|legs|w
+154|Goblet_Squat|Sentadilla goblet|legs|w
+155|Dumbbell_Squat|Sentadilla con mancuernas|legs|w
+156|Plie_Dumbbell_Squat|Sentadilla sumo con mancuerna|legs|w
+157|Bodyweight_Squat|Sentadilla sin peso|legs|b
+158|Smith_Machine_Squat|Sentadilla en multipower|legs|w
+159|Hack_Squat|Sentadilla hack en máquina|legs|w
+160|Barbell_Hack_Squat|Sentadilla hack con barra|legs|w
+161|Leg_Press|Prensa de piernas|legs|w
+162|Narrow_Stance_Leg_Press|Prensa de piernas con pies juntos|legs|w
+163|Leg_Extensions|Extensión de cuádriceps|legs|w
+164|Single-Leg_Leg_Extension|Extensión de cuádriceps a una pierna|legs|w
+165|Barbell_Lunge|Zancadas con barra|legs|w
+166|Barbell_Walking_Lunge|Zancadas caminando con barra|legs|w
+167|Dumbbell_Lunges|Zancadas con mancuernas|legs|w
+168|Dumbbell_Rear_Lunge|Zancada atrás con mancuernas|legs|w
+169|Bodyweight_Walking_Lunge|Zancadas caminando sin peso|legs|b
+170|Split_Squat_with_Dumbbells|Sentadilla dividida con mancuernas|legs|w
+171|Smith_Single-Leg_Split_Squat|Sentadilla dividida en multipower|legs|w
+172|Dumbbell_Step_Ups|Subidas al cajón con mancuernas|legs|w
+173|Barbell_Step_Ups|Subidas al cajón con barra|legs|w
+174|Weighted_Sissy_Squat|Sentadilla sissy|legs|w
+175|Trap_Bar_Deadlift|Peso muerto con barra hexagonal|legs|w
+176|Freehand_Jump_Squat|Sentadilla con salto|legs|b
+177|Burpees|Burpees|legs|b
+178|Kettlebell_Pistol_Squat|Sentadilla pistol con kettlebell|legs|w
+179|Romanian_Deadlift|Peso muerto rumano|legs|w
+180|Stiff-Legged_Barbell_Deadlift|Peso muerto con piernas rígidas|legs|w
+181|Stiff-Legged_Dumbbell_Deadlift|Peso muerto rumano con mancuernas|legs|w
+182|Sumo_Deadlift|Peso muerto sumo|legs|w
+183|Good_Morning|Buenos días con barra|legs|w
+184|Lying_Leg_Curls|Curl femoral tumbado|legs|w
+185|Seated_Leg_Curl|Curl femoral sentado|legs|w
+186|Standing_Leg_Curl|Curl femoral de pie|legs|w
+187|Glute_Ham_Raise|Elevación glúteo-femoral en máquina|legs|b
+188|Natural_Glute_Ham_Raise|Curl nórdico|legs|b
+189|Ball_Leg_Curl|Curl femoral con fitball|legs|b
+190|Kettlebell_One-Legged_Deadlift|Peso muerto a una pierna con kettlebell|legs|w
+191|One-Arm_Kettlebell_Swings|Swing con kettlebell a una mano|legs|w
+192|Reverse_Hyperextension|Hiperextensión inversa|legs|w
+193|Power_Clean|Cargada de potencia|legs|w
+194|Clean|Cargada|legs|w
+195|Snatch|Arrancada|legs|w
+196|Barbell_Hip_Thrust|Hip thrust con barra|legs|w
+197|Barbell_Glute_Bridge|Puente de glúteos con barra|legs|w
+198|Butt_Lift_Bridge|Puente de glúteos|legs|b
+199|Single_Leg_Glute_Bridge|Puente de glúteos a una pierna|legs|b
+200|One-Legged_Cable_Kickback|Patada de glúteo en polea|legs|w
+201|Glute_Kickback|Patada de glúteo en el suelo|legs|b
+202|Pull_Through|Pull through en polea|legs|w
+203|Thigh_Abductor|Abductores en máquina|legs|w
+204|Thigh_Adductor|Aductores en máquina|legs|w
+205|Monster_Walk|Paseo lateral con banda|legs|b
+206|Cable_Hip_Adduction|Aducción de cadera en polea|legs|w
+207|Standing_Calf_Raises|Elevación de talones de pie en máquina|legs|w
+208|Seated_Calf_Raise|Elevación de talones sentado|legs|w
+209|Standing_Dumbbell_Calf_Raise|Elevación de talones con mancuernas|legs|w
+210|Calf_Press_On_The_Leg_Press_Machine|Gemelos en prensa|legs|w
+211|Smith_Machine_Calf_Raise|Elevación de talones en multipower|legs|w
+212|Donkey_Calf_Raises|Gemelos tipo burro|legs|w
+213|Plank|Plancha|core|t
+214|Side_Bridge|Plancha lateral|core|t
+215|Crunches|Crunch abdominal|core|b
+216|Sit-Up|Abdominales completos|core|b
+217|Decline_Crunch|Crunch declinado|core|b
+218|Reverse_Crunch|Crunch inverso|core|b
+219|Oblique_Crunches|Crunch oblicuo|core|b
+220|Cross-Body_Crunch|Crunch cruzado|core|b
+221|Cable_Crunch|Crunch en polea|core|w
+222|Ab_Crunch_Machine|Crunch en máquina|core|w
+223|Hanging_Leg_Raise|Elevación de piernas colgado|core|b
+224|Flat_Bench_Lying_Leg_Raise|Elevación de piernas en banco|core|b
+225|Knee_Hip_Raise_On_Parallel_Bars|Elevación de rodillas en paralelas|core|b
+226|Russian_Twist|Giro ruso|core|b
+227|Ab_Roller|Rueda abdominal|core|b
+228|Dead_Bug|Bicho muerto (dead bug)|core|b
+229|Pallof_Press|Press Pallof|core|w
+230|Standing_Cable_Wood_Chop|Leñador en polea|core|w
+231|Dumbbell_Side_Bend|Inclinación lateral con mancuerna|core|w
+232|Air_Bike|Bicicleta abdominal|core|b
+233|Jackknife_Sit-Up|Abdominal en navaja|core|b
+234|Weighted_Crunches|Crunch con peso|core|w
+235|Running_Treadmill|Correr en cinta|cardio|c
+236|Walking_Treadmill|Caminar en cinta|cardio|c
+237|Bicycling_Stationary|Bicicleta estática|cardio|c
+238|Recumbent_Bike|Bicicleta reclinada|cardio|c
+239|Elliptical_Trainer|Elíptica|cardio|c
+240|Rowing_Stationary|Máquina de remo|cardio|c
+241|Stairmaster|Escaladora|cardio|c
+242|Rope_Jumping|Saltar a la comba|cardio|c
+243|Bicycling|Bicicleta al aire libre|cardio|c
+244|Jumping_Jacks|Jumping jacks|cardio|c
+245|Battling_Ropes|Cuerdas de batalla|cardio|t

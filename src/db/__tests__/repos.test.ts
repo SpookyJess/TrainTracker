@@ -5,7 +5,13 @@ import { join } from 'path';
 import { createTestDatabase } from '../testing/testDb';
 import { migrate } from '../migrations';
 import type { SqlDatabase } from '../SqlDatabase';
-import { createCustomExercise, getExercise, listExercises, normalizeSearch } from '../exerciseRepo';
+import {
+  CUSTOM_EXERCISE_ID_START,
+  createCustomExercise,
+  getExercise,
+  listExercises,
+  normalizeSearch,
+} from '../exerciseRepo';
 import {
   createRoutine,
   deleteRoutine,
@@ -122,6 +128,45 @@ describe('exerciseRepo', () => {
     });
     expect((await listExercises(db, { search: 'pendlay' })).map((e) => e.id)).toEqual([id]);
     expect(await getExercise(db, 9999)).toBeNull();
+    expect(id).toBeGreaterThanOrEqual(CUSTOM_EXERCISE_ID_START);
+    expect(ex?.primaryMuscles).toEqual([]);
+  });
+
+  it('treats % and _ in the search as literal text', async () => {
+    const db = await freshDb();
+    const pct = await seedExercise(db, 'Curl 50% rango');
+    const und = await seedExercise(db, 'Remo a_b');
+    await seedExercise(db, 'Curl 500 rango');
+    await seedExercise(db, 'Remo axb');
+    expect((await listExercises(db, { search: '50%' })).map((e) => e.id)).toEqual([pct]);
+    expect((await listExercises(db, { search: 'a_b' })).map((e) => e.id)).toEqual([und]);
+  });
+
+  it('sorts in Spanish alphabetical order (accents ignored, ñ after n)', async () => {
+    const db = await freshDb();
+    for (const name of ['Ñandú', 'Bola', 'Nube', 'Ábaco', 'Oso', 'nata'])
+      await seedExercise(db, name);
+    expect((await listExercises(db)).map((e) => e.nameEs)).toEqual([
+      'Ábaco',
+      'Bola',
+      'nata',
+      'Nube',
+      'Ñandú',
+      'Oso',
+    ]);
+  });
+
+  it('reads library muscle lists', async () => {
+    const db = await freshDb();
+    const id = await seedExercise(db, 'Press');
+    await db.run(
+      `UPDATE exercises SET primary_muscles = 'chest', secondary_muscles = 'triceps,shoulders' WHERE id = ?`,
+      [id],
+    );
+    expect(await getExercise(db, id)).toMatchObject({
+      primaryMuscles: ['chest'],
+      secondaryMuscles: ['triceps', 'shoulders'],
+    });
   });
 });
 
