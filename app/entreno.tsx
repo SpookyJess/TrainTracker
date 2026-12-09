@@ -1,6 +1,6 @@
-import { WorkoutPlaceholderScreen } from '../src/ui/screens/WorkoutPlaceholderScreen';
+import { WorkoutScreen } from '../src/ui/screens/WorkoutScreen';
 
-/** Workout in progress. Provisional screen; Task 5 replaces it. */
+/** Workout in progress. */
 export default function EntrenoRoute() {
-  return <WorkoutPlaceholderScreen />;
+  return <WorkoutScreen />;
 }

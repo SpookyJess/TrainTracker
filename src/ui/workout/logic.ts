@@ -1,0 +1,248 @@
+// Pure helpers for the workout-in-progress screen: display text, the rest countdown, which
+// exercise comes next and the optimistic copies of the view the screen shows before the
+// database answers. No React here, so it is unit tested.
+import type {
+  ExerciseType,
+  PreviousSet,
+  SetAdjustment,
+  SetView,
+  Suggestion,
+  WorkoutExerciseView,
+  WorkoutView,
+} from '../../services';
+import { pickActiveSet } from '../../services/workout';
+import { equipmentLabel, muscleGroupLabel, t } from '../strings';
+
+/** "m:ss", or "h:mm:ss" from one hour. Negative values count as 0. */
+export function formatClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+/** Whole seconds elapsed since `startedAt` (ISO). */
+export function elapsedSeconds(startedAt: string, nowMs: number): number {
+  return Math.max(0, Math.floor((nowMs - Date.parse(startedAt)) / 1000));
+}
+
+/**
+ * Seconds left until `endsAt` (ISO), rounded up so the display reaches 0 exactly at the end.
+ * Always recomputed from the end time, never by counting ticks.
+ */
+export function remainingSeconds(endsAt: string, nowMs: number): number {
+  return Math.max(0, Math.ceil((Date.parse(endsAt) - nowMs) / 1000));
+}
+
+/** Share of the rest still to go, 0..1 (the filled part of the bar). */
+export function restFraction(remainingS: number, totalS: number | null): number {
+  const total = totalS !== null && totalS > 0 ? Math.max(totalS, remainingS) : remainingS;
+  if (total <= 0) return 0;
+  return Math.min(1, Math.max(0, remainingS / total));
+}
+
+/** Spanish decimal: 62.5 -> "62,5"; at most two decimals. */
+export function formatNumber(n: number): string {
+  return String(Math.round(n * 100) / 100).replace('.', ',');
+}
+
+/** A weight for the set rows ("62,5"), or "–" when there is none yet. */
+export function formatWeight(kg: number | null): string {
+  return kg === null ? '–' : formatNumber(kg);
+}
+
+/** Reps ("8") or "–". */
+export function formatReps(reps: number | null): string {
+  return reps === null ? '–' : String(reps);
+}
+
+/** Duration of a set: seconds for timed exercises ("45 s"), minutes for cardio ("20 min"). */
+export function formatDuration(durationS: number | null, type: ExerciseType): string {
+  if (durationS === null) return '–';
+  if (type === 'cardio') return t('workout.minutes', { n: formatNumber(durationS / 60) });
+  return t('workout.seconds', { n: durationS });
+}
+
+/** The "Anterior" column: "60 × 12", "12", "45 s", "20 min" or "–". */
+export function previousLabel(prev: PreviousSet | null, type: ExerciseType): string {
+  if (!prev) return '–';
+  if (type === 'time' || type === 'cardio') return formatDuration(prev.durationS, type);
+  if (prev.reps === null && prev.weightKg === null) return '–';
+  if (type === 'bodyweight' && !prev.weightKg) return formatReps(prev.reps);
+  return `${formatWeight(prev.weightKg)} × ${formatReps(prev.reps)}`;
+}
+
+/**
+ * Labels of the "Serie" column, in order: warmups "C", drops "D", and the other sets numbered
+ * 1, 2, 3... (warmups and drops do not take a number).
+ */
+export function setLabels(sets: Pick<SetView, 'kind'>[]): string[] {
+  let n = 0;
+  return sets.map((s) => {
+    if (s.kind === 'warmup') return t('workout.warmupShort');
+    if (s.kind === 'drop') return t('workout.dropShort');
+    n += 1;
+    return String(n);
+  });
+}
+
+/** Target as text: "8–12", "30 s" or null. */
+function targetText(ex: WorkoutExerciseView): string | null {
+  if (ex.type === 'time' && ex.targets.durationS !== null) {
+    return t('workout.seconds', { n: ex.targets.durationS });
+  }
+  if (ex.targets.repMin !== null && ex.targets.repMax !== null) {
+    return ex.targets.repMin === ex.targets.repMax
+      ? String(ex.targets.repMin)
+      : `${ex.targets.repMin}–${ex.targets.repMax}`;
+  }
+  return null;
+}
+
+/** Subtitle of the current exercise: "Barra · Pecho · objetivo 8–12". */
+export function exerciseSubtitle(ex: WorkoutExerciseView): string {
+  const target = targetText(ex);
+  return [
+    equipmentLabel(ex.equipment),
+    muscleGroupLabel(ex.muscleGroup),
+    target ? t('workout.target', { target }) : null,
+  ]
+    .filter((p): p is string => !!p)
+    .join(' · ');
+}
+
+/** Subtitle of a "Siguiente" row: "3 × 8–12 · Peso corporal", "3 × 10–15 · Superserie". */
+export function nextSubtitle(ex: WorkoutExerciseView): string {
+  const target = targetText(ex);
+  const n = ex.sets.length;
+  const sets = target
+    ? `${n} × ${target}`
+    : n === 1
+      ? t('editor.setsOne')
+      : t('workout.setsCount', { n });
+  const done = ex.sets.filter((s) => s.completed).length;
+  const extra =
+    ex.supersetGroup !== null
+      ? t('workout.superset')
+      : (equipmentLabel(ex.equipment) ?? muscleGroupLabel(ex.muscleGroup));
+  const parts = [sets, extra];
+  if (done > 0) parts.push(t('workout.doneCount', { done, total: ex.sets.length }));
+  return parts.join(' · ');
+}
+
+export type SuggestionDirection = 'up' | 'down' | 'same';
+
+/** The suggestion chip: "Sugerencia: sube a 62,5 kg × 8", with the arrow to draw. */
+export function suggestionText(
+  s: Suggestion,
+  type: ExerciseType,
+): { text: string; direction: SuggestionDirection } {
+  const direction: SuggestionDirection =
+    s.reason === 'deload' ? 'down' : s.reason === 'repeat' ? 'same' : 'up';
+  let what: string;
+  if (type === 'time' || type === 'cardio') {
+    what = formatDuration(s.durationS, type);
+  } else if (s.weightKg !== null && s.weightKg > 0) {
+    what = t('workout.weightTimesReps', {
+      kg: formatNumber(s.weightKg),
+      reps: formatReps(s.reps),
+    });
+  } else {
+    what = t('workout.repsOnly', { reps: formatReps(s.reps) });
+  }
+  const key =
+    direction === 'up'
+      ? 'workout.suggestUp'
+      : direction === 'down'
+        ? 'workout.suggestDown'
+        : 'workout.suggestSame';
+  return { text: t(key, { what }), direction };
+}
+
+/** The exercise shown in the card: the chosen one if it still exists, else the active one. */
+export function currentExerciseId(view: WorkoutView, chosen: number | null): number | null {
+  if (chosen !== null && view.exercises.some((e) => e.workoutExerciseId === chosen)) return chosen;
+  if (view.active) return view.active.workoutExerciseId;
+  const last = view.exercises[view.exercises.length - 1];
+  return last ? last.workoutExerciseId : null;
+}
+
+/** First set of the exercise still to do, or null when all are done. */
+export function firstPendingSet(ex: WorkoutExerciseView): SetView | null {
+  return ex.sets.find((s) => !s.completed) ?? null;
+}
+
+const hasPending = (ex: WorkoutExerciseView) => ex.sets.some((s) => !s.completed);
+
+/**
+ * Which exercise to show after a set of `weId` was completed (`exercises` already include
+ * that completion):
+ * - in a superset, the next member per the superset order (A1, B1, A2...) while the block has
+ *   sets left;
+ * - otherwise the same exercise while it has sets left;
+ * - then the next pending exercise after it (wrapping round to earlier skipped ones);
+ * - when everything is done, the same exercise.
+ */
+export function exerciseAfterComplete(exercises: WorkoutExerciseView[], weId: number): number {
+  const index = exercises.findIndex((e) => e.workoutExerciseId === weId);
+  if (index < 0) return pickActiveSet(exercises)?.workoutExerciseId ?? weId;
+  const ex = exercises[index];
+  const inBlock = (e: WorkoutExerciseView) =>
+    ex.supersetGroup !== null
+      ? e.supersetGroup === ex.supersetGroup
+      : e.workoutExerciseId === ex.workoutExerciseId;
+  const block = exercises.filter(inBlock);
+  const inside = pickActiveSet(block);
+  if (inside) return inside.workoutExerciseId;
+  // Rotate so the exercises after this block come first, then the earlier ones.
+  const lastOfBlock = Math.max(...block.map((e) => exercises.indexOf(e)));
+  const rotated = [...exercises.slice(lastOfBlock + 1), ...exercises.slice(0, lastOfBlock + 1)];
+  const next = pickActiveSet(rotated.filter((e) => !inBlock(e) || hasPending(e)));
+  return next?.workoutExerciseId ?? weId;
+}
+
+function withSets(view: WorkoutView, setId: number, change: (s: SetView) => SetView): WorkoutView {
+  const exercises = view.exercises.map((ex) =>
+    ex.sets.some((s) => s.id === setId)
+      ? { ...ex, sets: ex.sets.map((s) => (s.id === setId ? change(s) : s)) }
+      : ex,
+  );
+  return {
+    ...view,
+    exercises,
+    completedSets: exercises.reduce((n, ex) => n + ex.sets.filter((s) => s.completed).length, 0),
+    active: pickActiveSet(exercises),
+  };
+}
+
+/** Optimistic copy of the view with a set marked done or not done. */
+export function withSetCompleted(
+  view: WorkoutView,
+  setId: number,
+  completed: boolean,
+  nowIso: string,
+): WorkoutView {
+  return withSets(view, setId, (s) => ({
+    ...s,
+    completed,
+    completedAt: completed ? nowIso : null,
+  }));
+}
+
+const bump = (value: number | null, delta: number | undefined, round: (n: number) => number) =>
+  delta === undefined ? value : Math.max(0, round((value ?? 0) + delta));
+
+/** Optimistic copy of the view after a −/+ (same rules as the adjustSet service). */
+export function withSetAdjusted(
+  view: WorkoutView,
+  setId: number,
+  delta: SetAdjustment,
+): WorkoutView {
+  return withSets(view, setId, (s) => ({
+    ...s,
+    weightKg: bump(s.weightKg, delta.weightDeltaKg, (n) => Math.round(n * 100) / 100),
+    reps: bump(s.reps, delta.repsDelta, Math.round),
+    durationS: bump(s.durationS, delta.durationDeltaS, Math.round),
+  }));
+}
