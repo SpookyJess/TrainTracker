@@ -34,8 +34,9 @@ function minOf(values: number[]): number | null {
   return values.length === 0 ? null : Math.min(...values);
 }
 
+/** A set that is not a drop sub-set (see the drop-set convention in types.ts). */
 function isMainSet(s: LoggedSet): boolean {
-  return s.parentSetId === null;
+  return s.kind !== 'drop' && s.parentSetId === null;
 }
 
 /** Primary metric of a set for the given type, or null when not valid. */
@@ -46,7 +47,7 @@ function primaryMetric(type: ExerciseType, s: LoggedSet): number | null {
       return positive(estimate1RM(s.weightKg, s.reps));
     }
     case 'bodyweight':
-      return positive(s.reps);
+      return isMainSet(s) ? positive(s.reps) : null;
     case 'time':
       return positive(s.durationS);
     case 'cardio':
@@ -103,7 +104,7 @@ export function exerciseStats(
         ? maxOf(numbers(main.map((s) => positive(s.weightKg))))
         : null,
     best1RMKg: isWeightReps ? maxOf(numbers(all.map((s) => primaryMetric(type, s)))) : null,
-    maxReps: hasReps ? maxOf(numbers(all.map((s) => positive(s.reps)))) : null,
+    maxReps: hasReps ? maxOf(numbers(main.map((s) => positive(s.reps)))) : null,
     bestDurationS:
       type === 'time' ? maxOf(numbers(all.map((s) => positive(s.durationS)))) : null,
     longestDistanceM:

@@ -22,7 +22,7 @@ function session(date: string, sets: LoggedSet[]): SessionLog {
 describe('workingSets', () => {
   it('excludes warmup and uncompleted sets, keeps drop sets', () => {
     const normal = set({ weightKg: 80, reps: 8 });
-    const drop = set({ kind: 'drop', weightKg: 60, reps: 10 });
+    const drop = set({ kind: 'drop', parentSetId: 1, weightKg: 60, reps: 10 });
     const result = workingSets([
       set({ kind: 'warmup', weightKg: 40, reps: 10 }),
       set({ weightKg: 80, reps: 8, completed: false }),
@@ -85,17 +85,48 @@ describe('exerciseStats', () => {
     expect(exerciseStats('weight_reps', mixed).series).toHaveLength(1);
   });
 
-  it('counts drop sub-sets for volume but not for max weight or 1RM', () => {
+  it('counts drop sub-sets for volume but not for max weight, 1RM or max reps', () => {
+    // Convention: the first set of a drop set is a normal set; only the sub-sets
+    // are kind 'drop' and point to it through parentSetId.
     const history = [
       session('2026-01-01T10:00:00Z', [
-        set({ kind: 'drop', weightKg: 100, reps: 5 }),
+        set({ kind: 'normal', weightKg: 100, reps: 5 }),
         set({ kind: 'drop', parentSetId: 1, weightKg: 120, reps: 10 }),
+        set({ kind: 'drop', parentSetId: 1, weightKg: 60, reps: 12 }),
       ]),
     ];
     const stats = exerciseStats('weight_reps', history);
-    expect(stats.volumeKg).toBe(100 * 5 + 120 * 10);
+    expect(stats.volumeKg).toBe(100 * 5 + 120 * 10 + 60 * 12);
     expect(stats.maxWeightKg).toBe(100);
     expect(stats.best1RMKg).toBeCloseTo(100 * (1 + 5 / 30), 2);
+    expect(stats.maxReps).toBe(5);
+    expect(stats.series.map((p) => p.value)).toEqual([stats.best1RMKg]);
+  });
+
+  it('never treats a drop set as a main set, even before it is linked to its parent', () => {
+    const history = [
+      session('2026-01-01T10:00:00Z', [
+        set({ weightKg: 100, reps: 5 }),
+        set({ kind: 'drop', parentSetId: null, weightKg: 120, reps: 10 }),
+      ]),
+    ];
+    const stats = exerciseStats('weight_reps', history);
+    expect(stats.maxWeightKg).toBe(100);
+    expect(stats.maxReps).toBe(5);
+    expect(stats.best1RMKg).toBeCloseTo(100 * (1 + 5 / 30), 2);
+  });
+
+  it('ignores drop sub-sets for bodyweight max reps and series', () => {
+    const history = [
+      session('2026-01-01T10:00:00Z', [
+        set({ weightKg: 10, reps: 8 }),
+        set({ kind: 'drop', parentSetId: 1, weightKg: 0, reps: 15 }),
+      ]),
+    ];
+    const stats = exerciseStats('bodyweight', history);
+    expect(stats.maxReps).toBe(8);
+    expect(stats.maxWeightKg).toBe(10);
+    expect(stats.series.map((p) => p.value)).toEqual([8]);
   });
 
   it('computes bodyweight stats', () => {
@@ -188,6 +219,21 @@ describe('isPersonalRecord', () => {
     const t = [session('2026-01-01T10:00:00Z', [set({ durationS: 45 })])];
     expect(isPersonalRecord('time', t, set({ durationS: 60 }))).toBe(true);
     expect(isPersonalRecord('time', t, set({ durationS: 40 }))).toBe(false);
+
+    const bwDrop = [
+      session('2026-01-01T10:00:00Z', [
+        set({ weightKg: 0, reps: 10 }),
+        set({ kind: 'drop', parentSetId: 1, weightKg: 0, reps: 14 }),
+      ]),
+    ];
+    expect(isPersonalRecord('bodyweight', bwDrop, set({ weightKg: 0, reps: 11 }))).toBe(true);
+    expect(
+      isPersonalRecord(
+        'bodyweight',
+        bw,
+        set({ kind: 'drop', parentSetId: 1, weightKg: 0, reps: 20 }),
+      ),
+    ).toBe(false);
 
     const c = [session('2026-01-01T10:00:00Z', [set({ distanceM: 5000 })])];
     expect(isPersonalRecord('cardio', c, set({ distanceM: 6000 }))).toBe(true);

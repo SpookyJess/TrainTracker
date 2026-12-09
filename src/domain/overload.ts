@@ -3,8 +3,9 @@
  *
  * Rules (reused in the README):
  *
- * - Only completed sets of kind "normal" count. Warmups, drop sets and sets that
- *   were not completed are ignored. So are sets with no value for the exercise's
+ * - Only completed sets of kind "normal" count (the first set of a drop set is a
+ *   normal set, see types.ts). Warmups, drop sub-sets and sets that were not
+ *   completed are ignored. So are sets with no value for the exercise's
  *   metric (reps for weight + reps and bodyweight, a duration above 0 for timed
  *   exercises) and weight + reps sets with no valid weight. A session left with
  *   no counted sets is skipped as if it never happened. With nothing left, there
@@ -80,7 +81,7 @@ function hasMetric(type: ExerciseType, s: LoggedSet): boolean {
   }
 }
 
-/** Completed normal sets (no warmups, no drop sets) that carry the type's metric. */
+/** Completed normal sets (no warmups, no drop sub-sets) that carry the type's metric. */
 function countedSets(type: ExerciseType, log: SessionLog): LoggedSet[] {
   return workingSets(log.sets).filter((s) => s.kind === 'normal' && hasMetric(type, s));
 }

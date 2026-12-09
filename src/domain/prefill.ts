@@ -3,10 +3,12 @@
  * set can be logged with a single tap.
  *
  * - With a previous session, all its sets are copied (kind and metrics kept,
- *   `completed` false). Drop sets keep their kind but lose `parentSetId`: the old
- *   row ids mean nothing for new sets, the service layer re-links them.
+ *   `completed` false). Drop sub-sets (kind `drop`, see types.ts) keep their kind
+ *   but lose `parentSetId`: the old row ids mean nothing for new sets, the service
+ *   layer re-links them to the new first set of the drop set.
  * - With a suggestion, every copied normal set takes the suggestion's non-null
- *   fields. Warmup and drop sets are left as they were.
+ *   fields; this includes the first set of a drop set, which is a normal set.
+ *   Warmup sets and drop sub-sets are left as they were.
  * - If the previous session has fewer normal sets than `targetSets`, copies of the
  *   last normal set (suggestion applied) are appended. Sets are never removed.
  * - Without a previous session, `targetSets` empty normal sets are returned (with
