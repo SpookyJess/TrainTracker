@@ -1,0 +1,113 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-09T22:13:17Z"
+  },
+  "title": "TrainTracker — Direcciones de estilo",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 900,
+      "h": 1060,
+      "title": "A · Grafito y lima"
+    },
+    "DireccionB.dc.html": {
+      "x": 980,
+      "y": 0,
+      "w": 900,
+      "h": 1060,
+      "title": "B · Azul pizarra"
+    },
+    "DireccionC.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 900,
+      "h": 1060,
+      "title": "C · Naranja deportivo"
+    },
+    "Inicio.dc.html": {
+      "x": 0,
+      "y": 1400,
+      "w": 900,
+      "h": 1060,
+      "title": "Inicio"
+    },
+    "Rutinas.dc.html": {
+      "x": 980,
+      "y": 1400,
+      "w": 900,
+      "h": 1060,
+      "title": "Rutinas"
+    },
+    "EditarRutina.dc.html": {
+      "x": 1960,
+      "y": 1400,
+      "w": 900,
+      "h": 1060,
+      "title": "Editar rutina"
+    },
+    "ElegirEjercicio.dc.html": {
+      "x": 2940,
+      "y": 1400,
+      "w": 900,
+      "h": 1060,
+      "title": "Elegir ejercicios"
+    },
+    "Historial.dc.html": {
+      "x": 0,
+      "y": 2580,
+      "w": 900,
+      "h": 1060,
+      "title": "Historial"
+    },
+    "Estadisticas.dc.html": {
+      "x": 980,
+      "y": 2580,
+      "w": 900,
+      "h": 1060,
+      "title": "Estadísticas de un ejercicio"
+    },
+    "FichaEjercicio.dc.html": {
+      "x": 1960,
+      "y": 2580,
+      "w": 900,
+      "h": 1060,
+      "title": "Ficha de ejercicio"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "DireccionB.dc.html",
+    "DireccionC.dc.html",
+    "Inicio.dc.html",
+    "Rutinas.dc.html",
+    "EditarRutina.dc.html",
+    "ElegirEjercicio.dc.html",
+    "Historial.dc.html",
+    "Estadisticas.dc.html",
+    "FichaEjercicio.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -300,
+      "text": "TrainTracker · 3 estilos para el entreno en curso",
+      "kind": "title1",
+      "maxW": 2860
+    },
+    "t2": {
+      "x": 0,
+      "y": 1120,
+      "text": "Grafito y lima · resto de pantallas",
+      "kind": "title1",
+      "maxW": 3840
+    }
+  },
+  "designSystems": []
+}

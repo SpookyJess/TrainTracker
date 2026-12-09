@@ -16,7 +16,7 @@ const message =
   'domain, db and backup layers must not depend on react, react-native, expo-* or the UI.';
 
 module.exports = [
-  { ignores: ['node_modules/', 'dist/', '.expo/', '.superpowers/', 'coverage/'] },
+  { ignores: ['node_modules/', 'dist/', '.expo/', '.superpowers/', 'coverage/', 'docs/'] },
   ...expoConfig,
   prettierConfig,
   {

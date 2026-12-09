@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio — TrainTracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+button{cursor:pointer}
+input::placeholder{color:inherit;opacity:1}
+a{color:#666}a:hover{color:#333}
+</style>
+</helmet>
+<div style="width: 900px; box-sizing: border-box; padding: 40px; background: #FFFFFF; font-family: 'Inter', sans-serif; color: #111111; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700">Inicio</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: #55554F; max-width: 760px">Abrir la app y empezar a entrenar en un toque: la rutina que toca hoy, arriba y en grande.</p>
+</div>
+<div style="display: flex; gap: 40px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600; color: #55554F">{{t.name}}</span>
+<div style="width: 390px; height: 844px; box-sizing: border-box; border-radius: 44px; overflow: hidden; border: 1px solid {{t.border}}; background: {{t.bg}}; color: {{t.text}}; font-family: 'Inter', sans-serif; display: flex; flex-direction: column">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 28px 20px 8px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: {{t.muted}}">Miércoles, 9 de diciembre</span><h2 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15">Inicio</h2></div>
+</div>
+<div style="padding: 8px 16px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="padding: 16px; border-radius: 14px; background: {{t.surface}}; border: 1px solid {{t.border}}; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{t.muted}}">Hoy toca</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 24px; font-weight: 700">Pecho y tríceps</span><span style="font-size: 14px; color: {{t.muted}}">6 ejercicios · unos 55 min · última vez hace 7 días</span></div>
+<button style="height: 52px; border: 0; border-radius: 12px; background: {{t.accent}}; color: {{t.onAccent}}; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700"><span style="display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></svg>Empezar entreno</span></button>
+<button style="height: 48px; border: 1px solid {{t.border}}; border-radius: 12px; background: transparent; color: {{t.text}}; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600">Entreno libre</button></div>
+<div style="padding: 16px; border-radius: 14px; background: {{t.surface}}; border: 1px solid {{t.border}}; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{t.muted}}">Esta semana</span><span style="font-size: 13px; color: {{t.muted}}">3 de 4 entrenos</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{t.week}}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="font-size: 12px; color: {{t.muted}}">{{d.l}}</span><span style="width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: {{d.bg}}; color: {{d.fg}}; outline: {{d.ring}}">{{d.n}}</span></div>
+</sc-for>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{t.muted}}">Otras rutinas</span>
+<button style="min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border: 1px solid {{t.border}}; border-radius: 14px; background: {{t.surface}}; color: {{t.text}}; font-family: 'Inter', sans-serif; text-align: left">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Espalda y bíceps</span><span style="font-size: 13px; color: {{t.muted}}">7 ejercicios · hace 5 días</span></span>
+<span style="color: {{t.muted}}; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+</button>
+<button style="min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border: 1px solid {{t.border}}; border-radius: 14px; background: {{t.surface}}; color: {{t.text}}; font-family: 'Inter', sans-serif; text-align: left">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Pierna</span><span style="font-size: 13px; color: {{t.muted}}">6 ejercicios · hace 1 día</span></span>
+<span style="color: {{t.muted}}; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+</button>
+<button style="min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border: 1px solid {{t.border}}; border-radius: 14px; background: {{t.surface}}; color: {{t.text}}; font-family: 'Inter', sans-serif; text-align: left">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Hombro y core</span><span style="font-size: 13px; color: {{t.muted}}">5 ejercicios · hace 3 días</span></span>
+<span style="color: {{t.muted}}; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+</button>
+</div>
+</div>
+<nav aria-label="Navegación principal" style="margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 8px 22px; border-top: 1px solid {{t.border}}; background: {{t.surface}}">
+<button aria-current="page" style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: {{t.text}}; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700"><span style="display: flex; padding: 3px 14px; border-radius: 999px; background: {{t.accent}}; color: {{t.onAccent}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span>Inicio</button>
+<button style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: {{t.muted}}; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500"><span style="display: flex; padding: 3px 14px; border-radius: 999px; background: transparent; color: inherit"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Rutinas</button>
+<button style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: {{t.muted}}; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500"><span style="display: flex; padding: 3px 14px; border-radius: 999px; background: transparent; color: inherit"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>Historial</button>
+<button style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: {{t.muted}}; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500"><span style="display: flex; padding: 3px 14px; border-radius: 999px; background: transparent; color: inherit"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Perfil</button>
+</nav>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() {
+const make = (t) => {
+const p = t;
+const week = [['L',7,1],['M',8,1],['X',9,2],['J',10,0],['V',11,0],['S',12,0],['D',13,0]].map(([l,n,s]) => ({ l, n,
+  bg: s === 1 ? p.accent : 'transparent', fg: s === 1 ? p.onAccent : p.text, ring: s === 2 ? '2px solid ' + p.text : 'none' }));
+const routines = [
+  { name: 'Pecho y tríceps', meta: '6 ejercicios · Pecho, tríceps', last: 'Hoy' },
+  { name: 'Espalda y bíceps', meta: '7 ejercicios · Espalda, bíceps', last: 'Hace 4 días' },
+  { name: 'Pierna', meta: '6 ejercicios · Cuádriceps, femoral, glúteo', last: 'Ayer' },
+  { name: 'Hombro y core', meta: '5 ejercicios · Hombro, abdomen', last: 'Hace 6 días' }
+];
+const muscles = ['Pecho','Espalda','Pierna','Hombro','Bíceps','Tríceps','Core','Cardio'].map((l) => ({ l,
+  bg: l === 'Pecho' ? p.text : p.surface, fg: l === 'Pecho' ? p.bg : p.text, border: l === 'Pecho' ? p.text : p.border }));
+const exercises = [
+  ['Press de banca','Barra',true],['Press inclinado con mancuernas','Mancuernas',true],['Aperturas en polea','Polea',false],
+  ['Fondos en paralelas','Peso corporal',false],['Press declinado','Barra',false],['Flexiones','Peso corporal',false]
+].map(([name, sub, on]) => ({ name, sub, border: on ? p.text : p.border, checkBg: on ? p.accent : 'transparent', checkBorder: on ? p.accent : p.border }));
+const trained = [1, 3, 5, 8, 9];
+const days = [];
+for (let i = 0; i < 1; i++) days.push({ n: '', bg: 'transparent', fg: p.text, ring: 'none', weight: 500 });
+for (let n = 1; n <= 31; n++) {
+  const on = trained.includes(n);
+  days.push({ n: String(n), bg: on ? p.accent : 'transparent', fg: on ? p.onAccent : (n > 9 ? p.muted : p.text),
+    ring: n === 9 ? '2px solid ' + p.text : 'none', weight: on ? 700 : 500 });
+}
+while (days.length < 35) days.push({ n: '', bg: 'transparent', fg: p.text, ring: 'none', weight: 500 });
+const records = [{ l: 'Peso máx.', v: '85 kg' }, { l: 'Mejor serie', v: '80 × 8' }, { l: 'Volumen', v: '2.010 kg' }];
+const sessions = [['Mié 9 dic','62,5 × 8 · 8 · 7'],['Mié 2 dic','60 × 12 · 12 · 11'],['Jue 26 nov','60 × 11 · 10 · 10']]
+  .map(([d, v], i) => ({ d, v, sep: i ? '1px solid ' + p.border : '0' }));
+const ranges = [['Fuerza','1–5 reps'],['Hipertrofia','6–12 reps'],['Resistencia','12 o más']]
+  .map(([l, v], i) => ({ l, v, sep: i ? '1px solid ' + p.border : '0' }));
+return { ...p, week, routines, muscles, exercises, weekdays: ['L','M','X','J','V','S','D'], days, records, sessions, ranges };
+};
+return { themes: [make({"name":"Claro","bg":"#F4F4F2","surface":"#FFFFFF","surface2":"#ECECE8","text":"#111111","muted":"#5C5C58","border":"#E2E2DD","accent":"#C8F031","onAccent":"#111111","tint":"#EEF9C8"}), make({"name":"Oscuro","bg":"#0E0E0F","surface":"#19191B","surface2":"#232326","text":"#F2F2F0","muted":"#A1A19C","border":"#2C2C30","accent":"#C8F031","onAccent":"#111111","tint":"#2A3312"})] };
+}
+}
+</script>
+</body>
+</html>
