@@ -102,77 +102,19 @@ function validValue(code: string, v: unknown): boolean {
   }
 }
 
-/** Parent -> child order (insert order). Deletion uses the reverse. Columns are a fixed whitelist. */
+/**
+ * Parent -> child order (insert order). Deletion uses the reverse. Each table's columns are
+ * a fixed whitelist: the keys of its COLUMN_TYPES entry, in that order.
+ */
 const TABLES: { name: string; columns: string[] }[] = [
-  {
-    name: 'exercises',
-    columns: [
-      'id',
-      'slug',
-      'name_es',
-      'name_en',
-      'name_search',
-      'type',
-      'muscle_group',
-      'equipment',
-      'instructions_es',
-      'instructions_en',
-      'image_start',
-      'image_end',
-      'is_custom',
-    ],
-  },
-  { name: 'routines', columns: ['id', 'name', 'created_at', 'updated_at'] },
-  {
-    name: 'routine_exercises',
-    columns: [
-      'id',
-      'routine_id',
-      'exercise_id',
-      'position',
-      'superset_group',
-      'target_sets',
-      'rep_min',
-      'rep_max',
-      'target_duration_s',
-      'rest_s',
-    ],
-  },
-  { name: 'workouts', columns: ['id', 'routine_id', 'started_at', 'finished_at', 'notes'] },
-  {
-    name: 'workout_exercises',
-    columns: [
-      'id',
-      'workout_id',
-      'exercise_id',
-      'position',
-      'superset_group',
-      'target_sets',
-      'rep_min',
-      'rep_max',
-      'target_duration_s',
-      'rest_s',
-      'notes',
-    ],
-  },
-  {
-    name: 'sets',
-    columns: [
-      'id',
-      'workout_exercise_id',
-      'position',
-      'kind',
-      'parent_set_id',
-      'weight_kg',
-      'reps',
-      'duration_s',
-      'distance_m',
-      'completed',
-      'completed_at',
-    ],
-  },
-  { name: 'settings', columns: ['key', 'value'] },
-];
+  'exercises',
+  'routines',
+  'routine_exercises',
+  'workouts',
+  'workout_exercises',
+  'sets',
+  'settings',
+].map((name) => ({ name, columns: Object.keys(COLUMN_TYPES[name]) }));
 
 const TABLE_NAMES = TABLES.map((t) => t.name);
 
