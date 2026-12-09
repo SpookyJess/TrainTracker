@@ -61,9 +61,8 @@ export interface NewSet {
   distanceM?: number | null;
 }
 
-export interface SetPatch extends NewSet {
-  completed?: boolean;
-}
+/** Editable set fields. Completion is changed only through completeSet / uncompleteSet. */
+export type SetPatch = NewSet;
 
 interface WorkoutRow {
   id: number;
@@ -306,7 +305,6 @@ const PATCH_COLUMNS: Record<keyof SetPatch, string> = {
   reps: 'reps',
   durationS: 'duration_s',
   distanceM: 'distance_m',
-  completed: 'completed',
 };
 
 /** Updates only the fields present in the patch. */
@@ -317,18 +315,24 @@ export async function updateSet(db: SqlDatabase, setId: number, patch: SetPatch)
     const value = patch[key];
     if (value === undefined) continue;
     assignments.push(`${PATCH_COLUMNS[key]} = ?`);
-    params.push(key === 'completed' ? (value ? 1 : 0) : value);
+    params.push(value);
   }
   if (assignments.length === 0) return;
   await db.run(`UPDATE sets SET ${assignments.join(', ')} WHERE id = ?`, [...params, setId]);
 }
 
+/** Marks a set as completed at `now()`. The only way to complete a set. */
 export async function completeSet(
   db: SqlDatabase,
   setId: number,
   now: () => string = defaultNow,
 ): Promise<void> {
   await db.run('UPDATE sets SET completed = 1, completed_at = ? WHERE id = ?', [now(), setId]);
+}
+
+/** Marks a set as not completed and clears its completion time. */
+export async function uncompleteSet(db: SqlDatabase, setId: number): Promise<void> {
+  await db.run('UPDATE sets SET completed = 0, completed_at = NULL WHERE id = ?', [setId]);
 }
 
 export async function deleteSet(db: SqlDatabase, setId: number): Promise<void> {

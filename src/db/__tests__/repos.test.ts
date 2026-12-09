@@ -31,6 +31,7 @@ import {
   removeWorkoutExercise,
   reorderWorkoutExercises,
   startWorkout,
+  uncompleteSet,
   updateSet,
 } from '../workoutRepo';
 import { getSetting, setSetting } from '../settingsRepo';
@@ -333,6 +334,26 @@ describe('workoutRepo', () => {
     const set = (await getWorkout(db, id))?.exercises[0].sets[0];
     expect(set).toMatchObject({ weightKg: 60, reps: 8 });
     await updateSet(db, s, {});
+  });
+
+  it('only completeSet completes a set; uncompleteSet clears completed and completed_at', async () => {
+    const db = await freshDb();
+    const a = await seedExercise(db, 'A');
+    const id = await startWorkout(db, null);
+    const weId = await addWorkoutExercise(db, id, a);
+    const s = await addSet(db, weId, { weightKg: 60, reps: 10 });
+    // @ts-expect-error `completed` is not part of SetPatch: use completeSet / uncompleteSet.
+    await updateSet(db, s, { completed: true });
+    let set = (await getWorkout(db, id))?.exercises[0].sets[0];
+    expect(set).toMatchObject({ completed: false, completedAt: null });
+
+    await completeSet(db, s, () => '2026-03-01T10:05:00.000Z');
+    set = (await getWorkout(db, id))?.exercises[0].sets[0];
+    expect(set).toMatchObject({ completed: true, completedAt: '2026-03-01T10:05:00.000Z' });
+
+    await uncompleteSet(db, s);
+    set = (await getWorkout(db, id))?.exercises[0].sets[0];
+    expect(set).toMatchObject({ completed: false, completedAt: null, weightKg: 60, reps: 10 });
   });
 
   it('getWorkout returns null for an unknown id', async () => {
