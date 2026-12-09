@@ -31,6 +31,8 @@ export async function syncLibrary(
 
   await db.transaction(async () => {
     for (const e of entries) {
+      // Free the slug if another row holds it (e.g. a source re-added under a new id).
+      await db.run('UPDATE exercises SET slug = NULL WHERE slug = ? AND id <> ?', [e.slug, e.id]);
       await db.run(
         `INSERT INTO exercises (id, slug, name_es, name_en, name_search, type, muscle_group,
            equipment, instructions_es, instructions_en, image_start, image_end,

@@ -144,14 +144,16 @@ describe('exerciseRepo', () => {
 
   it('sorts in Spanish alphabetical order (accents ignored, ñ after n)', async () => {
     const db = await freshDb();
-    for (const name of ['Ñandú', 'Bola', 'Nube', 'Ábaco', 'Oso', 'nata'])
+    for (const name of ['Ñandú', 'Bola', 'Nube', 'Ábaco', 'Oso', 'nata', 'Eco', 'Ébano'])
       await seedExercise(db, name);
     expect((await listExercises(db)).map((e) => e.nameEs)).toEqual([
       'Ábaco',
       'Bola',
+      'Ébano',
+      'Eco',
       'nata',
       'Nube',
-      'Ñandú',
+      'Ñandú',
       'Oso',
     ]);
   });

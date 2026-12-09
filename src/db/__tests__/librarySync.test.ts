@@ -103,4 +103,12 @@ describe('syncLibrary', () => {
     await expect(syncLibrary(db, [entry(1, 'X')], 1)).rejects.toThrow(/reserved/);
     expect(await getSetting(db, LIBRARY_VERSION_KEY, null)).toBeNull();
   });
+
+  it('moves a slug to its new id instead of failing', async () => {
+    const db = await freshDb();
+    await syncLibrary(db, [entry(5, 'A', { slug: 'Same' })], 1);
+    expect(await syncLibrary(db, [entry(250, 'A', { slug: 'Same' })], 2)).toBe(true);
+    expect(await getExercise(db, 250)).toMatchObject({ slug: 'Same' });
+    expect(await getExercise(db, 5)).toMatchObject({ slug: null });
+  });
 });

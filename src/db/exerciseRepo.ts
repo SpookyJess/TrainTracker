@@ -86,7 +86,12 @@ export function normalizeSearch(text: string): string {
  * ('{' is the character right after 'z').
  */
 export function spanishSortKey(text: string): string {
-  return text.toLowerCase().replace(/ñ/g, 'n{').normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return text
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/ñ/g, 'n{')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
 }
 
 export async function listExercises(
