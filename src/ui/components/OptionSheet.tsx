@@ -1,4 +1,5 @@
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../strings';
@@ -12,6 +13,11 @@ export interface SheetOption {
   /** Shows a check (the current choice). */
   selected?: boolean;
   disabled?: boolean;
+  /**
+   * Run the action only once the sheet has finished closing (e.g. before navigating, so the
+   * next screen does not open under a fading sheet). Other actions run right away.
+   */
+  afterClose?: boolean;
 }
 
 export interface OptionSheetProps {
@@ -21,15 +27,46 @@ export interface OptionSheetProps {
   onClose: () => void;
 }
 
+/** Fallback wait for the fade-out where Modal has no onDismiss (Android). */
+const CLOSE_MS = 250;
+
 /**
- * Bottom sheet with a list of options and Cancelar. Picking an option closes the sheet and then
- * runs its action. Used for the editor's rep ranges and the exercise menu.
+ * Bottom sheet with a list of options and Cancelar. Picking an option closes the sheet and
+ * runs its action (after the close for `afterClose` options). Used for the editor's rep ranges
+ * and the exercise menu. While fading out it keeps showing the last content it had open.
  */
 export function OptionSheet({ visible, title, options, onClose }: OptionSheetProps) {
   const { colors, radius, space, font, minTouch } = useTheme();
   const insets = useSafeAreaInsets();
+  const [shown, setShown] = useState({ title, options });
+  if (visible && (shown.title !== title || shown.options !== options)) {
+    setShown({ title, options });
+  }
+  const content = visible ? { title, options } : shown;
+
+  const pending = useRef<(() => void) | null>(null);
+  const runPending = () => {
+    const action = pending.current;
+    pending.current = null;
+    action?.();
+  };
+  useEffect(() => {
+    if (visible || Platform.OS === 'ios') return;
+    const timer = setTimeout(() => {
+      const action = pending.current;
+      pending.current = null;
+      action?.();
+    }, CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [visible]);
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      onDismiss={runPending}
+    >
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessibilityRole="button"
@@ -56,13 +93,13 @@ export function OptionSheet({ visible, title, options, onClose }: OptionSheetPro
             maxHeight: '80%',
           }}
         >
-          {title ? (
+          {content.title ? (
             <Text variant="label" accessibilityRole="header" style={{ paddingVertical: space.sm }}>
-              {title}
+              {content.title}
             </Text>
           ) : null}
           <ScrollView contentContainerStyle={{ gap: space.xs }}>
-            {options.map((o) => (
+            {content.options.map((o) => (
               <Pressable
                 key={o.label}
                 accessibilityRole="button"
@@ -70,8 +107,9 @@ export function OptionSheet({ visible, title, options, onClose }: OptionSheetPro
                 accessibilityState={{ selected: !!o.selected, disabled: !!o.disabled }}
                 disabled={o.disabled}
                 onPress={() => {
+                  if (o.afterClose) pending.current = o.onPress;
                   onClose();
-                  o.onPress();
+                  if (!o.afterClose) o.onPress();
                 }}
                 style={({ pressed }) => ({
                   minHeight: minTouch + 4,

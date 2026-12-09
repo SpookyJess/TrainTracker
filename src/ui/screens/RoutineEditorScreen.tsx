@@ -1,5 +1,5 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useFocusEffect, usePreventRemove, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, TextInput, View } from 'react-native';
 
 import type { RoutineEditorItem } from '../../services';
@@ -43,6 +43,28 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
   const [request] = useState(newPickerRequest);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [saving, setSaving] = useState(false);
+  // Synchronous guard: a double tap on Guardar must not create the routine twice.
+  const savingRef = useRef(false);
+
+  // Unsaved changes: Cancelar, Android back and the iOS swipe all ask before leaving.
+  const disablePrevention = usePreventRemove(editor.dirty, ({ repeat }) => {
+    Alert.alert(t('editor.discardTitle'), undefined, [
+      { text: t('editor.keepEditing'), style: 'cancel' },
+      {
+        text: t('editor.discardConfirm'),
+        style: 'destructive',
+        onPress: () => {
+          editor.discard();
+          repeat();
+        },
+      },
+    ]);
+  });
+  /** Leaves without the unsaved-changes prompt (after saving or deleting). */
+  const leave = () => {
+    disablePrevention();
+    router.back();
+  };
 
   // Exercises chosen in the picker arrive when this screen regains focus.
   useFocusEffect(
@@ -57,26 +79,21 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
   );
 
   const isNew = routeId === 'nueva';
-  const close = () => {
-    if (!editor.dirty) {
-      router.back();
-      return;
-    }
-    Alert.alert(t('editor.discardTitle'), undefined, [
-      { text: t('editor.keepEditing'), style: 'cancel' },
-      { text: t('editor.discardConfirm'), style: 'destructive', onPress: () => router.back() },
-    ]);
-  };
+  // With unsaved changes, usePreventRemove turns this into the discard prompt.
+  const close = () => router.back();
 
   const save = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     try {
       await editor.save();
-      router.back();
+      // Stay "saving" (button disabled) while the screen goes away.
+      leave();
     } catch (e) {
-      Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
-    } finally {
+      savingRef.current = false;
       setSaving(false);
+      Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -97,7 +114,7 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
         style: 'destructive',
         onPress: () => {
           editor.deleteRoutine().then(
-            () => router.back(),
+            () => leave(),
             (e: unknown) =>
               Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e)),
           );
@@ -214,6 +231,7 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
     options.push(
       {
         label: t('editor.menuDetail'),
+        afterClose: true,
         onPress: () => router.push(`/ejercicio/${item.exerciseId}`),
       },
       { label: t('editor.menuRemove'), onPress: () => editor.remove(i) },
@@ -224,7 +242,7 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
 
   const renderItem = (i: number) => (
     <EditorItemCard
-      key={`${i}-${model.exercises[i].exerciseId}`}
+      key={model.exercises[i].uid}
       item={model.exercises[i]}
       onLess={() => editor.changeSets(i, -1)}
       onMore={() => editor.changeSets(i, 1)}
@@ -268,7 +286,7 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
           {blocks.map((b) =>
             b.indexes.length > 1 ? (
               <View
-                key={`group-${b.indexes[0]}`}
+                key={`group-${model.exercises[b.indexes[0]].uid}`}
                 style={{
                   backgroundColor: colors.tint,
                   borderRadius: radius.card,

@@ -45,6 +45,26 @@ export type TargetChoice =
   | { kind: 'reps'; repMin: number | null; repMax: number | null }
   | { kind: 'duration'; seconds: number | null };
 
+/** An editor item with a local id, a stable React key across moves, joins and removals. */
+export type EditorItem = RoutineEditorItem & { uid: number };
+export type EditorModel = Omit<RoutineEditorModel, 'exercises'> & { exercises: EditorItem[] };
+
+let lastUid = 0;
+
+/**
+ * Gives every item without one a fresh uid. The service helpers copy items with spread, so
+ * existing uids survive them; anything new (load, add) gets one here.
+ */
+function withUids(model: RoutineEditorModel): EditorModel {
+  return {
+    ...model,
+    exercises: model.exercises.map((e) => {
+      const uid = (e as Partial<EditorItem>).uid;
+      return typeof uid === 'number' ? { ...e, uid } : { ...e, uid: ++lastUid };
+    }),
+  };
+}
+
 /**
  * Local editing state of one routine. `routeId` is the route param: 'nueva' or a routine id.
  * Nothing is written until `save()`; the model is loaded once (not on focus) so returning from
@@ -52,7 +72,7 @@ export type TargetChoice =
  */
 export function useRoutineEditor(routeId: string) {
   const db = useDatabase();
-  const [model, setModel] = useState<RoutineEditorModel | null>(null);
+  const [model, setModel] = useState<EditorModel | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [dirty, setDirty] = useState(false);
 
@@ -66,7 +86,7 @@ export function useRoutineEditor(routeId: string) {
     };
     load().then(
       (m) => {
-        if (active) setModel(m);
+        if (active) setModel(withUids(m));
       },
       (e: unknown) => {
         if (active) setError(e instanceof Error ? e : new Error(String(e)));
@@ -78,7 +98,7 @@ export function useRoutineEditor(routeId: string) {
   }, [db, routeId]);
 
   const update = useCallback((change: (m: RoutineEditorModel) => RoutineEditorModel) => {
-    setModel((m) => (m ? change(m) : m));
+    setModel((m) => (m ? withUids(change(m)) : m));
     setDirty(true);
   }, []);
 
@@ -102,6 +122,8 @@ export function useRoutineEditor(routeId: string) {
   );
 
   const actions = {
+    /** Forget unsaved changes (the screen is about to close). */
+    discard: () => setDirty(false),
     setName: (name: string) => update((m) => ({ ...m, name })),
     changeSets: (index: number, delta: number) =>
       updateItem(index, (e) => ({

@@ -49,9 +49,14 @@ export function HomeScreen() {
           now={now}
           onStart={() => starter.startRoutine(next.id)}
           onFree={starter.startFree}
+          disabled={starter.starting}
         />
       ) : (
-        <EmptyCard onCreate={() => router.push('/rutina/nueva')} onFree={starter.startFree} />
+        <EmptyCard
+          onCreate={() => router.push('/rutina/nueva')}
+          onFree={starter.startFree}
+          disabled={starter.starting}
+        />
       )}
 
       <WeekCard todayKey={todayKey} now={now} />
@@ -78,11 +83,13 @@ function NextCard({
   now,
   onStart,
   onFree,
+  disabled,
 }: {
   routine: RoutineSummary;
   now: Date;
   onStart: () => void;
   onFree: () => void;
+  disabled: boolean;
 }) {
   const meta = [
     tCount('count.exercises', routine.exerciseCount),
@@ -99,8 +106,8 @@ function NextCard({
           {meta}
         </Text>
       </View>
-      <Button label={t('home.start')} icon="play" onPress={onStart} />
-      <Button label={t('home.freeWorkout')} variant="ghost" onPress={onFree} />
+      <Button label={t('home.start')} icon="play" onPress={onStart} disabled={disabled} />
+      <Button label={t('home.freeWorkout')} variant="ghost" onPress={onFree} disabled={disabled} />
     </Card>
   );
 }
@@ -120,7 +127,15 @@ function ActiveCard({ workout, onContinue }: { workout: WorkoutView; onContinue:
   );
 }
 
-function EmptyCard({ onCreate, onFree }: { onCreate: () => void; onFree: () => void }) {
+function EmptyCard({
+  onCreate,
+  onFree,
+  disabled,
+}: {
+  onCreate: () => void;
+  onFree: () => void;
+  disabled: boolean;
+}) {
   return (
     <Card style={{ gap: 12 }}>
       <View style={{ gap: 4 }}>
@@ -131,7 +146,7 @@ function EmptyCard({ onCreate, onFree }: { onCreate: () => void; onFree: () => v
         </Text>
       </View>
       <Button label={t('home.createRoutine')} icon="plus" onPress={onCreate} />
-      <Button label={t('home.freeWorkout')} variant="ghost" onPress={onFree} />
+      <Button label={t('home.freeWorkout')} variant="ghost" onPress={onFree} disabled={disabled} />
     </Card>
   );
 }

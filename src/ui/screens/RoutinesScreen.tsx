@@ -60,6 +60,7 @@ export function RoutinesScreen() {
           now={now}
           onOpen={() => router.push(`/rutina/${r.id}`)}
           onStart={() => starter.startRoutine(r.id)}
+          starting={starter.starting}
         />
       ))}
     </Screen>
@@ -71,11 +72,13 @@ function RoutineCard({
   now,
   onOpen,
   onStart,
+  starting,
 }: {
   routine: RoutineSummary;
   now: Date;
   onOpen: () => void;
   onStart: () => void;
+  starting: boolean;
 }) {
   const { colors, radius, font, space } = useTheme();
   const meta = [tCount('count.exercises', routine.exerciseCount)];
@@ -111,6 +114,8 @@ function RoutineCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('routines.start', { name: routine.name })}
+        accessibilityState={{ disabled: starting }}
+        disabled={starting}
         onPress={onStart}
         hitSlop={4}
         style={({ pressed }) => ({
@@ -120,7 +125,7 @@ function RoutineCard({
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: colors.accent,
-          opacity: pressed ? 0.75 : 1,
+          opacity: starting ? 0.4 : pressed ? 0.75 : 1,
         })}
       >
         <Icon name="play" color={colors.onAccent} size={20} />

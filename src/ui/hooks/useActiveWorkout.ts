@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import {
@@ -29,8 +29,15 @@ export function useStartWorkout() {
   const db = useDatabase();
   const router = useRouter();
 
+  // A double tap must not start (or open) two workouts: one start at a time.
+  const busy = useRef(false);
+  const [starting, setStarting] = useState(false);
+
   const run = useCallback(
     async (start: () => Promise<number>) => {
+      if (busy.current) return;
+      busy.current = true;
+      setStarting(true);
       try {
         await start();
         router.push(WORKOUT_ROUTE);
@@ -43,12 +50,17 @@ export function useStartWorkout() {
         } else {
           Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
         }
+      } finally {
+        busy.current = false;
+        setStarting(false);
       }
     },
     [router],
   );
 
   return {
+    /** True while a start is in flight; start buttons render disabled. */
+    starting,
     startRoutine: (routineId: number) => run(() => startWorkoutFromRoutine(db, routineId)),
     startFree: () => run(() => startEmptyWorkout(db)),
     continueWorkout: () => router.push(WORKOUT_ROUTE),

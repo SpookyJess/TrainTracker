@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { FlatList, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -26,10 +26,15 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
   const toggle = (id: number) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
-  const confirm = () => {
-    if (request) deliverPickedExercises(request, selected);
+  // "Añadir" and × leave the modal once, however many times they are tapped.
+  const closing = useRef(false);
+  const dismiss = (ids: number[] | null) => {
+    if (closing.current) return;
+    closing.current = true;
+    if (request && ids) deliverPickedExercises(request, ids);
     router.back();
   };
+  const confirm = () => dismiss(selected);
 
   const addLabel =
     selected.length === 0
@@ -44,7 +49,7 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('picker.close')}
-          onPress={() => router.back()}
+          onPress={() => dismiss(null)}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="x" color={colors.text} size={22} />
