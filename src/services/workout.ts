@@ -1,0 +1,638 @@
+import { getExercise, type Exercise } from '../db/exerciseRepo';
+import { getRoutine } from '../db/routineRepo';
+import type { SqlDatabase } from '../db/SqlDatabase';
+import {
+  addSet,
+  addWorkoutExercise,
+  completeSet,
+  deleteWorkout,
+  finishWorkout,
+  getExerciseHistory,
+  getWorkout,
+  insertWorkout,
+  listWorkoutDates,
+  reorderWorkoutExercises,
+  uncompleteSet as uncompleteSetRow,
+  updateSet,
+  writeWorkoutExerciseOrder,
+  type SetRow,
+  type WorkoutExerciseDetail,
+} from '../db/workoutRepo';
+import { suggestNext, type Suggestion, type SuggestionReason } from '../domain/overload';
+import { prefillSets } from '../domain/prefill';
+import type { ExerciseType, LoggedSet, SessionLog, SetKind } from '../domain/types';
+import { exerciseImages } from './exercises';
+import { getAppSettings, setRestEndsAt } from './settings';
+
+export type { Suggestion, SuggestionReason };
+
+/** Values of the set at the same position in the last finished session of the exercise. */
+export interface PreviousSet {
+  kind: SetKind;
+  weightKg: number | null;
+  reps: number | null;
+  durationS: number | null;
+  distanceM: number | null;
+}
+
+/** One set row of the workout screen. Weights in kg. */
+export interface SetView {
+  id: number;
+  /** 0-based, contiguous within the exercise. */
+  position: number;
+  kind: SetKind;
+  /** First set of the drop set for `drop` sub-sets, else null. */
+  parentSetId: number | null;
+  weightKg: number | null;
+  reps: number | null;
+  durationS: number | null;
+  distanceM: number | null;
+  completed: boolean;
+  completedAt: string | null;
+  /** "Anterior" column; null when the last session had no set at this position. */
+  previous: PreviousSet | null;
+}
+
+/** Targets copied from the routine when the workout started (all null for ad-hoc exercises). */
+export interface WorkoutTargets {
+  sets: number | null;
+  repMin: number | null;
+  repMax: number | null;
+  durationS: number | null;
+  restS: number | null;
+}
+
+/** One exercise card of the workout screen. */
+export interface WorkoutExerciseView {
+  workoutExerciseId: number;
+  exerciseId: number;
+  /** 0-based, contiguous. */
+  position: number;
+  nameEs: string;
+  nameEn: string;
+  type: ExerciseType;
+  muscleGroup: string;
+  equipment: string | null;
+  /** Library image keys (start, end); empty for custom exercises. */
+  images: string[];
+  /** Exercises sharing a non-null group form a superset. */
+  supersetGroup: number | null;
+  targets: WorkoutTargets;
+  /** Effective rest after a set: `targets.restS`, or the `defaultRestS` setting. */
+  restS: number;
+  /** Progressive-overload suggestion from the finished history, or null. */
+  suggestion: Suggestion | null;
+  sets: SetView[];
+}
+
+/** Which set the screen should highlight (lime outline) and attach the steppers to. */
+export interface ActiveSet {
+  workoutExerciseId: number;
+  setId: number;
+}
+
+/** Everything the "Entreno en curso" screen draws. */
+export interface WorkoutView {
+  id: number;
+  routineId: number | null;
+  routineName: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+  exercises: WorkoutExerciseView[];
+  completedSets: number;
+  totalSets: number;
+  /** Next set to do (see `pickActiveSet`), or null when every set is completed. */
+  active: ActiveSet | null;
+}
+
+/** Thrown when a workout is started while another one is still in progress. */
+export class WorkoutInProgressError extends Error {
+  constructor(readonly workoutId: number) {
+    super(`Workout ${workoutId} is still in progress`);
+    this.name = 'WorkoutInProgressError';
+  }
+}
+
+/** Sessions of history used for the suggestion and the prefill. */
+export const HISTORY_SESSIONS = 10;
+/** Sets created for an ad-hoc exercise with no history. */
+export const AD_HOC_SETS = 3;
+
+const defaultNow = (): string => new Date().toISOString();
+
+interface TargetInput {
+  targetSets: number | null;
+  repMin: number | null;
+  repMax: number | null;
+}
+
+/** Suggestion for the exercise; rep-based types need a rep range, cardio never has one. */
+function suggestionFor(
+  type: ExerciseType,
+  history: SessionLog[],
+  target: TargetInput,
+  stepKg: number,
+): Suggestion | null {
+  if (type === 'cardio') return null;
+  if (type === 'time') return suggestNext(type, history, { repMin: 0, repMax: 0 }, stepKg);
+  if (target.repMin === null || target.repMax === null) return null;
+  return suggestNext(type, history, { repMin: target.repMin, repMax: target.repMax }, stepKg);
+}
+
+/** Reads history and computes the prefilled sets for one exercise (no writes). */
+async function plannedSets(
+  db: SqlDatabase,
+  exercise: Exercise,
+  target: TargetInput,
+  stepKg: number,
+): Promise<LoggedSet[]> {
+  const history = await getExerciseHistory(db, exercise.id, HISTORY_SESSIONS);
+  const last = history.length > 0 ? history[history.length - 1] : null;
+  const suggestion = suggestionFor(exercise.type, history, target, stepKg);
+  const count = target.targetSets ?? (last ? 0 : AD_HOC_SETS);
+  return prefillSets(last, suggestion, count);
+}
+
+/**
+ * Inserts prefilled sets in order. Each `drop` set is linked to the previous non-drop set
+ * (prefill leaves parentSetId null); a drop with nothing before it becomes normal.
+ * No transaction of its own.
+ */
+async function insertSets(db: SqlDatabase, workoutExerciseId: number, sets: LoggedSet[]) {
+  let main: number | null = null;
+  for (const s of sets) {
+    const isDrop = s.kind === 'drop' && main !== null;
+    const id = await addSet(db, workoutExerciseId, {
+      kind: isDrop || s.kind !== 'drop' ? s.kind : 'normal',
+      parentSetId: isDrop ? main : null,
+      weightKg: s.weightKg,
+      reps: s.reps,
+      durationS: s.durationS,
+      distanceM: s.distanceM,
+    });
+    if (!isDrop) main = id;
+  }
+}
+
+async function requireExercise(db: SqlDatabase, id: number): Promise<Exercise> {
+  const e = await getExercise(db, id);
+  if (!e) throw new Error(`Exercise ${id} not found`);
+  return e;
+}
+
+/** Id of the workout in progress, or null. */
+export async function getActiveWorkoutId(db: SqlDatabase): Promise<number | null> {
+  const row = await db.get<{ id: number }>(
+    'SELECT id FROM workouts WHERE finished_at IS NULL ORDER BY started_at DESC, id DESC LIMIT 1',
+  );
+  return row ? row.id : null;
+}
+
+async function assertNoActiveWorkout(db: SqlDatabase): Promise<void> {
+  const active = await getActiveWorkoutId(db);
+  if (active !== null) throw new WorkoutInProgressError(active);
+}
+
+/**
+ * Starts a workout from a routine: copies its exercises and targets, prefills the sets from the
+ * last session and the overload suggestion, and re-links drop sets. One transaction.
+ */
+export async function startWorkoutFromRoutine(
+  db: SqlDatabase,
+  routineId: number,
+  now: () => string = defaultNow,
+): Promise<number> {
+  await assertNoActiveWorkout(db);
+  const routine = await getRoutine(db, routineId);
+  if (!routine) throw new Error(`Routine ${routineId} not found`);
+  const { weightStepKg } = await getAppSettings(db);
+  const plans: LoggedSet[][] = [];
+  for (const item of routine.exercises) {
+    const exercise = await requireExercise(db, item.exerciseId);
+    plans.push(await plannedSets(db, exercise, item, weightStepKg));
+  }
+  let workoutId = 0;
+  await db.transaction(async () => {
+    workoutId = await insertWorkout(db, routineId, now);
+    const rows = await db.all<{ id: number }>(
+      'SELECT id FROM workout_exercises WHERE workout_id = ? ORDER BY position, id',
+      [workoutId],
+    );
+    if (rows.length !== plans.length) throw new Error('Routine changed while starting');
+    for (let i = 0; i < rows.length; i++) await insertSets(db, rows[i].id, plans[i]);
+  });
+  return workoutId;
+}
+
+/** Starts a workout with no exercises ("Entreno libre"). */
+export async function startEmptyWorkout(
+  db: SqlDatabase,
+  now: () => string = defaultNow,
+): Promise<number> {
+  await assertNoActiveWorkout(db);
+  let workoutId = 0;
+  await db.transaction(async () => {
+    workoutId = await insertWorkout(db, null, now);
+  });
+  return workoutId;
+}
+
+/** The superset-aware choice of the next set to do (pure; see WorkoutView.active). */
+export function pickActiveSet(
+  exercises: Pick<WorkoutExerciseView, 'workoutExerciseId' | 'supersetGroup' | 'sets'>[],
+): ActiveSet | null {
+  // Exercises are visited in order; a superset is handled as one block the first time one
+  // of its members is reached. Inside the block the member with the fewest completed sets
+  // goes next (ties: the earlier one), so A1, B1, A2, B2... alternate.
+  const done = new Set<number>();
+  for (const ex of exercises) {
+    if (done.has(ex.workoutExerciseId)) continue;
+    const block =
+      ex.supersetGroup === null
+        ? [ex]
+        : exercises.filter((e) => e.supersetGroup === ex.supersetGroup);
+    block.forEach((e) => done.add(e.workoutExerciseId));
+    let best: { ex: (typeof block)[number]; completed: number } | null = null;
+    for (const e of block) {
+      if (!e.sets.some((s) => !s.completed)) continue;
+      const completed = e.sets.filter((s) => s.completed).length;
+      if (!best || completed < best.completed) best = { ex: e, completed };
+    }
+    if (best) {
+      const set = best.ex.sets.find((s) => !s.completed)!;
+      return { workoutExerciseId: best.ex.workoutExerciseId, setId: set.id };
+    }
+  }
+  return null;
+}
+
+function toPrevious(s: LoggedSet | undefined): PreviousSet | null {
+  if (!s) return null;
+  return {
+    kind: s.kind,
+    weightKg: s.weightKg,
+    reps: s.reps,
+    durationS: s.durationS,
+    distanceM: s.distanceM,
+  };
+}
+
+async function exerciseView(
+  db: SqlDatabase,
+  workoutId: number,
+  we: WorkoutExerciseDetail,
+  position: number,
+  stepKg: number,
+  defaultRestS: number,
+): Promise<WorkoutExerciseView> {
+  const exercise = await requireExercise(db, we.exerciseId);
+  const history = (await getExerciseHistory(db, we.exerciseId, HISTORY_SESSIONS + 1))
+    .filter((h) => h.workoutId !== workoutId)
+    .slice(-HISTORY_SESSIONS);
+  const last = history.length > 0 ? history[history.length - 1] : null;
+  return {
+    workoutExerciseId: we.id,
+    exerciseId: we.exerciseId,
+    position,
+    nameEs: exercise.nameEs,
+    nameEn: exercise.nameEn,
+    type: exercise.type,
+    muscleGroup: exercise.muscleGroup,
+    equipment: exercise.equipment,
+    images: exerciseImages(exercise),
+    supersetGroup: we.supersetGroup,
+    targets: {
+      sets: we.targetSets,
+      repMin: we.repMin,
+      repMax: we.repMax,
+      durationS: we.targetDurationS,
+      restS: we.restS,
+    },
+    restS: we.restS ?? defaultRestS,
+    suggestion: suggestionFor(exercise.type, history, we, stepKg),
+    sets: we.sets.map((s: SetRow, i) => ({
+      id: s.id,
+      position: i,
+      kind: s.kind,
+      parentSetId: s.parentSetId,
+      weightKg: s.weightKg,
+      reps: s.reps,
+      durationS: s.durationS,
+      distanceM: s.distanceM,
+      completed: s.completed,
+      completedAt: s.completedAt,
+      previous: toPrevious(last?.sets[i]),
+    })),
+  };
+}
+
+/** Full view model of a workout (active or finished), or null if it does not exist. */
+export async function getWorkoutView(db: SqlDatabase, id: number): Promise<WorkoutView | null> {
+  const w = await getWorkout(db, id);
+  if (!w) return null;
+  const { weightStepKg, defaultRestS } = await getAppSettings(db);
+  const routine =
+    w.routineId === null
+      ? null
+      : await db.get<{ name: string }>('SELECT name FROM routines WHERE id = ?', [w.routineId]);
+  const exercises: WorkoutExerciseView[] = [];
+  for (let i = 0; i < w.exercises.length; i++) {
+    exercises.push(await exerciseView(db, w.id, w.exercises[i], i, weightStepKg, defaultRestS));
+  }
+  const sets = exercises.flatMap((e) => e.sets);
+  return {
+    id: w.id,
+    routineId: w.routineId,
+    routineName: routine?.name ?? null,
+    startedAt: w.startedAt,
+    finishedAt: w.finishedAt,
+    exercises,
+    completedSets: sets.filter((s) => s.completed).length,
+    totalSets: sets.length,
+    active: pickActiveSet(exercises),
+  };
+}
+
+/** View model of the workout in progress, or null when there is none. */
+export async function getActiveWorkoutView(db: SqlDatabase): Promise<WorkoutView | null> {
+  const id = await getActiveWorkoutId(db);
+  return id === null ? null : getWorkoutView(db, id);
+}
+
+interface SetContext {
+  id: number;
+  kind: SetKind;
+  weight_kg: number | null;
+  reps: number | null;
+  duration_s: number | null;
+  distance_m: number | null;
+  parent_set_id: number | null;
+  workout_exercise_id: number;
+  workout_id: number;
+  position: number;
+  superset_group: number | null;
+  rest_s: number | null;
+}
+
+async function setContext(db: SqlDatabase, setId: number): Promise<SetContext> {
+  const row = await db.get<SetContext>(
+    `SELECT s.id, s.kind, s.weight_kg, s.reps, s.duration_s, s.distance_m, s.parent_set_id,
+       s.workout_exercise_id, we.workout_id, we.position, we.superset_group, we.rest_s
+     FROM sets s JOIN workout_exercises we ON we.id = s.workout_exercise_id
+     WHERE s.id = ?`,
+    [setId],
+  );
+  if (!row) throw new Error(`Set ${setId} not found`);
+  return row;
+}
+
+/**
+ * Marks a set done and returns the rest to start. `restS` is null inside a superset while a
+ * later exercise of the same group still has sets to do (A → B with no rest); otherwise it is
+ * the exercise's rest or the `defaultRestS` setting.
+ */
+export async function completeSetAndGetRest(
+  db: SqlDatabase,
+  setId: number,
+  now: () => string = defaultNow,
+): Promise<{ restS: number | null }> {
+  const ctx = await setContext(db, setId);
+  await completeSet(db, setId, now);
+  if (ctx.superset_group !== null) {
+    const pending = await db.get<{ id: number }>(
+      `SELECT we.id FROM workout_exercises we
+       WHERE we.workout_id = ? AND we.superset_group = ? AND we.id <> ?
+         AND (we.position > ? OR (we.position = ? AND we.id > ?))
+         AND EXISTS (SELECT 1 FROM sets s WHERE s.workout_exercise_id = we.id AND s.completed = 0)
+       LIMIT 1`,
+      [
+        ctx.workout_id,
+        ctx.superset_group,
+        ctx.workout_exercise_id,
+        ctx.position,
+        ctx.position,
+        ctx.workout_exercise_id,
+      ],
+    );
+    if (pending) return { restS: null };
+  }
+  if (ctx.rest_s !== null) return { restS: ctx.rest_s };
+  return { restS: (await getAppSettings(db)).defaultRestS };
+}
+
+/** Marks a set as not done. */
+export async function uncompleteSet(db: SqlDatabase, setId: number): Promise<void> {
+  await uncompleteSetRow(db, setId);
+}
+
+/** Deltas for the −/+ steppers; null values count as 0 and results never go below 0. */
+export interface SetAdjustment {
+  weightDeltaKg?: number;
+  repsDelta?: number;
+  durationDeltaS?: number;
+}
+
+function bump(
+  value: number | null,
+  delta: number | undefined,
+  decimals: number,
+): number | undefined {
+  if (delta === undefined) return undefined;
+  const f = 10 ** decimals;
+  return Math.max(0, Math.round(((value ?? 0) + delta) * f) / f);
+}
+
+/** Applies stepper deltas to a set (weight rounded to 0.01 kg, reps and seconds to integers). */
+export async function adjustSet(
+  db: SqlDatabase,
+  setId: number,
+  delta: SetAdjustment,
+): Promise<void> {
+  const s = await setContext(db, setId);
+  await updateSet(db, setId, {
+    weightKg: bump(s.weight_kg, delta.weightDeltaKg, 2),
+    reps: bump(s.reps, delta.repsDelta, 0),
+    durationS: bump(s.duration_s, delta.durationDeltaS, 0),
+  });
+}
+
+/**
+ * Re-links the drop sets of a workout exercise: each `drop` points to the nearest earlier
+ * non-drop set; a drop with none before it becomes normal; non-drops have no parent.
+ * No transaction of its own.
+ */
+async function relinkDrops(db: SqlDatabase, workoutExerciseId: number): Promise<void> {
+  const sets = await db.all<{ id: number; kind: SetKind; parent_set_id: number | null }>(
+    'SELECT id, kind, parent_set_id FROM sets WHERE workout_exercise_id = ? ORDER BY position, id',
+    [workoutExerciseId],
+  );
+  let main: number | null = null;
+  for (const s of sets) {
+    let kind = s.kind;
+    let parent: number | null = null;
+    if (kind === 'drop' && main !== null) parent = main;
+    else if (kind === 'drop') kind = 'normal';
+    if (kind !== 'drop') main = s.id;
+    if (kind !== s.kind || parent !== s.parent_set_id) {
+      await updateSet(db, s.id, { kind, parentSetId: parent });
+    }
+  }
+}
+
+/** Rewrites set positions to 0..n-1 in their current order. No transaction of its own. */
+async function compactSetPositions(db: SqlDatabase, workoutExerciseId: number): Promise<void> {
+  const sets = await db.all<{ id: number }>(
+    'SELECT id FROM sets WHERE workout_exercise_id = ? ORDER BY position, id',
+    [workoutExerciseId],
+  );
+  for (let i = 0; i < sets.length; i++) {
+    await db.run('UPDATE sets SET position = ? WHERE id = ?', [i, sets[i].id]);
+  }
+}
+
+/**
+ * Changes a set's type (Normal / Calentamiento / Drop set) and re-links the exercise's drops.
+ * The first set cannot be a drop: it stays normal.
+ */
+export async function setSetKind(db: SqlDatabase, setId: number, kind: SetKind): Promise<void> {
+  const s = await setContext(db, setId);
+  await db.transaction(async () => {
+    await updateSet(db, setId, { kind, parentSetId: null });
+    await relinkDrops(db, s.workout_exercise_id);
+  });
+}
+
+/** Appends a copy of the exercise's last set (not completed; a drop keeps its parent); returns its id. */
+export async function addSetLike(db: SqlDatabase, workoutExerciseId: number): Promise<number> {
+  const last = await db.get<{
+    kind: SetKind;
+    parent_set_id: number | null;
+    weight_kg: number | null;
+    reps: number | null;
+    duration_s: number | null;
+    distance_m: number | null;
+  }>(
+    `SELECT kind, parent_set_id, weight_kg, reps, duration_s, distance_m FROM sets
+     WHERE workout_exercise_id = ? ORDER BY position DESC, id DESC LIMIT 1`,
+    [workoutExerciseId],
+  );
+  return addSet(
+    db,
+    workoutExerciseId,
+    last
+      ? {
+          kind: last.kind,
+          parentSetId: last.parent_set_id,
+          weightKg: last.weight_kg,
+          reps: last.reps,
+          durationS: last.duration_s,
+          distanceM: last.distance_m,
+        }
+      : {},
+  );
+}
+
+/**
+ * Deletes a set and keeps positions 0..n-1. Deleting the first set of a drop set also deletes
+ * its drop sub-sets (schema cascade).
+ */
+export async function deleteSet(db: SqlDatabase, setId: number): Promise<void> {
+  const s = await setContext(db, setId);
+  await db.transaction(async () => {
+    await db.run('DELETE FROM sets WHERE id = ?', [setId]);
+    await compactSetPositions(db, s.workout_exercise_id);
+  });
+}
+
+/**
+ * Appends exercises to a workout, each prefilled from its last session (or AD_HOC_SETS empty
+ * sets). Targets are null (rest falls back to the setting). Returns the workout_exercise ids.
+ */
+export async function addExercisesToWorkout(
+  db: SqlDatabase,
+  workoutId: number,
+  exerciseIds: number[],
+): Promise<number[]> {
+  const { weightStepKg } = await getAppSettings(db);
+  const noTarget: TargetInput = { targetSets: null, repMin: null, repMax: null };
+  const plans: LoggedSet[][] = [];
+  for (const id of exerciseIds) {
+    plans.push(await plannedSets(db, await requireExercise(db, id), noTarget, weightStepKg));
+  }
+  const ids: number[] = [];
+  await db.transaction(async () => {
+    for (let i = 0; i < exerciseIds.length; i++) {
+      const weId = await addWorkoutExercise(db, workoutId, exerciseIds[i]);
+      await insertSets(db, weId, plans[i]);
+      ids.push(weId);
+    }
+  });
+  return ids;
+}
+
+/** Removes an exercise (and its sets) from the workout and keeps positions 0..n-1. */
+export async function removeExercise(db: SqlDatabase, workoutExerciseId: number): Promise<void> {
+  const row = await db.get<{ workout_id: number }>(
+    'SELECT workout_id FROM workout_exercises WHERE id = ?',
+    [workoutExerciseId],
+  );
+  if (!row) return;
+  await db.transaction(async () => {
+    await db.run('DELETE FROM workout_exercises WHERE id = ?', [workoutExerciseId]);
+    await writeWorkoutExerciseOrder(db, row.workout_id, []);
+  });
+}
+
+/** Moves an exercise one place up or down; always rewrites every position to 0..n-1. */
+export async function moveExercise(
+  db: SqlDatabase,
+  workoutId: number,
+  workoutExerciseId: number,
+  direction: 'up' | 'down',
+): Promise<void> {
+  const order = (
+    await db.all<{ id: number }>(
+      'SELECT id FROM workout_exercises WHERE workout_id = ? ORDER BY position, id',
+      [workoutId],
+    )
+  ).map((r) => r.id);
+  const i = order.indexOf(workoutExerciseId);
+  const j = direction === 'up' ? i - 1 : i + 1;
+  if (i >= 0 && j >= 0 && j < order.length) [order[i], order[j]] = [order[j], order[i]];
+  await reorderWorkoutExercises(db, workoutId, order);
+}
+
+/**
+ * Finishes the workout in progress and clears the rest timer. Idempotent: with no workout in
+ * progress it does nothing and returns null; otherwise returns the finished workout's id.
+ */
+export async function finishActiveWorkout(
+  db: SqlDatabase,
+  now: () => string = defaultNow,
+): Promise<number | null> {
+  const id = await getActiveWorkoutId(db);
+  if (id === null) return null;
+  await db.transaction(async () => {
+    await finishWorkout(db, id, now);
+    await setRestEndsAt(db, null);
+  });
+  return id;
+}
+
+/** Deletes the workout in progress with all its sets and clears the rest timer. */
+export async function discardActiveWorkout(db: SqlDatabase): Promise<void> {
+  const id = await getActiveWorkoutId(db);
+  await db.transaction(async () => {
+    if (id !== null) await deleteWorkout(db, id);
+    await setRestEndsAt(db, null);
+  });
+}
+
+/** Local days (YYYY-MM-DD) with a finished workout started within [fromIso, toIso]. */
+export async function listTrainedDays(
+  db: SqlDatabase,
+  fromIso: string,
+  toIso: string,
+): Promise<string[]> {
+  return listWorkoutDates(db, fromIso, toIso);
+}

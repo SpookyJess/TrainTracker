@@ -1,0 +1,8 @@
+// Public API of the services layer: the only data access the UI (src/ui hooks) may use.
+export * from './bootstrap';
+export * from './exercises';
+export * from './routines';
+export * from './settings';
+export * from './workout';
+export { MUSCLE_GROUPS, type MuscleGroup } from '../library/types';
+export type { ExerciseType, SetKind, WeightUnit } from '../domain/types';
