@@ -54,7 +54,7 @@ export function Button({
         <Text
           style={{
             color: fg,
-            fontSize: primary ? 16 : 15,
+            fontSize: primary ? font.size.bodyLarge : font.size.body,
             fontFamily: primary ? font.family.bold : font.family.semibold,
           }}
         >

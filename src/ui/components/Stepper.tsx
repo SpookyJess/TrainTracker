@@ -30,7 +30,7 @@ export function Stepper({
   incrementDisabled,
   style,
 }: StepperProps) {
-  const { colors, radius, font } = useTheme();
+  const { colors, radius, font, minTouch } = useTheme();
   const button = (sign: string, label: string, onPress: () => void, disabled?: boolean) => (
     <Pressable
       accessibilityRole="button"
@@ -39,8 +39,8 @@ export function Stepper({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        width: 44,
-        height: 44,
+        width: minTouch,
+        height: minTouch,
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: radius.button,
@@ -48,7 +48,7 @@ export function Stepper({
         opacity: disabled ? 0.4 : 1,
       })}
     >
-      <Text style={{ fontSize: 22, fontFamily: font.family.semibold }}>{sign}</Text>
+      <Text style={{ fontSize: font.size.symbol, fontFamily: font.family.semibold }}>{sign}</Text>
     </Pressable>
   );
   return (
@@ -70,7 +70,7 @@ export function Stepper({
         style={{
           minWidth: 40,
           textAlign: 'center',
-          fontSize: 16,
+          fontSize: font.size.bodyLarge,
           fontFamily: font.family.bold,
         }}
       >

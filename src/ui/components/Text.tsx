@@ -21,11 +21,11 @@ export function Text({ variant = 'body', muted, tabular, style, ...rest }: TextP
       case 'title':
         return { fontSize: font.size.title, fontFamily: font.family.bold, lineHeight: 32 };
       case 'heading':
-        return { fontSize: 24, fontFamily: font.family.bold, lineHeight: 29 };
+        return { fontSize: font.size.heading, fontFamily: font.family.bold, lineHeight: 29 };
       case 'cardTitle':
-        return { fontSize: 20, fontFamily: font.family.bold, lineHeight: 25 };
+        return { fontSize: font.size.cardTitle, fontFamily: font.family.bold, lineHeight: 25 };
       case 'bodyLarge':
-        return { fontSize: 16, fontFamily: font.family.semibold };
+        return { fontSize: font.size.bodyLarge, fontFamily: font.family.semibold };
       case 'small':
         return { fontSize: font.size.small, fontFamily: font.family.regular };
       case 'label':

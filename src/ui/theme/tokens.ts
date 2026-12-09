@@ -81,10 +81,14 @@ export const FONT = {
   size: {
     /** Screen title. */
     title: 28,
+    /** Section heading (e.g. "Hoy toca"). */
+    heading: 24,
     /** Card title. */
-    cardTitle: 22,
-    /** Large body text and set numbers. */
-    bodyLarge: 17,
+    cardTitle: 20,
+    /** Stepper signs and large glyphs. */
+    symbol: 22,
+    /** Large body text, button labels and set numbers. */
+    bodyLarge: 16,
     /** Body text. */
     body: 15,
     /** Small text. */

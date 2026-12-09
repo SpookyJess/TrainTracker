@@ -27,7 +27,7 @@ export function ListRow({
   accessibilityLabel,
   style,
 }: ListRowProps) {
-  const { colors, radius, font } = useTheme();
+  const { colors, radius, font, space } = useTheme();
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
@@ -39,9 +39,9 @@ export function ListRow({
           minHeight: 60,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 12,
+          gap: space.md,
           paddingVertical: 10,
-          paddingHorizontal: 16,
+          paddingHorizontal: space.lg,
           borderWidth: 1,
           borderColor: colors.border,
           borderRadius: radius.card,

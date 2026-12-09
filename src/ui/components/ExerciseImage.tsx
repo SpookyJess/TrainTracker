@@ -26,7 +26,9 @@ export function ExerciseImage({
   style,
 }: ExerciseImageProps) {
   const { colors } = useTheme();
-  const source = imageKey ? LIBRARY_IMAGES[imageKey] : undefined;
+  const found =
+    imageKey && Object.hasOwn(LIBRARY_IMAGES, imageKey) ? LIBRARY_IMAGES[imageKey] : undefined;
+  const source = typeof found === 'number' ? found : undefined;
   const box: ViewStyle = {
     width: size,
     height: size,
