@@ -1,7 +1,12 @@
 const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier/flat');
 
-const layerFiles = ['src/domain/**/*.{ts,tsx}', 'src/db/**/*.{ts,tsx}', 'src/backup/**/*.{ts,tsx}'];
+const layerFiles = [
+  'src/domain/**/*.{ts,tsx}',
+  'src/db/**/*.{ts,tsx}',
+  'src/backup/**/*.{ts,tsx}',
+  'src/library/**/*.{ts,tsx}',
+];
 const baseRestricted = [
   'react',
   'react/*',
@@ -13,12 +18,24 @@ const baseRestricted = [
   '**/ui/**',
 ];
 const message =
-  'domain, db and backup layers must not depend on react, react-native, expo-* or the UI.';
+  'domain, db, backup and library layers must not depend on react, react-native, expo-* or the UI.';
 
 module.exports = [
   { ignores: ['node_modules/', 'dist/', '.expo/', '.superpowers/', 'coverage/', 'docs/'] },
   ...expoConfig,
   prettierConfig,
+  {
+    // Node build scripts (CommonJS).
+    files: ['scripts/**/*.js'],
+    languageOptions: {
+      globals: {
+        __dirname: 'readonly',
+        require: 'readonly',
+        process: 'readonly',
+        console: 'readonly',
+      },
+    },
+  },
   {
     files: ['**/*.{ts,tsx}'],
     rules: {

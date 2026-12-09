@@ -2,3 +2,5 @@ node_modules/
 docs/
 .superpowers/
 package-lock.json
+src/library/exercises.json
+src/library/images.ts

@@ -1,3 +1,5 @@
+import { CUSTOM_EXERCISE_ID_START } from '../db/exerciseRepo';
+import { LIBRARY_VERSION_KEY } from '../db/librarySync';
 import type { SqlDatabase } from '../db/SqlDatabase';
 
 export const BACKUP_FORMAT_VERSION = 1;
@@ -26,6 +28,8 @@ export class BackupError extends Error {
 /**
  * Column type codes (upper case = NOT NULL, lower case = nullable):
  * I/i integer, R/r finite real, T/t text, B/b boolean stored as 0 or 1.
+ * A nullable column missing from a row reads as null, so backups from an older schemaVersion
+ * (e.g. 1, before the muscle columns) still import.
  * NOTE: if a future migration adds a NOT NULL column, backups with an older
  * schemaVersion need an explicit upgrade path (defaults) before validation.
  */
@@ -43,6 +47,8 @@ const COLUMN_TYPES: Record<string, Record<string, string>> = {
     instructions_en: 't',
     image_start: 't',
     image_end: 't',
+    primary_muscles: 't',
+    secondary_muscles: 't',
     is_custom: 'B',
   },
   routines: { id: 'I', name: 'T', created_at: 'T', updated_at: 'T' },
@@ -145,7 +151,13 @@ export async function exportBackup(
   await db.transaction(async () => {
     const tables: Record<string, unknown[]> = {};
     for (const t of TABLES) {
-      const where = t.name === 'exercises' ? ' WHERE is_custom = 1' : '';
+      // library_version is device state (which bundle is in SQLite), not user data.
+      const where =
+        t.name === 'exercises'
+          ? ' WHERE is_custom = 1'
+          : t.name === 'settings'
+            ? ` WHERE key <> '${LIBRARY_VERSION_KEY}'`
+            : '';
       const order = t.name === 'settings' ? 'key' : 'id';
       tables[t.name] = await db.all(
         `SELECT ${t.columns.join(', ')} FROM ${t.name}${where} ORDER BY ${order}`,
@@ -229,15 +241,56 @@ function orderSets(rows: Record<string, unknown>[]): Record<string, unknown>[] {
   return out;
 }
 
+/** Custom exercise ids above this are rejected (keeps sqlite_sequence far from its limit). */
+const MAX_CUSTOM_EXERCISE_ID = 1_000_000_000;
+
+/**
+ * Schema 1 gave custom exercises ids from 1 upwards, which now belong to the library. Moves them
+ * to CUSTOM_EXERCISE_ID_START and up, and rewrites the references in routines and workouts.
+ */
+function renumberOldCustomExercises(file: BackupFile): void {
+  const exercises = file.tables.exercises as Record<string, unknown>[];
+  const used = new Set(exercises.map((r) => r.id as number));
+  let next = CUSTOM_EXERCISE_ID_START;
+  const map = new Map<number, number>();
+  for (const row of exercises) {
+    const id = row.id as number;
+    if (id >= CUSTOM_EXERCISE_ID_START) continue;
+    while (used.has(next)) next++;
+    map.set(id, next);
+    used.add(next);
+    row.id = next;
+  }
+  for (const name of ['routine_exercises', 'workout_exercises']) {
+    for (const row of file.tables[name] as Record<string, unknown>[]) {
+      const moved = map.get(row.exercise_id as number);
+      if (moved !== undefined) row.exercise_id = moved;
+    }
+  }
+}
+
 /** Replaces all user data (everything except library exercises) with the backup's contents. */
 export async function importBackup(db: SqlDatabase, json: string): Promise<void> {
   const file = parseAndValidate(json);
   if (file.schemaVersion > (await userVersion(db))) throw new BackupError('future_version');
 
-  for (const row of file.tables.exercises as Record<string, unknown>[]) {
+  const exercises = file.tables.exercises as Record<string, unknown>[];
+  for (const row of exercises) {
     if (row.is_custom !== 1)
       throw new BackupError('invalid_data', 'only custom exercises are allowed');
+    if ((row.id as number) >= MAX_CUSTOM_EXERCISE_ID)
+      throw new BackupError('invalid_data', 'custom exercise id is too large');
+    // Slugs identify library exercises only; a custom slug could block a future library sync.
+    row.slug = null;
   }
+  if (file.schemaVersion < 2) {
+    renumberOldCustomExercises(file);
+  } else if (exercises.some((r) => (r.id as number) < CUSTOM_EXERCISE_ID_START)) {
+    throw new BackupError('invalid_data', 'custom exercise id is in the library range');
+  }
+  file.tables.settings = (file.tables.settings as Record<string, unknown>[]).filter(
+    (r) => r.key !== LIBRARY_VERSION_KEY,
+  );
 
   try {
     await db.transaction(async () => {
@@ -245,7 +298,9 @@ export async function importBackup(db: SqlDatabase, json: string): Promise<void>
         await db.run(
           t.name === 'exercises'
             ? 'DELETE FROM exercises WHERE is_custom = 1'
-            : `DELETE FROM ${t.name}`,
+            : t.name === 'settings'
+              ? `DELETE FROM settings WHERE key <> '${LIBRARY_VERSION_KEY}'`
+              : `DELETE FROM ${t.name}`,
         );
       }
       for (const t of TABLES) {

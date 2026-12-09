@@ -119,7 +119,7 @@ describe('backup', () => {
     };
     expect(file.app).toBe(BACKUP_APP_ID);
     expect(file.formatVersion).toBe(BACKUP_FORMAT_VERSION);
-    expect(file.schemaVersion).toBe(1);
+    expect(file.schemaVersion).toBe(2);
     expect(file.exportedAt).toBe('T');
     expect(file.tables.exercises.map((e) => e.id)).toEqual([customId]);
   });
@@ -247,6 +247,10 @@ describe('backup', () => {
     await expectCode(importBackup(dst, JSON.stringify(f)), 'invalid_data');
 
     f = await fresh();
+    f.tables.exercises[0].id = 5;
+    await expectCode(importBackup(dst, JSON.stringify(f)), 'invalid_data');
+
+    f = await fresh();
     f.tables.routines[0] = 5 as unknown as Record<string, unknown>;
     await expectCode(importBackup(dst, JSON.stringify(f)), 'invalid_data');
 
@@ -303,5 +307,84 @@ describe('backup', () => {
       await expectCode(importBackup(dst, JSON.stringify(f)), 'invalid_data');
       expect(await snapshot(dst)).toEqual(before);
     }
+  });
+
+  it('imports a schemaVersion 1 backup that lacks the muscle columns', async () => {
+    const src = await freshDb();
+    const { customId } = await populate(src);
+    const old = JSON.parse(await exportBackup(src)) as {
+      schemaVersion: number;
+      tables: Record<string, Record<string, unknown>[]>;
+    };
+    old.schemaVersion = 1;
+    for (const row of old.tables.exercises) {
+      delete row.primary_muscles;
+      delete row.secondary_muscles;
+    }
+    const dst = await freshDb();
+    await importBackup(dst, JSON.stringify(old));
+    expect(
+      await dst.get('SELECT name_es, primary_muscles FROM exercises WHERE id = ?', [customId]),
+    ).toEqual({
+      name_es: 'Mi ejercicio',
+      primary_muscles: null,
+    });
+  });
+
+  it('renumbers schema 1 custom exercises (ids from 1) into the custom range', async () => {
+    const src = await freshDb();
+    const { customId, routineId } = await populate(src);
+    const old = JSON.parse(await exportBackup(src)) as {
+      schemaVersion: number;
+      tables: Record<string, Record<string, unknown>[]>;
+    };
+    old.schemaVersion = 1;
+    const ex = old.tables.exercises.find((r) => r.id === customId);
+    if (!ex) throw new Error('custom exercise missing');
+    ex.id = 2;
+    ex.slug = 'my-slug';
+    let refs = 0;
+    for (const name of ['routine_exercises', 'workout_exercises']) {
+      for (const r of old.tables[name]) {
+        if (r.exercise_id === customId) {
+          r.exercise_id = 2;
+          refs++;
+        }
+      }
+    }
+    expect(refs).toBeGreaterThan(0);
+
+    const dst = await freshDb();
+    await importBackup(dst, JSON.stringify(old));
+    expect(await dst.get('SELECT id, slug FROM exercises WHERE is_custom = 1')).toEqual({
+      id: 100000,
+      slug: null,
+    });
+    const routine = await getRoutine(dst, routineId);
+    expect(routine?.exercises.map((e) => e.exerciseId)).toContain(100000);
+    expect(await dst.get('SELECT COUNT(*) AS n FROM exercises WHERE id = 2')).toEqual({ n: 0 });
+  });
+
+  it('neither exports nor overwrites the library_version setting', async () => {
+    const db = await freshDb();
+    await populate(db);
+    await setSetting(db, 'library_version', 7);
+    const file = JSON.parse(await exportBackup(db)) as {
+      tables: { settings: { key: string }[] };
+    };
+    expect(file.tables.settings.map((r) => r.key)).not.toContain('library_version');
+    file.tables.settings.push({ key: 'library_version', value: '1' } as { key: string });
+    await importBackup(db, JSON.stringify(file));
+    expect(await getSetting(db, 'library_version', 0)).toBe(7);
+  });
+
+  it('rejects custom exercise ids that are absurdly large', async () => {
+    const src = await freshDb();
+    await populate(src);
+    const f = JSON.parse(await exportBackup(src)) as {
+      tables: Record<string, Record<string, unknown>[]>;
+    };
+    f.tables.exercises[0].id = 2 ** 40;
+    await expectCode(importBackup(await freshDb(), JSON.stringify(f)), 'invalid_data');
   });
 });

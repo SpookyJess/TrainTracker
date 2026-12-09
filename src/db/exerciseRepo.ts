@@ -1,6 +1,9 @@
 import type { ExerciseType } from '../domain/types';
 import type { SqlDatabase } from './SqlDatabase';
 
+/** Library exercises use ids below this; custom (user-created) exercises use ids from it upwards. */
+export const CUSTOM_EXERCISE_ID_START = 100000;
+
 export interface Exercise {
   id: number;
   slug: string | null;
@@ -13,6 +16,9 @@ export interface Exercise {
   instructionsEn: string | null;
   imageStart: string | null;
   imageEnd: string | null;
+  /** Muscle keys (e.g. 'chest', 'middle_back'); empty for custom exercises. */
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
   isCustom: boolean;
 }
 
@@ -33,11 +39,18 @@ interface ExerciseRow {
   instructions_en: string | null;
   image_start: string | null;
   image_end: string | null;
+  primary_muscles: string | null;
+  secondary_muscles: string | null;
   is_custom: number;
 }
 
 const COLUMNS = `id, slug, name_es, name_en, type, muscle_group, equipment,
-  instructions_es, instructions_en, image_start, image_end, is_custom`;
+  instructions_es, instructions_en, image_start, image_end, primary_muscles, secondary_muscles,
+  is_custom`;
+
+function splitList(value: string | null): string[] {
+  return value ? value.split(',').filter((v) => v.length > 0) : [];
+}
 
 function toExercise(r: ExerciseRow): Exercise {
   return {
@@ -52,6 +65,8 @@ function toExercise(r: ExerciseRow): Exercise {
     instructionsEn: r.instructions_en,
     imageStart: r.image_start,
     imageEnd: r.image_end,
+    primaryMuscles: splitList(r.primary_muscles),
+    secondaryMuscles: splitList(r.secondary_muscles),
     isCustom: r.is_custom === 1,
   };
 }
@@ -64,6 +79,19 @@ export function normalizeSearch(text: string): string {
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/**
+ * Sort key that follows Spanish alphabetical order: accents are ignored and ñ sorts after n
+ * ('{' is the character right after 'z').
+ */
+export function spanishSortKey(text: string): string {
+  return text
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/ñ/g, 'n{')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
 }
 
 export async function listExercises(
@@ -85,10 +113,12 @@ export async function listExercises(
   }
   const clause = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
   const rows = await db.all<ExerciseRow>(
-    `SELECT ${COLUMNS} FROM exercises ${clause} ORDER BY name_es COLLATE NOCASE, id`,
+    `SELECT ${COLUMNS} FROM exercises ${clause} ORDER BY id`,
     params,
   );
-  return rows.map(toExercise);
+  const keyed = rows.map((r) => ({ key: spanishSortKey(r.name_es), row: r }));
+  keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.row.id - b.row.id));
+  return keyed.map((k) => toExercise(k.row));
 }
 
 export async function getExercise(db: SqlDatabase, id: number): Promise<Exercise | null> {

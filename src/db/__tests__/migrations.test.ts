@@ -23,9 +23,9 @@ async function seedWorkout(db: SqlDatabase): Promise<{ workoutId: number; weId: 
 }
 
 describe('migrate', () => {
-  it('returns 1 and creates the 7 tables on an empty database', async () => {
+  it('returns 2 and creates the 7 tables on an empty database', async () => {
     const db = createTestDatabase();
-    expect(await migrate(db)).toBe(1);
+    expect(await migrate(db)).toBe(2);
     const tables = await db.all<{ name: string }>(
       `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`,
     );
@@ -38,7 +38,7 @@ describe('migrate', () => {
       'workout_exercises',
       'workouts',
     ]);
-    expect(MIGRATIONS).toHaveLength(1);
+    expect(MIGRATIONS).toHaveLength(2);
   });
 
   it('gives workout_exercises nullable per-exercise targets', async () => {
@@ -54,7 +54,48 @@ describe('migrate', () => {
   it('is idempotent', async () => {
     const db = createTestDatabase();
     await migrate(db);
-    expect(await migrate(db)).toBe(1);
+    expect(await migrate(db)).toBe(2);
+  });
+
+  it('migration 2 adds nullable muscle columns and keeps existing rows', async () => {
+    const db = createTestDatabase();
+    await db.exec(MIGRATIONS[0]);
+    await db.exec('PRAGMA user_version = 1');
+    await db.run(
+      `INSERT INTO exercises (name_es, name_en, name_search, type, muscle_group, is_custom)
+       VALUES ('Mio', 'Mine', 'mio mine', 'weight_reps', 'back', 1)`,
+    );
+    expect(await migrate(db)).toBe(2);
+    const cols = await db.all<{ name: string; notnull: number }>(`PRAGMA table_info(exercises)`);
+    for (const name of ['primary_muscles', 'secondary_muscles']) {
+      expect(cols.find((c) => c.name === name)).toMatchObject({ notnull: 0 });
+    }
+    expect(await db.get(`SELECT name_es FROM exercises`)).toEqual({ name_es: 'Mio' });
+  });
+
+  it('migration 2 makes new exercises start at id 100000', async () => {
+    const db = await freshDb();
+    const r = await db.run(
+      `INSERT INTO exercises (name_es, name_en, name_search, type, muscle_group, is_custom)
+       VALUES ('A', 'A', 'a a', 'weight_reps', 'back', 1)`,
+    );
+    expect(r.lastInsertRowId).toBe(100000);
+  });
+
+  it('migration 2 keeps a sequence that is already above 100000', async () => {
+    const db = createTestDatabase();
+    await db.exec(MIGRATIONS[0]);
+    await db.exec('PRAGMA user_version = 1');
+    await db.run(
+      `INSERT INTO exercises (id, name_es, name_en, name_search, type, muscle_group, is_custom)
+       VALUES (150000, 'A', 'A', 'a a', 'weight_reps', 'back', 1)`,
+    );
+    await migrate(db);
+    const r = await db.run(
+      `INSERT INTO exercises (name_es, name_en, name_search, type, muscle_group, is_custom)
+       VALUES ('B', 'B', 'b b', 'weight_reps', 'back', 1)`,
+    );
+    expect(r.lastInsertRowId).toBe(150001);
   });
 });
 
