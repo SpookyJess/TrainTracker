@@ -22,6 +22,8 @@ export interface ThemeColors {
   onAccent: string;
   /** Soft background for completed items and suggestions. */
   tint: string;
+  /** Dimmed backdrop behind sheets and dialogs. */
+  scrim: string;
 }
 
 export const COLORS: Record<ColorScheme, ThemeColors> = {
@@ -35,6 +37,7 @@ export const COLORS: Record<ColorScheme, ThemeColors> = {
     accent: '#C8F031',
     onAccent: '#111111',
     tint: '#EEF9C8',
+    scrim: 'rgba(0, 0, 0, 0.4)',
   },
   dark: {
     bg: '#0E0E0F',
@@ -46,6 +49,7 @@ export const COLORS: Record<ColorScheme, ThemeColors> = {
     accent: '#C8F031',
     onAccent: '#111111',
     tint: '#2A3312',
+    scrim: 'rgba(0, 0, 0, 0.6)',
   },
 };
 

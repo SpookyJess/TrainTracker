@@ -46,6 +46,10 @@ function Root() {
             }}
           >
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="rutina/[id]" />
+            <Stack.Screen name="elegir-ejercicios" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="ejercicio/[id]" />
+            <Stack.Screen name="entreno" />
           </Stack>
         </AppDataProvider>
       )}

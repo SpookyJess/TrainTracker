@@ -8,3 +8,4 @@ export { Screen, type ScreenProps } from './Screen';
 export { SectionLabel, type SectionLabelProps } from './SectionLabel';
 export { Stepper, type StepperProps } from './Stepper';
 export { Text, type TextProps, type TextVariant } from './Text';
+export { OptionSheet, type OptionSheetProps, type SheetOption } from './OptionSheet';

@@ -1,0 +1,121 @@
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { t } from '../strings';
+import { useTheme } from '../theme';
+import { Icon } from './Icon';
+import { Text } from './Text';
+
+export interface SheetOption {
+  label: string;
+  onPress: () => void;
+  /** Shows a check (the current choice). */
+  selected?: boolean;
+  disabled?: boolean;
+}
+
+export interface OptionSheetProps {
+  visible: boolean;
+  title?: string;
+  options: SheetOption[];
+  onClose: () => void;
+}
+
+/**
+ * Bottom sheet with a list of options and Cancelar. Picking an option closes the sheet and then
+ * runs its action. Used for the editor's rep ranges and the exercise menu.
+ */
+export function OptionSheet({ visible, title, options, onClose }: OptionSheetProps) {
+  const { colors, radius, space, font, minTouch } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.cancel')}
+          onPress={onClose}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: colors.scrim,
+          }}
+        />
+        <View
+          style={{
+            backgroundColor: colors.surface,
+            borderTopLeftRadius: radius.card,
+            borderTopRightRadius: radius.card,
+            paddingTop: space.md,
+            paddingHorizontal: space.lg,
+            paddingBottom: insets.bottom + space.md,
+            gap: space.xs,
+            maxHeight: '80%',
+          }}
+        >
+          {title ? (
+            <Text variant="label" accessibilityRole="header" style={{ paddingVertical: space.sm }}>
+              {title}
+            </Text>
+          ) : null}
+          <ScrollView contentContainerStyle={{ gap: space.xs }}>
+            {options.map((o) => (
+              <Pressable
+                key={o.label}
+                accessibilityRole="button"
+                accessibilityLabel={o.label}
+                accessibilityState={{ selected: !!o.selected, disabled: !!o.disabled }}
+                disabled={o.disabled}
+                onPress={() => {
+                  onClose();
+                  o.onPress();
+                }}
+                style={({ pressed }) => ({
+                  minHeight: minTouch + 4,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: space.md,
+                  borderRadius: radius.button,
+                  backgroundColor: pressed || o.selected ? colors.surface2 : 'transparent',
+                  opacity: o.disabled ? 0.4 : 1,
+                })}
+              >
+                <Text
+                  style={{
+                    fontSize: font.size.bodyLarge,
+                    fontFamily: o.selected ? font.family.bold : font.family.medium,
+                  }}
+                >
+                  {o.label}
+                </Text>
+                {o.selected ? <Icon name="check" color={colors.text} size={20} /> : null}
+              </Pressable>
+            ))}
+          </ScrollView>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onClose}
+            style={({ pressed }) => ({
+              minHeight: minTouch + 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginTop: space.xs,
+              borderRadius: radius.button,
+              borderWidth: 1,
+              borderColor: colors.border,
+              opacity: pressed ? 0.75 : 1,
+            })}
+          >
+            <Text style={{ fontSize: font.size.body, fontFamily: font.family.semibold }}>
+              {t('common.cancel')}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}

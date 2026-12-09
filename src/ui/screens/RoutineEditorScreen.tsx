@@ -1,0 +1,422 @@
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Alert, Pressable, TextInput, View } from 'react-native';
+
+import type { RoutineEditorItem } from '../../services';
+import {
+  Button,
+  Icon,
+  OptionSheet,
+  Screen,
+  SectionLabel,
+  Stepper,
+  Text,
+  type SheetOption,
+} from '../components';
+import { targetLabel } from '../format';
+import { MAX_SETS, useRoutineEditor } from '../hooks/useRoutines';
+import { newPickerRequest, takePickedExercises } from '../pickerSelection';
+import { equipmentLabel, muscleGroupLabel, t } from '../strings';
+import { useTheme } from '../theme';
+
+/** Rep ranges offered by the sheet (ruling "Rango de repeticiones en el editor"). */
+const REP_RANGES: [number, number][] = [
+  [1, 5],
+  [3, 5],
+  [5, 8],
+  [6, 10],
+  [8, 12],
+  [10, 15],
+  [12, 20],
+  [15, 25],
+];
+/** Durations offered for timed exercises, in seconds. */
+const DURATIONS = [20, 30, 45, 60, 90];
+
+type Sheet = { kind: 'target' | 'menu'; index: number } | null;
+
+export function RoutineEditorScreen({ routeId }: { routeId: string }) {
+  const router = useRouter();
+  const { colors, radius, font, space } = useTheme();
+  const editor = useRoutineEditor(routeId);
+  const { model, addExercises } = editor;
+  const [request] = useState(newPickerRequest);
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Exercises chosen in the picker arrive when this screen regains focus.
+  useFocusEffect(
+    useCallback(() => {
+      const ids = takePickedExercises(request);
+      if (ids) {
+        addExercises(ids).catch((e: unknown) =>
+          Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e)),
+        );
+      }
+    }, [request, addExercises]),
+  );
+
+  const isNew = routeId === 'nueva';
+  const close = () => {
+    if (!editor.dirty) {
+      router.back();
+      return;
+    }
+    Alert.alert(t('editor.discardTitle'), undefined, [
+      { text: t('editor.keepEditing'), style: 'cancel' },
+      { text: t('editor.discardConfirm'), style: 'destructive', onPress: () => router.back() },
+    ]);
+  };
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await editor.save();
+      router.back();
+    } catch (e) {
+      Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const duplicate = async () => {
+    try {
+      const copy = await editor.duplicate(t('editor.copySuffix'));
+      router.replace(`/rutina/${copy}`);
+    } catch (e) {
+      Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const confirmDelete = () =>
+    Alert.alert(t('editor.deleteTitle'), t('editor.deleteBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('editor.deleteConfirm'),
+        style: 'destructive',
+        onPress: () => {
+          editor.deleteRoutine().then(
+            () => router.back(),
+            (e: unknown) =>
+              Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e)),
+          );
+        },
+      },
+    ]);
+
+  const header = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={close}
+        style={{ minHeight: 44, minWidth: 64, justifyContent: 'center' }}
+      >
+        <Text muted style={{ fontFamily: font.family.semibold }}>
+          {t('common.cancel')}
+        </Text>
+      </Pressable>
+      <Text
+        accessibilityRole="header"
+        numberOfLines={1}
+        style={{
+          flex: 1,
+          textAlign: 'center',
+          fontFamily: font.family.bold,
+          fontSize: font.size.bodyLarge + 1,
+        }}
+      >
+        {isNew ? t('editor.titleNew') : t('editor.titleEdit')}
+      </Text>
+      <Button
+        label={t('editor.save')}
+        onPress={save}
+        disabled={!model || model.name.trim() === '' || saving}
+        style={{ height: 44, paddingHorizontal: 16 }}
+      />
+    </View>
+  );
+
+  if (editor.error) {
+    return (
+      <Screen padBottom>
+        {header}
+        <Text muted selectable>
+          {isNew ? editor.error.message : t('editor.notFound')}
+        </Text>
+      </Screen>
+    );
+  }
+  if (!model) return <Screen padBottom>{header}</Screen>;
+
+  // Consecutive items of the same superset are drawn inside one tinted block.
+  const blocks: { group: number | null; indexes: number[] }[] = [];
+  model.exercises.forEach((e, i) => {
+    const last = blocks[blocks.length - 1];
+    if (last && e.supersetGroup !== null && last.group === e.supersetGroup) last.indexes.push(i);
+    else blocks.push({ group: e.supersetGroup, indexes: [i] });
+  });
+
+  const sheetOptions = (): { title?: string; options: SheetOption[] } => {
+    if (!sheet) return { options: [] };
+    const i = sheet.index;
+    const item = model.exercises[i];
+    if (!item) return { options: [] };
+    if (sheet.kind === 'target') {
+      if (item.type === 'time') {
+        return {
+          title: t('editor.durationSheetTitle'),
+          options: [
+            ...DURATIONS.map((s) => ({
+              label: t('editor.seconds', { n: s }),
+              selected: item.targetDurationS === s,
+              onPress: () => editor.setTarget(i, { kind: 'duration', seconds: s }),
+            })),
+            {
+              label: t('editor.setsOnly'),
+              selected: item.targetDurationS === null,
+              onPress: () => editor.setTarget(i, { kind: 'duration', seconds: null }),
+            },
+          ],
+        };
+      }
+      return {
+        title: t('editor.rangeSheetTitle'),
+        options: [
+          ...REP_RANGES.map(([min, max]) => ({
+            label: t('editor.reps', { min, max }),
+            selected: item.repMin === min && item.repMax === max,
+            onPress: () => editor.setTarget(i, { kind: 'reps', repMin: min, repMax: max }),
+          })),
+          {
+            label: t('editor.setsOnly'),
+            selected: item.repMin === null && item.repMax === null,
+            onPress: () => editor.setTarget(i, { kind: 'reps', repMin: null, repMax: null }),
+          },
+        ],
+      };
+    }
+    const next = model.exercises[i + 1];
+    const options: SheetOption[] = [
+      { label: t('editor.menuUp'), disabled: i === 0, onPress: () => editor.move(i, 'up') },
+      {
+        label: t('editor.menuDown'),
+        disabled: i === model.exercises.length - 1,
+        onPress: () => editor.move(i, 'down'),
+      },
+    ];
+    if (next && (item.supersetGroup === null || next.supersetGroup !== item.supersetGroup)) {
+      options.push({ label: t('editor.menuJoin'), onPress: () => editor.joinWithNext(i) });
+    }
+    if (item.supersetGroup !== null) {
+      options.push({ label: t('editor.menuLeave'), onPress: () => editor.leaveSuperset(i) });
+    }
+    options.push(
+      {
+        label: t('editor.menuDetail'),
+        onPress: () => router.push(`/ejercicio/${item.exerciseId}`),
+      },
+      { label: t('editor.menuRemove'), onPress: () => editor.remove(i) },
+    );
+    return { title: item.nameEs, options };
+  };
+  const { title: sheetTitle, options } = sheetOptions();
+
+  const renderItem = (i: number) => (
+    <EditorItemCard
+      key={`${i}-${model.exercises[i].exerciseId}`}
+      item={model.exercises[i]}
+      onLess={() => editor.changeSets(i, -1)}
+      onMore={() => editor.changeSets(i, 1)}
+      onTarget={() => setSheet({ kind: 'target', index: i })}
+      onMenu={() => setSheet({ kind: 'menu', index: i })}
+    />
+  );
+
+  return (
+    <>
+      <Screen padBottom>
+        {header}
+
+        <View style={{ gap: space.sm }}>
+          <SectionLabel>{t('editor.name')}</SectionLabel>
+          <TextInput
+            value={model.name}
+            onChangeText={editor.setName}
+            placeholder={t('editor.namePlaceholder')}
+            placeholderTextColor={colors.muted}
+            accessibilityLabel={t('editor.name')}
+            maxLength={60}
+            returnKeyType="done"
+            style={{
+              minHeight: 48,
+              paddingHorizontal: 14,
+              borderRadius: radius.button,
+              borderWidth: 1,
+              borderColor: colors.border,
+              backgroundColor: colors.surface,
+              color: colors.text,
+              fontFamily: font.family.semibold,
+              fontSize: font.size.bodyLarge,
+            }}
+          />
+        </View>
+
+        <View style={{ gap: 10 }}>
+          <SectionLabel>{t('editor.exercises')}</SectionLabel>
+          {model.exercises.length === 0 ? <Text muted>{t('editor.noExercises')}</Text> : null}
+          {blocks.map((b) =>
+            b.indexes.length > 1 ? (
+              <View
+                key={`group-${b.indexes[0]}`}
+                style={{
+                  backgroundColor: colors.tint,
+                  borderRadius: radius.card,
+                  padding: 10,
+                  gap: 10,
+                }}
+              >
+                <Text variant="label" style={{ color: colors.text, fontFamily: font.family.bold }}>
+                  {t('editor.superset')}
+                </Text>
+                {b.indexes.map(renderItem)}
+              </View>
+            ) : (
+              renderItem(b.indexes[0])
+            ),
+          )}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/elegir-ejercicios', params: { request } })}
+            style={({ pressed }) => ({
+              minHeight: 48,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: space.sm,
+              borderRadius: radius.card,
+              borderWidth: 1,
+              borderStyle: 'dashed',
+              borderColor: colors.border,
+              opacity: pressed ? 0.75 : 1,
+            })}
+          >
+            <Icon name="plus" color={colors.text} size={20} />
+            <Text style={{ fontFamily: font.family.semibold }}>{t('editor.addExercise')}</Text>
+          </Pressable>
+        </View>
+
+        {model.id !== null ? (
+          <View style={{ gap: space.sm, paddingTop: space.lg }}>
+            <Button
+              label={t('editor.duplicate')}
+              variant="ghost"
+              disabled={editor.dirty}
+              onPress={duplicate}
+            />
+            <Button label={t('editor.delete')} variant="ghost" onPress={confirmDelete} />
+          </View>
+        ) : null}
+      </Screen>
+      <OptionSheet
+        visible={sheet !== null}
+        title={sheetTitle}
+        options={options}
+        onClose={() => setSheet(null)}
+      />
+    </>
+  );
+}
+
+function EditorItemCard({
+  item,
+  onLess,
+  onMore,
+  onTarget,
+  onMenu,
+}: {
+  item: RoutineEditorItem;
+  onLess: () => void;
+  onMore: () => void;
+  onTarget: () => void;
+  onMenu: () => void;
+}) {
+  const { colors, radius, font, space } = useTheme();
+  const subtitle = [equipmentLabel(item.equipment), muscleGroupLabel(item.muscleGroup)]
+    .filter((s): s is string => s !== null)
+    .join(' · ');
+  const target = targetLabel(item);
+  return (
+    <Pressable
+      onLongPress={onMenu}
+      accessibilityHint={t('common.more')}
+      style={{
+        backgroundColor: colors.surface,
+        borderColor: colors.border,
+        borderWidth: 1,
+        borderRadius: radius.card,
+        padding: space.md,
+        gap: 10,
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontFamily: font.family.semibold }} numberOfLines={2}>
+            {item.nameEs}
+          </Text>
+          {subtitle ? (
+            <Text variant="small" muted numberOfLines={1}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('common.more')}: ${item.nameEs}`}
+          onPress={onMenu}
+          style={({ pressed }) => ({
+            width: 44,
+            height: 44,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: radius.button,
+            backgroundColor: pressed ? colors.surface2 : 'transparent',
+          })}
+        >
+          <Icon name="more" color={colors.muted} size={22} />
+        </Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Stepper
+          value={
+            item.targetSets === 1 ? t('editor.setsOne') : t('editor.sets', { n: item.targetSets })
+          }
+          valueLabel={t('editor.setsLabel')}
+          onDecrement={onLess}
+          onIncrement={onMore}
+          decrementLabel={t('editor.lessSets')}
+          incrementLabel={t('editor.moreSets')}
+          decrementDisabled={item.targetSets <= 1}
+          incrementDisabled={item.targetSets >= MAX_SETS}
+        />
+        {target ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onTarget}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              paddingHorizontal: 14,
+              justifyContent: 'center',
+              borderRadius: radius.button,
+              backgroundColor: pressed ? colors.border : colors.surface2,
+            })}
+          >
+            <Text tabular style={{ fontFamily: font.family.bold }}>
+              {target}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}

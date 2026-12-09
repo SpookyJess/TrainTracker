@@ -1,6 +1,5 @@
-import { PlaceholderScreen } from '../../src/ui/screens/PlaceholderScreen';
-import { t } from '../../src/ui/strings';
+import { HomeScreen } from '../../src/ui/screens/HomeScreen';
 
-export default function InicioScreen() {
-  return <PlaceholderScreen title={t('tabs.home')} />;
+export default function InicioRoute() {
+  return <HomeScreen />;
 }

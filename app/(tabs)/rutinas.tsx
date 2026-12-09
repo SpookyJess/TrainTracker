@@ -1,6 +1,5 @@
-import { PlaceholderScreen } from '../../src/ui/screens/PlaceholderScreen';
-import { t } from '../../src/ui/strings';
+import { RoutinesScreen } from '../../src/ui/screens/RoutinesScreen';
 
-export default function RutinasScreen() {
-  return <PlaceholderScreen title={t('tabs.routines')} />;
+export default function RutinasRoute() {
+  return <RoutinesScreen />;
 }
