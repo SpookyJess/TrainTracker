@@ -66,10 +66,7 @@ function dateKey(date: string): number {
   return Number.isNaN(t) ? 0 : t;
 }
 
-export function exerciseStats(
-  type: ExerciseType,
-  history: SessionLog[],
-): ExerciseStats {
+export function exerciseStats(type: ExerciseType, history: SessionLog[]): ExerciseStats {
   const sessions = [...history].sort((a, b) => dateKey(a.date) - dateKey(b.date));
 
   const series: SessionPoint[] = [];
@@ -105,8 +102,7 @@ export function exerciseStats(
         : null,
     best1RMKg: isWeightReps ? maxOf(numbers(all.map((s) => primaryMetric(type, s)))) : null,
     maxReps: hasReps ? maxOf(numbers(main.map((s) => positive(s.reps)))) : null,
-    bestDurationS:
-      type === 'time' ? maxOf(numbers(all.map((s) => positive(s.durationS)))) : null,
+    bestDurationS: type === 'time' ? maxOf(numbers(all.map((s) => positive(s.durationS)))) : null,
     longestDistanceM:
       type === 'cardio' ? maxOf(numbers(all.map((s) => positive(s.distanceM)))) : null,
     bestPaceSPerKm: type === 'cardio' ? minOf(numbers(all.map(paceSPerKm))) : null,

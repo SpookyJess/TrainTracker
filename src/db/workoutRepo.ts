@@ -173,7 +173,9 @@ export async function startWorkout(
 }
 
 export async function getWorkout(db: SqlDatabase, id: number): Promise<WorkoutDetail | null> {
-  const row = await db.get<WorkoutRow>(`SELECT ${WORKOUT_COLUMNS} FROM workouts WHERE id = ?`, [id]);
+  const row = await db.get<WorkoutRow>(`SELECT ${WORKOUT_COLUMNS} FROM workouts WHERE id = ?`, [
+    id,
+  ]);
   if (!row) return null;
   const exercises = await db.all<WorkoutExerciseRow>(
     'SELECT * FROM workout_exercises WHERE workout_id = ? ORDER BY position, id',
@@ -254,7 +256,10 @@ export async function addWorkoutExercise(
   return r.lastInsertRowId;
 }
 
-export async function removeWorkoutExercise(db: SqlDatabase, workoutExerciseId: number): Promise<void> {
+export async function removeWorkoutExercise(
+  db: SqlDatabase,
+  workoutExerciseId: number,
+): Promise<void> {
   await db.run('DELETE FROM workout_exercises WHERE id = ?', [workoutExerciseId]);
 }
 

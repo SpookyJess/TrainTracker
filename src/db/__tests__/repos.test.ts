@@ -5,12 +5,7 @@ import { join } from 'path';
 import { createTestDatabase } from '../testing/testDb';
 import { migrate } from '../migrations';
 import type { SqlDatabase } from '../SqlDatabase';
-import {
-  createCustomExercise,
-  getExercise,
-  listExercises,
-  normalizeSearch,
-} from '../exerciseRepo';
+import { createCustomExercise, getExercise, listExercises, normalizeSearch } from '../exerciseRepo';
 import {
   createRoutine,
   deleteRoutine,

@@ -66,7 +66,10 @@ export function normalizeSearch(text: string): string {
     .trim();
 }
 
-export async function listExercises(db: SqlDatabase, filter: ExerciseFilter = {}): Promise<Exercise[]> {
+export async function listExercises(
+  db: SqlDatabase,
+  filter: ExerciseFilter = {},
+): Promise<Exercise[]> {
   const where: string[] = [];
   const params: unknown[] = [];
   if (filter.muscleGroup) {

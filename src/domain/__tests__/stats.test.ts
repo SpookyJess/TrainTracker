@@ -67,9 +67,7 @@ describe('exerciseStats', () => {
 
   it('ignores a session with only warmup sets', () => {
     const onlyWarmup = [
-      session('2026-01-01T10:00:00Z', [
-        set({ kind: 'warmup', weightKg: 40, reps: 10 }),
-      ]),
+      session('2026-01-01T10:00:00Z', [set({ kind: 'warmup', weightKg: 40, reps: 10 })]),
     ];
     const stats = exerciseStats('weight_reps', onlyWarmup);
     expect(stats.series).toEqual([]);
@@ -176,29 +174,19 @@ describe('exerciseStats', () => {
 });
 
 describe('isPersonalRecord', () => {
-  const history = [
-    session('2026-01-01T10:00:00Z', [set({ weightKg: 80, reps: 8 })]),
-  ];
+  const history = [session('2026-01-01T10:00:00Z', [set({ weightKg: 80, reps: 8 })])];
 
   it('is true when the candidate beats the best previous 1RM', () => {
-    expect(
-      isPersonalRecord('weight_reps', history, set({ weightKg: 90, reps: 5 })),
-    ).toBe(true);
+    expect(isPersonalRecord('weight_reps', history, set({ weightKg: 90, reps: 5 }))).toBe(true);
   });
 
   it('is false when the candidate does not beat it', () => {
-    expect(
-      isPersonalRecord('weight_reps', history, set({ weightKg: 80, reps: 5 })),
-    ).toBe(false);
-    expect(
-      isPersonalRecord('weight_reps', history, set({ weightKg: 80, reps: 8 })),
-    ).toBe(false);
+    expect(isPersonalRecord('weight_reps', history, set({ weightKg: 80, reps: 5 }))).toBe(false);
+    expect(isPersonalRecord('weight_reps', history, set({ weightKg: 80, reps: 8 }))).toBe(false);
   });
 
   it('is true for a valid candidate with an empty history', () => {
-    expect(
-      isPersonalRecord('weight_reps', [], set({ weightKg: 50, reps: 5 })),
-    ).toBe(true);
+    expect(isPersonalRecord('weight_reps', [], set({ weightKg: 50, reps: 5 }))).toBe(true);
   });
 
   it('is false for invalid, warmup or uncompleted candidates', () => {
