@@ -320,3 +320,17 @@
 - [ ] **Step 4:** Ejecutar. Esperado: PASS.
 - [ ] **Step 5:** Ejecutar la batería completa: `npm run typecheck && npm run lint && npm test`. Esperado: todo verde.
 - [ ] **Step 6:** Commit `feat(backup): add versioned JSON export/import with rollback`.
+
+---
+
+## Pendientes heredados para fases siguientes
+
+Salen de las revisiones de la fase 1 (ya terminada). Cada fase debe incluirlos en su plan.
+
+- **Fase 3 (obligatorio antes de la primera versión pública):** reservar un rango de ids para la biblioteca de ejercicios (por ejemplo, la biblioteca por debajo de 100000 y los ejercicios propios a partir de 100000, con `sqlite_sequence`). Los ids de la biblioteca deben ser estables y no reutilizarse nunca. `importBackup` debe rechazar ejercicios propios con id por debajo del umbral. Sin esto, una versión que añada ejercicios chocaría con los ejercicios propios de los usuarios y haría fallar las copias antiguas.
+- **Fase 3:** probar el escapado de `%` y `_` en la búsqueda, y ordenar por `name_search` para que la Ñ y las vocales con tilde se ordenen bien.
+- **Fase 4:** la capa de servicios debe volver a enlazar los drop sets precargados (los `drop` sin `parentSetId` pertenecen a la serie no-drop anterior). `transaction()` no admite anidarse: los servicios no deben envolver funciones de repositorio que ya abren su propia transacción. Hacer una prueba en un dispositivo real del adaptador de expo-sqlite.
+- **Fase 4/5:** `finishWorkout` sobrescribe la hora de fin si se llama dos veces. Un reordenado parcial puede dejar posiciones duplicadas. El sufijo `' (copy)'` de `duplicateRoutine` debe venir traducido desde el servicio.
+- **Fase 5:** añadir comprobaciones con `Number.isFinite` en `calc.ts` y `units.ts` antes del formulario de perfil (IMC). Distinguir un error de escritura (`write_failed`) de unos datos inválidos al importar.
+- **Cuando exista la migración 2:** decidir qué pasa si la base de datos es más nueva que la app, y preparar la actualización de copias de seguridad con un `schemaVersion` antiguo.
+- **Menor:** si una descarga redondeada no baja el peso (cargas muy bajas), bajar un salto más.
