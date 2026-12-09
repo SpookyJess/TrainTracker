@@ -243,3 +243,24 @@
 - **Historial, estadísticas, perfil y ajustes:** quedan para la fase 5. Sus pestañas muestran por ahora una pantalla mínima.
 - **Sin pruebas de interfaz:** la lógica se prueba en los servicios. Las pantallas se verifican con tsc, lint y `expo export`. **Coste:** añadir React Native Testing Library en la fase 5.
 - **Prueba en dispositivo real:** no es posible sin el autor. Queda pendiente probar el adaptador de expo-sqlite en un móvil (pendiente heredado).
+- **Descanso en superseries:** el descanso es `null` solo mientras a algún ejercicio posterior del grupo le quedan series sin hacer. Sale de la revisión de la Task 2.
+- **"Anterior" y precarga:** solo cuentan las series **completadas** de la última sesión. Las series no hechas se conservan en el historial.
+
+## Resultado de la ejecución (2026-12-10)
+
+Las cinco tareas están hechas, con revisión por tarea y una revisión final. Pasan los 225 tests, tsc, lint, prettier y `expo export` para Android. **No se ha probado en un dispositivo.**
+
+**Pendientes, para la fase 5 o la prueba en un dispositivo:**
+- **Notificaciones y entrada:** comprobar en un móvil cuándo aparece el permiso de notificaciones, la puntualidad del aviso de descanso, keep-awake, la vibración y el aspecto general.
+- **Carrera al recargar:** en `useRestTimer`, la carga al recuperar el foco puede pisar un temporizador recién arrancado si se marca ✓ en ese mismo instante.
+- **Doble toque:** `toggleSet` lee `set.completed` del último render (doble toque en ✓). A `closeWorkout` le falta un guard con ref, así que dos toques rápidos en Terminar pueden abrir dos diálogos.
+- **Ajustes finos:**
+  - keep-awake sigue activo mientras el selector o la ficha están por encima del entreno;
+  - el descanso solo se salta con una pulsación larga.
+- **Arranque:**
+  - falta la splash nativa mientras cargan las fuentes;
+  - falta un botón de reintentar en la pantalla de error;
+  - hay que cerrar la base de datos si `bootstrap` falla.
+- **Inicio:** falta la estimación "unos 55 min" y el objetivo semanal ("N de 4").
+- **Editor:** no se puede reordenar arrastrando (de momento Subir y Bajar) ni editar el descanso.
+- **Dependencias:** react-dom 19.3.1 choca con react 19.3.0 (viene de expo-router), y la instalación necesitó `npm install --force`. Revisarlo al actualizar el SDK.
