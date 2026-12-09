@@ -119,7 +119,7 @@ describe('backup', () => {
     };
     expect(file.app).toBe(BACKUP_APP_ID);
     expect(file.formatVersion).toBe(BACKUP_FORMAT_VERSION);
-    expect(file.schemaVersion).toBe(1);
+    expect(file.schemaVersion).toBe(2);
     expect(file.exportedAt).toBe('T');
     expect(file.tables.exercises.map((e) => e.id)).toEqual([customId]);
   });
@@ -247,6 +247,10 @@ describe('backup', () => {
     await expectCode(importBackup(dst, JSON.stringify(f)), 'invalid_data');
 
     f = await fresh();
+    f.tables.exercises[0].id = 5;
+    await expectCode(importBackup(dst, JSON.stringify(f)), 'invalid_data');
+
+    f = await fresh();
     f.tables.routines[0] = 5 as unknown as Record<string, unknown>;
     await expectCode(importBackup(dst, JSON.stringify(f)), 'invalid_data');
 
@@ -303,5 +307,27 @@ describe('backup', () => {
       await expectCode(importBackup(dst, JSON.stringify(f)), 'invalid_data');
       expect(await snapshot(dst)).toEqual(before);
     }
+  });
+
+  it('imports a schemaVersion 1 backup that lacks the muscle columns', async () => {
+    const src = await freshDb();
+    const { customId } = await populate(src);
+    const old = JSON.parse(await exportBackup(src)) as {
+      schemaVersion: number;
+      tables: Record<string, Record<string, unknown>[]>;
+    };
+    old.schemaVersion = 1;
+    for (const row of old.tables.exercises) {
+      delete row.primary_muscles;
+      delete row.secondary_muscles;
+    }
+    const dst = await freshDb();
+    await importBackup(dst, JSON.stringify(old));
+    expect(
+      await dst.get('SELECT name_es, primary_muscles FROM exercises WHERE id = ?', [customId]),
+    ).toEqual({
+      name_es: 'Mi ejercicio',
+      primary_muscles: null,
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { CUSTOM_EXERCISE_ID_START } from '../db/exerciseRepo';
 import type { SqlDatabase } from '../db/SqlDatabase';
 
 export const BACKUP_FORMAT_VERSION = 1;
@@ -26,6 +27,8 @@ export class BackupError extends Error {
 /**
  * Column type codes (upper case = NOT NULL, lower case = nullable):
  * I/i integer, R/r finite real, T/t text, B/b boolean stored as 0 or 1.
+ * A nullable column missing from a row reads as null, so backups from an older schemaVersion
+ * (e.g. 1, before the muscle columns) still import.
  * NOTE: if a future migration adds a NOT NULL column, backups with an older
  * schemaVersion need an explicit upgrade path (defaults) before validation.
  */
@@ -43,6 +46,8 @@ const COLUMN_TYPES: Record<string, Record<string, string>> = {
     instructions_en: 't',
     image_start: 't',
     image_end: 't',
+    primary_muscles: 't',
+    secondary_muscles: 't',
     is_custom: 'B',
   },
   routines: { id: 'I', name: 'T', created_at: 'T', updated_at: 'T' },
@@ -237,6 +242,8 @@ export async function importBackup(db: SqlDatabase, json: string): Promise<void>
   for (const row of file.tables.exercises as Record<string, unknown>[]) {
     if (row.is_custom !== 1)
       throw new BackupError('invalid_data', 'only custom exercises are allowed');
+    if ((row.id as number) < CUSTOM_EXERCISE_ID_START)
+      throw new BackupError('invalid_data', 'custom exercise id is in the library range');
   }
 
   try {
