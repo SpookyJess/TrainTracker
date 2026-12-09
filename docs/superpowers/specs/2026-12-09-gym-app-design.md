@@ -148,3 +148,46 @@ Se descartó hacer una web porque el autor quiere una app de teléfono.
 - Qué ejercicios exactos entran en la selección de 200-250.
 - Verificar la licencia de free-exercise-db (se cree que es Unlicense, dominio público) antes de incluir nada.
 - Formato exacto del archivo de copia de seguridad (con versión del formato para poder importar copias antiguas).
+
+## 8. Diseño visual (aprobado por el autor el 2026-12-09)
+
+Estilo elegido: **A · Grafito y lima**. Es neutro y casi monocromo, con un único acento lima reservado para lo activo y lo completado. Tiene modo claro y modo oscuro (por defecto, el del sistema).
+
+- Lienzo con las maquetas: https://claude.ai/artifact/E8DDSRS6D9m8MHkVQSCowC
+- Copia versionada: `docs/design/canvas/` (fuentes de las pantallas), `docs/design/screenshots/` (capturas) y los scripts `gen.js`, `gen2.js` y `render-screenshots.js`.
+- Pantallas aprobadas:
+  - Entreno en curso
+  - Inicio
+  - Rutinas
+  - Editar rutina
+  - Elegir ejercicios
+  - Historial
+  - Estadísticas de un ejercicio
+  - Ficha de ejercicio
+
+### Tema (tokens)
+
+Todo el código de interfaz usa estos nombres, nunca colores sueltos. Cambiar un color es cambiar una sola línea del tema.
+
+| Token | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `bg` | `#F4F4F2` | `#0E0E0F` | Fondo de pantalla |
+| `surface` | `#FFFFFF` | `#19191B` | Tarjetas y barras |
+| `surface2` | `#ECECE8` | `#232326` | Controles, rellenos secundarios |
+| `text` | `#111111` | `#F2F2F0` | Texto principal |
+| `muted` | `#5C5C58` | `#A1A19C` | Texto secundario (contraste ≥ 4.5:1) |
+| `border` | `#E2E2DD` | `#2C2C30` | Bordes y separadores |
+| `accent` | `#C8F031` | `#C8F031` | Lima: serie activa, completado, acción principal |
+| `onAccent` | `#111111` | `#111111` | Texto sobre el lima |
+| `tint` | `#EEF9C8` | `#2A3312` | Fondo suave de completado y sugerencias |
+
+- **Tipografía:** Inter (400, 500, 600 y 700), con números tabulares en pesos, repeticiones y tiempos. Escala orientativa:
+  - 28 px: título de pantalla
+  - 20–24 px: títulos de tarjeta
+  - 15–18 px: cuerpo y números de serie
+  - 12–13 px: etiquetas en mayúsculas
+- **Forma:** radio de 14 px en tarjetas, 12 px en botones y 999 px en píldoras. Los elementos táctiles miden 44 px como mínimo.
+- **El lima nunca es color de texto sobre fondo claro**, porque no se leería: se usa solo como relleno, con `onAccent` encima.
+- **Iconos:** de trazo (2 px), sin emojis.
+- **Navegación:** una barra inferior con Inicio, Rutinas, Historial y Perfil. Se oculta durante el entreno en curso.
+- Las fotos de los ejercicios llegan en la fase 3. Hasta entonces, y para los ejercicios propios, se muestra un icono de mancuerna.
