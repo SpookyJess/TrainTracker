@@ -1,0 +1,105 @@
+/** @jest-environment node */
+import { createTestDatabase } from '../testing/testDb';
+import { migrate, MIGRATIONS } from '../migrations';
+import type { SqlDatabase } from '../SqlDatabase';
+
+async function freshDb(): Promise<SqlDatabase> {
+  const db = createTestDatabase();
+  await migrate(db);
+  return db;
+}
+
+async function seedWorkout(db: SqlDatabase): Promise<{ workoutId: number; weId: number }> {
+  const ex = await db.run(
+    `INSERT INTO exercises (name_es, name_en, name_search, type, muscle_group, is_custom)
+     VALUES ('Press', 'Bench', 'press bench', 'weight_reps', 'chest', 0)`,
+  );
+  const w = await db.run(`INSERT INTO workouts (started_at) VALUES ('2026-01-01T10:00:00Z')`);
+  const we = await db.run(
+    `INSERT INTO workout_exercises (workout_id, exercise_id, position) VALUES (?, ?, 0)`,
+    [w.lastInsertRowId, ex.lastInsertRowId],
+  );
+  return { workoutId: w.lastInsertRowId, weId: we.lastInsertRowId };
+}
+
+describe('migrate', () => {
+  it('returns 1 and creates the 7 tables on an empty database', async () => {
+    const db = createTestDatabase();
+    expect(await migrate(db)).toBe(1);
+    const tables = await db.all<{ name: string }>(
+      `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`,
+    );
+    expect(tables.map((t) => t.name).sort()).toEqual([
+      'exercises',
+      'routine_exercises',
+      'routines',
+      'sets',
+      'settings',
+      'workout_exercises',
+      'workouts',
+    ]);
+    expect(MIGRATIONS).toHaveLength(1);
+  });
+
+  it('is idempotent', async () => {
+    const db = createTestDatabase();
+    await migrate(db);
+    expect(await migrate(db)).toBe(1);
+  });
+});
+
+describe('schema', () => {
+  it('rejects an unknown set kind', async () => {
+    const db = await freshDb();
+    const { weId } = await seedWorkout(db);
+    await expect(
+      db.run(
+        `INSERT INTO sets (workout_exercise_id, position, kind, completed) VALUES (?, 0, 'foo', 0)`,
+        [weId],
+      ),
+    ).rejects.toThrow();
+  });
+
+  it('rejects an unknown exercise type', async () => {
+    const db = await freshDb();
+    await expect(
+      db.run(
+        `INSERT INTO exercises (name_es, name_en, name_search, type, muscle_group, is_custom)
+         VALUES ('a', 'a', 'a', 'bogus', 'chest', 0)`,
+      ),
+    ).rejects.toThrow();
+  });
+
+  it('cascades workout deletion to workout_exercises and sets', async () => {
+    const db = await freshDb();
+    const { workoutId, weId } = await seedWorkout(db);
+    await db.run(
+      `INSERT INTO sets (workout_exercise_id, position, kind, completed) VALUES (?, 0, 'normal', 1)`,
+      [weId],
+    );
+    await db.run(`DELETE FROM workouts WHERE id = ?`, [workoutId]);
+    expect(await db.all(`SELECT id FROM workout_exercises`)).toHaveLength(0);
+    expect(await db.all(`SELECT id FROM sets`)).toHaveLength(0);
+  });
+});
+
+describe('transaction', () => {
+  it('rolls back and rethrows when the function throws', async () => {
+    const db = await freshDb();
+    await expect(
+      db.transaction(async () => {
+        await db.run(`INSERT INTO routines (name, created_at, updated_at) VALUES ('r', 'a', 'a')`);
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    expect(await db.all(`SELECT id FROM routines`)).toHaveLength(0);
+  });
+
+  it('commits when the function succeeds', async () => {
+    const db = await freshDb();
+    await db.transaction(async () => {
+      await db.run(`INSERT INTO routines (name, created_at, updated_at) VALUES ('r', 'a', 'a')`);
+    });
+    expect(await db.all(`SELECT id FROM routines`)).toHaveLength(1);
+  });
+});
