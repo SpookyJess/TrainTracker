@@ -412,18 +412,23 @@ export async function listWorkoutDates(
   return [...new Set(rows.map((r) => localDay(r.started_at)))].sort();
 }
 
-/** Finished sessions containing the exercise, oldest to newest; `limit` keeps the most recent ones. */
+/**
+ * Finished sessions containing the exercise, oldest to newest; `limit` keeps the most recent
+ * ones. With `before` (ISO instant), only sessions started strictly before it.
+ */
 export async function getExerciseHistory(
   db: SqlDatabase,
   exerciseId: number,
   limit = 10,
+  options: { before?: string } = {},
 ): Promise<SessionLog[]> {
+  const before = options.before !== undefined ? 'AND w.started_at < ?' : '';
   const workouts = await db.all<{ id: number; started_at: string }>(
     `SELECT w.id, w.started_at FROM workouts w
-     WHERE w.finished_at IS NOT NULL
+     WHERE w.finished_at IS NOT NULL ${before}
        AND EXISTS (SELECT 1 FROM workout_exercises we WHERE we.workout_id = w.id AND we.exercise_id = ?)
      ORDER BY w.started_at DESC, w.id DESC LIMIT ?`,
-    [exerciseId, limit],
+    options.before !== undefined ? [options.before, exerciseId, limit] : [exerciseId, limit],
   );
   if (workouts.length === 0) return [];
   const ids = workouts.map((w) => w.id);

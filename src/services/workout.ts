@@ -147,30 +147,58 @@ async function plannedSets(
   stepKg: number,
 ): Promise<LoggedSet[]> {
   const history = await getExerciseHistory(db, exercise.id, HISTORY_SESSIONS);
-  const last = history.length > 0 ? history[history.length - 1] : null;
+  const last = lastCompletedSession(history);
   const suggestion = suggestionFor(exercise.type, history, target, stepKg);
   const count = target.targetSets ?? (last ? 0 : AD_HOC_SETS);
   return prefillSets(last, suggestion, count);
 }
 
 /**
- * Inserts prefilled sets in order. Each `drop` set is linked to the previous non-drop set
- * (prefill leaves parentSetId null); a drop with nothing before it becomes normal.
- * No transaction of its own.
+ * The most recent session with at least one completed set, keeping only its completed sets
+ * (sets never marked done are not copied nor shown as "previous"). Null when there is none.
+ */
+function lastCompletedSession(history: SessionLog[]): SessionLog | null {
+  for (let i = history.length - 1; i >= 0; i--) {
+    const sets = history[i].sets.filter((s) => s.completed);
+    if (sets.length > 0) return { ...history[i], sets };
+  }
+  return null;
+}
+
+/**
+ * Drop-set linking rule, by index: a `drop` hangs off the nearest earlier set of kind
+ * `normal`; a drop with no normal set before it becomes `normal`. Non-drops have no parent.
+ */
+function resolveDrops(kinds: SetKind[]): { kind: SetKind; parent: number | null }[] {
+  let lastNormal: number | null = null;
+  return kinds.map((k, i) => {
+    const kind: SetKind = k === 'drop' && lastNormal === null ? 'normal' : k;
+    const parent = kind === 'drop' ? lastNormal : null;
+    if (kind === 'normal') lastNormal = i;
+    return { kind, parent };
+  });
+}
+
+/**
+ * Inserts prefilled sets in order, linking drops with `resolveDrops` (prefill leaves
+ * parentSetId null). No transaction of its own.
  */
 async function insertSets(db: SqlDatabase, workoutExerciseId: number, sets: LoggedSet[]) {
-  let main: number | null = null;
-  for (const s of sets) {
-    const isDrop = s.kind === 'drop' && main !== null;
-    const id = await addSet(db, workoutExerciseId, {
-      kind: isDrop || s.kind !== 'drop' ? s.kind : 'normal',
-      parentSetId: isDrop ? main : null,
-      weightKg: s.weightKg,
-      reps: s.reps,
-      durationS: s.durationS,
-      distanceM: s.distanceM,
-    });
-    if (!isDrop) main = id;
+  const links = resolveDrops(sets.map((s) => s.kind));
+  const ids: number[] = [];
+  for (let i = 0; i < sets.length; i++) {
+    const s = sets[i];
+    const { kind, parent } = links[i];
+    ids.push(
+      await addSet(db, workoutExerciseId, {
+        kind,
+        parentSetId: parent === null ? null : ids[parent],
+        weightKg: s.weightKg,
+        reps: s.reps,
+        durationS: s.durationS,
+        distanceM: s.distanceM,
+      }),
+    );
   }
 }
 
@@ -280,16 +308,18 @@ function toPrevious(s: LoggedSet | undefined): PreviousSet | null {
 async function exerciseView(
   db: SqlDatabase,
   workoutId: number,
+  startedAt: string,
   we: WorkoutExerciseDetail,
   position: number,
   stepKg: number,
   defaultRestS: number,
 ): Promise<WorkoutExerciseView> {
   const exercise = await requireExercise(db, we.exerciseId);
-  const history = (await getExerciseHistory(db, we.exerciseId, HISTORY_SESSIONS + 1))
-    .filter((h) => h.workoutId !== workoutId)
-    .slice(-HISTORY_SESSIONS);
-  const last = history.length > 0 ? history[history.length - 1] : null;
+  // Only sessions started before this workout, so an old workout shows its own "previous".
+  const history = (
+    await getExerciseHistory(db, we.exerciseId, HISTORY_SESSIONS, { before: startedAt })
+  ).filter((h) => h.workoutId !== workoutId);
+  const last = lastCompletedSession(history);
   return {
     workoutExerciseId: we.id,
     exerciseId: we.exerciseId,
@@ -337,7 +367,9 @@ export async function getWorkoutView(db: SqlDatabase, id: number): Promise<Worko
       : await db.get<{ name: string }>('SELECT name FROM routines WHERE id = ?', [w.routineId]);
   const exercises: WorkoutExerciseView[] = [];
   for (let i = 0; i < w.exercises.length; i++) {
-    exercises.push(await exerciseView(db, w.id, w.exercises[i], i, weightStepKg, defaultRestS));
+    exercises.push(
+      await exerciseView(db, w.id, w.startedAt, w.exercises[i], i, weightStepKg, defaultRestS),
+    );
   }
   const sets = exercises.flatMap((e) => e.sets);
   return {
@@ -387,6 +419,9 @@ async function setContext(db: SqlDatabase, setId: number): Promise<SetContext> {
 }
 
 /**
+ * Rest rule (ruling): rest is null only while a later member of the superset still has
+ * incomplete sets.
+ *
  * Marks a set done and returns the rest to start. `restS` is null inside a superset while a
  * later exercise of the same group still has sets to do (A → B with no rest); otherwise it is
  * the exercise's rest or the `defaultRestS` setting.
@@ -457,22 +492,20 @@ export async function adjustSet(
 }
 
 /**
- * Re-links the drop sets of a workout exercise: each `drop` points to the nearest earlier
- * non-drop set; a drop with none before it becomes normal; non-drops have no parent.
- * No transaction of its own.
+ * Re-links the drop sets of a workout exercise with `resolveDrops` (a drop hangs off the
+ * nearest earlier normal set, or becomes normal). No transaction of its own.
  */
 async function relinkDrops(db: SqlDatabase, workoutExerciseId: number): Promise<void> {
   const sets = await db.all<{ id: number; kind: SetKind; parent_set_id: number | null }>(
     'SELECT id, kind, parent_set_id FROM sets WHERE workout_exercise_id = ? ORDER BY position, id',
     [workoutExerciseId],
   );
-  let main: number | null = null;
-  for (const s of sets) {
-    let kind = s.kind;
-    let parent: number | null = null;
-    if (kind === 'drop' && main !== null) parent = main;
-    else if (kind === 'drop') kind = 'normal';
-    if (kind !== 'drop') main = s.id;
+  const links = resolveDrops(sets.map((s) => s.kind));
+  for (let i = 0; i < sets.length; i++) {
+    const s = sets[i];
+    const kind = links[i].kind;
+    const p = links[i].parent;
+    const parent = p === null ? null : sets[p].id;
     if (kind !== s.kind || parent !== s.parent_set_id) {
       await updateSet(db, s.id, { kind, parentSetId: parent });
     }
@@ -547,12 +580,19 @@ export async function deleteSet(db: SqlDatabase, setId: number): Promise<void> {
 /**
  * Appends exercises to a workout, each prefilled from its last session (or AD_HOC_SETS empty
  * sets). Targets are null (rest falls back to the setting). Returns the workout_exercise ids.
+ * Throws if the workout does not exist or is already finished.
  */
 export async function addExercisesToWorkout(
   db: SqlDatabase,
   workoutId: number,
   exerciseIds: number[],
 ): Promise<number[]> {
+  const workout = await db.get<{ finished_at: string | null }>(
+    'SELECT finished_at FROM workouts WHERE id = ?',
+    [workoutId],
+  );
+  if (!workout) throw new Error(`Workout ${workoutId} not found`);
+  if (workout.finished_at !== null) throw new Error(`Workout ${workoutId} is already finished`);
   const { weightStepKg } = await getAppSettings(db);
   const noTarget: TargetInput = { targetSets: null, repMin: null, repMax: null };
   const plans: LoggedSet[][] = [];
