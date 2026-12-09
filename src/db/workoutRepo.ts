@@ -306,19 +306,33 @@ export async function deleteSet(db: SqlDatabase, setId: number): Promise<void> {
   await db.run('DELETE FROM sets WHERE id = ?', [setId]);
 }
 
-/** Distinct YYYY-MM-DD dates with a finished workout started within [fromIso, toIso], ascending. */
+function pad2(n: number): string {
+  return n < 10 ? `0${n}` : String(n);
+}
+
+/** YYYY-MM-DD of an ISO instant in the device's local timezone. */
+function localDay(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+/**
+ * Distinct local calendar days (YYYY-MM-DD, device timezone) with a finished workout
+ * started within [fromIso, toIso], ascending. The bounds are ISO instants, inclusive.
+ * Grouping happens in JS because `started_at` is stored in UTC: its first 10 characters
+ * are the UTC day, which is wrong near midnight.
+ */
 export async function listWorkoutDates(
   db: SqlDatabase,
   fromIso: string,
   toIso: string,
 ): Promise<string[]> {
-  const rows = await db.all<{ day: string }>(
-    `SELECT DISTINCT substr(started_at, 1, 10) AS day FROM workouts
-     WHERE finished_at IS NOT NULL AND started_at >= ? AND started_at <= ?
-     ORDER BY day`,
+  const rows = await db.all<{ started_at: string }>(
+    `SELECT started_at FROM workouts
+     WHERE finished_at IS NOT NULL AND started_at >= ? AND started_at <= ?`,
     [fromIso, toIso],
   );
-  return rows.map((r) => r.day);
+  return [...new Set(rows.map((r) => localDay(r.started_at)))].sort();
 }
 
 /** Finished sessions containing the exercise, oldest to newest; `limit` keeps the most recent ones. */

@@ -290,6 +290,12 @@ describe('workoutRepo', () => {
     expect(await getWorkout(db, 42)).toBeNull();
   });
 
+  it('runs the tests in Europe/Madrid (TZ set in jest.config.js)', () => {
+    // Winter: UTC+1, summer: UTC+2. Guards the timezone-dependent tests below.
+    expect(new Date('2026-01-15T12:00:00.000Z').getTimezoneOffset()).toBe(-60);
+    expect(new Date('2026-07-15T12:00:00.000Z').getTimezoneOffset()).toBe(-120);
+  });
+
   it('listWorkoutDates groups workouts of the same day, only finished, within range', async () => {
     const db = await freshDb();
     const a = await seedExercise(db, 'A');
@@ -301,6 +307,24 @@ describe('workoutRepo', () => {
     expect(
       await listWorkoutDates(db, '2026-03-01T00:00:00.000Z', '2026-03-31T23:59:59.999Z'),
     ).toEqual(['2026-03-01', '2026-03-05']);
+  });
+
+  it('listWorkoutDates uses the local calendar day, not the UTC one', async () => {
+    const db = await freshDb();
+    const a = await seedExercise(db, 'A');
+    // 23:30 UTC on 1 March is 00:30 on 2 March in Madrid (UTC+1).
+    await finishedWorkoutWithSet(db, a, '2026-03-01T23:30:00.000Z', 50);
+    // 22:30 UTC on 9 June is 00:30 on 10 June in Madrid (UTC+2, summer time).
+    await finishedWorkoutWithSet(db, a, '2026-06-09T22:30:00.000Z', 50);
+    // 21:30 UTC on 9 June is still 23:30 on 9 June in Madrid.
+    await finishedWorkoutWithSet(db, a, '2026-06-09T21:30:00.000Z', 50);
+    expect(
+      await listWorkoutDates(db, '2026-01-01T00:00:00.000Z', '2026-12-31T23:59:59.999Z'),
+    ).toEqual(['2026-03-02', '2026-06-09', '2026-06-10']);
+    // Range bounds are instants and inclusive.
+    expect(
+      await listWorkoutDates(db, '2026-06-09T22:30:00.000Z', '2026-06-09T22:30:00.000Z'),
+    ).toEqual(['2026-06-10']);
   });
 
   it('getExerciseHistory is chronological, respects limit and excludes the active workout', async () => {
