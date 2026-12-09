@@ -1,0 +1,355 @@
+import type { LoggedSet, SessionLog, SetKind } from '../domain/types';
+import type { SqlDatabase } from './SqlDatabase';
+
+export interface Workout {
+  id: number;
+  routineId: number | null;
+  startedAt: string;
+  finishedAt: string | null;
+  notes: string | null;
+}
+
+export interface SetRow {
+  id: number;
+  workoutExerciseId: number;
+  position: number;
+  kind: SetKind;
+  parentSetId: number | null;
+  weightKg: number | null;
+  reps: number | null;
+  durationS: number | null;
+  distanceM: number | null;
+  completed: boolean;
+  completedAt: string | null;
+}
+
+export interface WorkoutExerciseDetail {
+  id: number;
+  workoutId: number;
+  exerciseId: number;
+  position: number;
+  supersetGroup: number | null;
+  repMin: number | null;
+  repMax: number | null;
+  notes: string | null;
+  sets: SetRow[];
+}
+
+export interface WorkoutDetail extends Workout {
+  exercises: WorkoutExerciseDetail[];
+}
+
+export interface NewSet {
+  kind?: SetKind;
+  parentSetId?: number | null;
+  weightKg?: number | null;
+  reps?: number | null;
+  durationS?: number | null;
+  distanceM?: number | null;
+}
+
+export interface SetPatch extends NewSet {
+  completed?: boolean;
+}
+
+interface WorkoutRow {
+  id: number;
+  routine_id: number | null;
+  started_at: string;
+  finished_at: string | null;
+  notes: string | null;
+}
+
+interface WorkoutExerciseRow {
+  id: number;
+  workout_id: number;
+  exercise_id: number;
+  position: number;
+  superset_group: number | null;
+  rep_min: number | null;
+  rep_max: number | null;
+  notes: string | null;
+}
+
+interface SetDbRow {
+  id: number;
+  workout_exercise_id: number;
+  position: number;
+  kind: SetKind;
+  parent_set_id: number | null;
+  weight_kg: number | null;
+  reps: number | null;
+  duration_s: number | null;
+  distance_m: number | null;
+  completed: number;
+  completed_at: string | null;
+}
+
+const defaultNow = (): string => new Date().toISOString();
+
+const WORKOUT_COLUMNS = 'id, routine_id, started_at, finished_at, notes';
+
+function toWorkout(r: WorkoutRow): Workout {
+  return {
+    id: r.id,
+    routineId: r.routine_id,
+    startedAt: r.started_at,
+    finishedAt: r.finished_at,
+    notes: r.notes,
+  };
+}
+
+function toSetRow(r: SetDbRow): SetRow {
+  return {
+    id: r.id,
+    workoutExerciseId: r.workout_exercise_id,
+    position: r.position,
+    kind: r.kind,
+    parentSetId: r.parent_set_id,
+    weightKg: r.weight_kg,
+    reps: r.reps,
+    durationS: r.duration_s,
+    distanceM: r.distance_m,
+    completed: r.completed === 1,
+    completedAt: r.completed_at,
+  };
+}
+
+function toLoggedSet(r: SetDbRow): LoggedSet {
+  return {
+    kind: r.kind,
+    parentSetId: r.parent_set_id,
+    weightKg: r.weight_kg,
+    reps: r.reps,
+    durationS: r.duration_s,
+    distanceM: r.distance_m,
+    completed: r.completed === 1,
+  };
+}
+
+/** Starts a workout; when a routine is given its exercises are copied in order (no sets are created). */
+export async function startWorkout(
+  db: SqlDatabase,
+  routineId: number | null,
+  now: () => string = defaultNow,
+): Promise<number> {
+  let workoutId = 0;
+  await db.transaction(async () => {
+    const w = await db.run('INSERT INTO workouts (routine_id, started_at) VALUES (?, ?)', [
+      routineId,
+      now(),
+    ]);
+    workoutId = w.lastInsertRowId;
+    if (routineId !== null) {
+      await db.run(
+        `INSERT INTO workout_exercises (workout_id, exercise_id, position, superset_group, rep_min, rep_max)
+         SELECT ?, exercise_id, position, superset_group, rep_min, rep_max
+         FROM routine_exercises WHERE routine_id = ? ORDER BY position, id`,
+        [workoutId, routineId],
+      );
+    }
+  });
+  return workoutId;
+}
+
+export async function getWorkout(db: SqlDatabase, id: number): Promise<WorkoutDetail | null> {
+  const row = await db.get<WorkoutRow>(`SELECT ${WORKOUT_COLUMNS} FROM workouts WHERE id = ?`, [id]);
+  if (!row) return null;
+  const exercises = await db.all<WorkoutExerciseRow>(
+    'SELECT * FROM workout_exercises WHERE workout_id = ? ORDER BY position, id',
+    [id],
+  );
+  // One query for all sets of the workout, then grouped in memory.
+  const sets = await db.all<SetDbRow>(
+    `SELECT s.* FROM sets s
+     JOIN workout_exercises we ON we.id = s.workout_exercise_id
+     WHERE we.workout_id = ? ORDER BY s.position, s.id`,
+    [id],
+  );
+  const byExercise = new Map<number, SetRow[]>();
+  for (const s of sets) {
+    const list = byExercise.get(s.workout_exercise_id) ?? [];
+    list.push(toSetRow(s));
+    byExercise.set(s.workout_exercise_id, list);
+  }
+  return {
+    ...toWorkout(row),
+    exercises: exercises.map((e) => ({
+      id: e.id,
+      workoutId: e.workout_id,
+      exerciseId: e.exercise_id,
+      position: e.position,
+      supersetGroup: e.superset_group,
+      repMin: e.rep_min,
+      repMax: e.rep_max,
+      notes: e.notes,
+      sets: byExercise.get(e.id) ?? [],
+    })),
+  };
+}
+
+/** The most recent workout that has not been finished, or null. */
+export async function getActiveWorkout(db: SqlDatabase): Promise<WorkoutDetail | null> {
+  const row = await db.get<{ id: number }>(
+    'SELECT id FROM workouts WHERE finished_at IS NULL ORDER BY started_at DESC, id DESC LIMIT 1',
+  );
+  return row ? getWorkout(db, row.id) : null;
+}
+
+export async function finishWorkout(
+  db: SqlDatabase,
+  id: number,
+  now: () => string = defaultNow,
+): Promise<void> {
+  await db.run('UPDATE workouts SET finished_at = ? WHERE id = ?', [now(), id]);
+}
+
+/** Appends an exercise at the end of the workout; returns the workout_exercise id. */
+export async function addWorkoutExercise(
+  db: SqlDatabase,
+  workoutId: number,
+  exerciseId: number,
+  options: { supersetGroup?: number | null; repMin?: number | null; repMax?: number | null } = {},
+): Promise<number> {
+  const r = await db.run(
+    `INSERT INTO workout_exercises (workout_id, exercise_id, position, superset_group, rep_min, rep_max)
+     VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM workout_exercises WHERE workout_id = ?), ?, ?, ?)`,
+    [
+      workoutId,
+      exerciseId,
+      workoutId,
+      options.supersetGroup ?? null,
+      options.repMin ?? null,
+      options.repMax ?? null,
+    ],
+  );
+  return r.lastInsertRowId;
+}
+
+export async function removeWorkoutExercise(db: SqlDatabase, workoutExerciseId: number): Promise<void> {
+  await db.run('DELETE FROM workout_exercises WHERE id = ?', [workoutExerciseId]);
+}
+
+/** Rewrites positions so that `orderedIds` (workout_exercise ids) end up 0..n-1 in that order. */
+export async function reorderWorkoutExercises(
+  db: SqlDatabase,
+  workoutId: number,
+  orderedIds: number[],
+): Promise<void> {
+  await db.transaction(async () => {
+    for (let i = 0; i < orderedIds.length; i++) {
+      await db.run('UPDATE workout_exercises SET position = ? WHERE id = ? AND workout_id = ?', [
+        i,
+        orderedIds[i],
+        workoutId,
+      ]);
+    }
+  });
+}
+
+/** Appends a set (0-based position) to a workout exercise; returns the set id. */
+export async function addSet(
+  db: SqlDatabase,
+  workoutExerciseId: number,
+  input: NewSet = {},
+): Promise<number> {
+  const r = await db.run(
+    `INSERT INTO sets (workout_exercise_id, position, kind, parent_set_id, weight_kg, reps, duration_s, distance_m, completed)
+     VALUES (?, (SELECT COALESCE(MAX(position), -1) + 1 FROM sets WHERE workout_exercise_id = ?), ?, ?, ?, ?, ?, ?, 0)`,
+    [
+      workoutExerciseId,
+      workoutExerciseId,
+      input.kind ?? 'normal',
+      input.parentSetId ?? null,
+      input.weightKg ?? null,
+      input.reps ?? null,
+      input.durationS ?? null,
+      input.distanceM ?? null,
+    ],
+  );
+  return r.lastInsertRowId;
+}
+
+const PATCH_COLUMNS: Record<keyof SetPatch, string> = {
+  kind: 'kind',
+  parentSetId: 'parent_set_id',
+  weightKg: 'weight_kg',
+  reps: 'reps',
+  durationS: 'duration_s',
+  distanceM: 'distance_m',
+  completed: 'completed',
+};
+
+/** Updates only the fields present in the patch. */
+export async function updateSet(db: SqlDatabase, setId: number, patch: SetPatch): Promise<void> {
+  const assignments: string[] = [];
+  const params: unknown[] = [];
+  for (const key of Object.keys(PATCH_COLUMNS) as (keyof SetPatch)[]) {
+    const value = patch[key];
+    if (value === undefined) continue;
+    assignments.push(`${PATCH_COLUMNS[key]} = ?`);
+    params.push(key === 'completed' ? (value ? 1 : 0) : value);
+  }
+  if (assignments.length === 0) return;
+  await db.run(`UPDATE sets SET ${assignments.join(', ')} WHERE id = ?`, [...params, setId]);
+}
+
+export async function completeSet(
+  db: SqlDatabase,
+  setId: number,
+  now: () => string = defaultNow,
+): Promise<void> {
+  await db.run('UPDATE sets SET completed = 1, completed_at = ? WHERE id = ?', [now(), setId]);
+}
+
+export async function deleteSet(db: SqlDatabase, setId: number): Promise<void> {
+  await db.run('DELETE FROM sets WHERE id = ?', [setId]);
+}
+
+/** Distinct YYYY-MM-DD dates with a finished workout started within [fromIso, toIso], ascending. */
+export async function listWorkoutDates(
+  db: SqlDatabase,
+  fromIso: string,
+  toIso: string,
+): Promise<string[]> {
+  const rows = await db.all<{ day: string }>(
+    `SELECT DISTINCT substr(started_at, 1, 10) AS day FROM workouts
+     WHERE finished_at IS NOT NULL AND started_at >= ? AND started_at <= ?
+     ORDER BY day`,
+    [fromIso, toIso],
+  );
+  return rows.map((r) => r.day);
+}
+
+/** Finished sessions containing the exercise, oldest to newest; `limit` keeps the most recent ones. */
+export async function getExerciseHistory(
+  db: SqlDatabase,
+  exerciseId: number,
+  limit = 10,
+): Promise<SessionLog[]> {
+  const workouts = await db.all<{ id: number; started_at: string }>(
+    `SELECT w.id, w.started_at FROM workouts w
+     WHERE w.finished_at IS NOT NULL
+       AND EXISTS (SELECT 1 FROM workout_exercises we WHERE we.workout_id = w.id AND we.exercise_id = ?)
+     ORDER BY w.started_at DESC, w.id DESC LIMIT ?`,
+    [exerciseId, limit],
+  );
+  if (workouts.length === 0) return [];
+  const ids = workouts.map((w) => w.id);
+  const sets = await db.all<SetDbRow & { workout_id: number }>(
+    `SELECT s.*, we.workout_id FROM sets s
+     JOIN workout_exercises we ON we.id = s.workout_exercise_id
+     WHERE we.exercise_id = ? AND we.workout_id IN (${ids.map(() => '?').join(', ')})
+     ORDER BY we.position, we.id, s.position, s.id`,
+    [exerciseId, ...ids],
+  );
+  const byWorkout = new Map<number, LoggedSet[]>();
+  for (const s of sets) {
+    const list = byWorkout.get(s.workout_id) ?? [];
+    list.push(toLoggedSet(s));
+    byWorkout.set(s.workout_id, list);
+  }
+  return workouts
+    .reverse()
+    .map((w) => ({ workoutId: w.id, date: w.started_at, sets: byWorkout.get(w.id) ?? [] }));
+}

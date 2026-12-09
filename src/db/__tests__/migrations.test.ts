@@ -83,6 +83,21 @@ describe('schema', () => {
   });
 });
 
+describe('exercise foreign keys', () => {
+  it('refuses to delete an exercise referenced by a workout and keeps the history', async () => {
+    const db = await freshDb();
+    const { weId } = await seedWorkout(db);
+    await db.run(
+      `INSERT INTO sets (workout_exercise_id, position, kind, completed) VALUES (?, 0, 'normal', 1)`,
+      [weId],
+    );
+    await expect(db.run(`DELETE FROM exercises`)).rejects.toThrow();
+    expect(await db.all(`SELECT id FROM exercises`)).toHaveLength(1);
+    expect(await db.all(`SELECT id FROM workout_exercises`)).toHaveLength(1);
+    expect(await db.all(`SELECT id FROM sets`)).toHaveLength(1);
+  });
+});
+
 describe('transaction', () => {
   it('rolls back and rethrows when the function throws', async () => {
     const db = await freshDb();

@@ -27,7 +27,7 @@ CREATE TABLE routines (
 CREATE TABLE routine_exercises (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   routine_id INTEGER NOT NULL REFERENCES routines(id) ON DELETE CASCADE,
-  exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+  exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE RESTRICT,
   position INTEGER NOT NULL,
   superset_group INTEGER,
   target_sets INTEGER NOT NULL,
@@ -46,7 +46,7 @@ CREATE TABLE workouts (
 CREATE TABLE workout_exercises (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   workout_id INTEGER NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
-  exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+  exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE RESTRICT,
   position INTEGER NOT NULL,
   superset_group INTEGER,
   rep_min INTEGER,
