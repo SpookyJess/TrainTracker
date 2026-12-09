@@ -109,8 +109,12 @@ En el arranque, `syncLibrary` copia los datos a SQLite (upsert por id) cuando ca
 
 ## Decisiones (rulings)
 
-- **Instrucciones en español:** se aplazan. Esta noche salen en inglés (`instructionsEs = null`), algo que el spec §6 permite para la primera versión. La traducción completa (unas 1200 frases) se deja como tarea propia, para dedicar el presupuesto a la fase 4. **Coste si es un error:** traducirlas después, sin cambios de esquema.
+- **Instrucciones en español:** al final sí se han incluido en esta fase, porque sobró presupuesto. No son una traducción literal de las de free-exercise-db (unas 1200 frases largas), sino pasos breves (3-4 por ejercicio) escritos para la app, en `scripts/library/instructions-es.json`. Las originales en inglés se conservan en `instructionsEn`. **Coste si es un error:** ampliar el texto de ese archivo y volver a generar la biblioteca.
 - **Antebrazo:** va dentro del grupo `biceps`, y el cuello queda fuera. La interfaz solo tiene 8 chips (maqueta "Elegir ejercicios"). **Coste:** mover entradas de grupo en `selection.txt` y subir `LIBRARY_VERSION`.
 - **Sincronización por upsert:** la biblioteca se sincroniza con upsert al arrancar, en lugar de con una migración SQL. Así los textos se pueden corregir sin migraciones. Los ejercicios que salgan de la lista no se borran, porque podrían estar en el historial.
 - **Ejercicios propios de prueba:** no hay usuarios reales todavía, así que no se migran los ejercicios propios con id < 100000. `syncLibrary` falla con un mensaje claro si encuentra uno.
 - **Ejecución:** la hago yo en la sesión (modo nativo), para ahorrar presupuesto, con una revisión al final.
+- **Copias de seguridad del esquema 1:** se importan cambiando el id de sus ejercicios propios al rango ≥ 100000 y actualizando sus referencias. Viene de la revisión final.
+- **`library_version`:** es estado del dispositivo. No se exporta en la copia de seguridad y se conserva al importar una.
+- **Ejercicios sin fotos o sin instrucciones:** Burpees y Jumping jacks no tienen fotos en el origen; la interfaz muestra el icono. Push press, el swing con kettlebell y la plancha lateral no tenían instrucciones; se escribieron en `instructions-overrides.json`.
+- **Pendiente para la fase 4:** llamar a `syncLibrary(db, LIBRARY, LIBRARY_VERSION)` al arrancar, después de `migrate`. Si falla (por ejemplo, porque una base de datos de desarrollo antigua tiene ejercicios propios con id < 100000), mostrar un error en lugar de cerrarse.

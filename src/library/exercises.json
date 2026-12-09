@@ -21,7 +21,12 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, place the bar back in the rack."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco plano con los ojos bajo la barra y los pies firmes en el suelo.",
+   "Agarra la barra algo más abierto que los hombros, sácala del soporte y sostenla con los brazos estirados.",
+   "Bájala controlada mientras inspiras hasta rozar la mitad del pecho.",
+   "Empuja hasta estirar los brazos mientras espiras, sin despegar la espalda del banco."
+  ],
   "images": [
    "1-0",
    "1-1"
@@ -49,7 +54,12 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, place the bar back in the rack."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco inclinado (30-45°) con los pies firmes en el suelo.",
+   "Agarra la barra algo más abierto que los hombros y sácala del soporte con los brazos estirados.",
+   "Bájala controlada hasta la parte alta del pecho.",
+   "Empuja hasta estirar los brazos y repite."
+  ],
   "images": [
    "2-0",
    "2-1"
@@ -78,7 +88,12 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, place the bar back in the rack."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta las piernas en el extremo del banco declinado y túmbate.",
+   "Saca la barra del soporte con un agarre algo más ancho que los hombros y los brazos estirados.",
+   "Bájala controlada hasta la parte baja del pecho.",
+   "Empuja hasta estirar los brazos y repite."
+  ],
   "images": [
    "3-0",
    "3-1"
@@ -105,7 +120,12 @@
    "After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your chest muscles. Lock your arms and squeeze your chest in the contracted position, hold for a second and then start coming down slowly again. Tip: It should take at least twice as long to go down than to come up.",
    "Repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco plano con los pies firmes en el suelo.",
+   "Agarra la barra bastante más abierto que los hombros y sácala del soporte.",
+   "Bájala controlada hasta la mitad del pecho, con los codos hacia fuera.",
+   "Empuja hasta estirar los brazos y repite."
+  ],
   "images": [
    "4-0",
    "4-1"
@@ -133,7 +153,12 @@
    "Then, as you breathe out, use your chest to push the dumbbells up. Lock your arms at the top of the lift and squeeze your chest, hold for a second and then begin coming down slowly. Tip: Ideally, lowering the weight should take about twice as long as raising it.",
    "Repeat the movement for the prescribed amount of repetitions of your training program."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en el banco con una mancuerna sobre cada muslo y túmbate subiéndolas a la altura del pecho.",
+   "Empuja las mancuernas hacia arriba hasta estirar los brazos, con las palmas hacia los pies.",
+   "Bájalas controladas hasta que queden a los lados del pecho.",
+   "Empuja de nuevo hacia arriba y repite."
+  ],
   "images": [
    "5-0",
    "5-1"
@@ -163,7 +188,12 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, place the dumbbells back on your thighs and then on the floor. This is the safest manner to release the dumbbells."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco inclinado con una mancuerna en cada mano a la altura de los hombros.",
+   "Empuja las mancuernas hacia arriba hasta estirar los brazos.",
+   "Bájalas controladas hasta los lados de la parte alta del pecho.",
+   "Empuja de nuevo y repite."
+  ],
   "images": [
    "6-0",
    "6-1"
@@ -192,7 +222,12 @@
    "As you breathe out, push the dumbbells up using your pectoral muscles. Lock your arms in the contracted position, squeeze your chest, hold for a second and then start coming down slowly. Tip: It should take at least twice as long to go down than to come up..",
    "Repeat the movement for the prescribed amount of repetitions of your training program."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta las piernas en el banco declinado y túmbate con una mancuerna en cada mano.",
+   "Empuja las mancuernas hacia arriba hasta estirar los brazos.",
+   "Bájalas controladas hasta los lados de la parte baja del pecho.",
+   "Empuja de nuevo y repite."
+  ],
   "images": [
    "7-0",
    "7-1"
@@ -222,7 +257,12 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, place the dumbbells back in your thighs and then on the floor. This is the safest manner to dispose of the dumbbells."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco inclinado con las mancuernas a la altura de los hombros y las palmas mirándose.",
+   "Empuja hacia arriba hasta estirar los brazos, manteniendo el agarre neutro.",
+   "Baja controlado hasta que las mancuernas queden junto al pecho.",
+   "Empuja de nuevo y repite."
+  ],
   "images": [
    "8-0",
    "8-1"
@@ -249,7 +289,12 @@
    "Begin the movement by flexing the elbow, lowering the upper arms to the side. Descend until the dumbbells are to your torso.",
    "Pause, then extend the elbow and return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco plano con las mancuernas sobre el pecho y las palmas mirándose.",
+   "Empuja hacia arriba hasta estirar los brazos.",
+   "Baja controlado con los codos pegados al cuerpo hasta los lados del pecho.",
+   "Empuja de nuevo y repite."
+  ],
   "images": [
    "9-0",
    "9-1"
@@ -274,7 +319,12 @@
    "Return your arms back to the starting position as you squeeze your chest muscles and breathe out. Tip: Make sure to use the same arc of motion used to lower the weights.",
    "Hold for a second at the contracted position and repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco plano con las mancuernas encima del pecho, palmas mirándose y codos un poco flexionados.",
+   "Abre los brazos en arco hasta notar el estiramiento en el pecho.",
+   "Cierra el arco por el mismo camino hasta juntar las mancuernas arriba.",
+   "Mantén la misma flexión de codos durante todo el movimiento."
+  ],
   "images": [
    "10-0",
    "10-1"
@@ -302,7 +352,12 @@
    "As you exhale start to bring the dumbbells back up to the starting position by reversing the motion and rotating the hands so that the pinky fingers are next to each other again. Tip: Keep in mind that the movement will only happen at the shoulder joint and at the wrist. There is no motion that happens at the elbow joint.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco inclinado con las mancuernas arriba, palmas mirándose y codos un poco flexionados.",
+   "Abre los brazos en arco hasta notar el estiramiento en el pecho.",
+   "Vuelve por el mismo camino hasta juntar las mancuernas.",
+   "Repite sin bloquear los codos."
+  ],
   "images": [
    "11-0",
    "11-1"
@@ -327,7 +382,12 @@
    "Return your arms back to the starting position as you squeeze your chest muscles and breathe out. Tip: Make sure to use the same arc of motion used to lower the weights.",
    "Hold for a second at the contracted position and repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta las piernas en el banco declinado y túmbate con las mancuernas arriba.",
+   "Con los codos un poco flexionados, abre los brazos en arco.",
+   "Baja hasta notar el estiramiento en el pecho.",
+   "Vuelve por el mismo camino y repite."
+  ],
   "images": [
    "12-0",
    "12-1"
@@ -354,7 +414,12 @@
    "Return your arms back to the starting position as you breathe out. Make sure to use the same arc of motion used to lower the weights.",
    "Hold for a second at the starting position and repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate en el centro de las poleas altas con un agarre en cada mano y un pie adelantado.",
+   "Inclina un poco el torso y mantén los codos ligeramente flexionados.",
+   "Lleva las manos hacia delante y abajo en arco hasta juntarlas frente al cuerpo.",
+   "Vuelve despacio hasta notar el estiramiento en el pecho."
+  ],
   "images": [
    "13-0",
    "13-1"
@@ -380,7 +445,12 @@
    "With a slight bend in your arms, draw your hands upward and toward the midline of your body. Your hands should come together in front of your chest, palms facing up.",
    "Return your arms back to the starting position after a brief pause."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate en el centro de las poleas bajas con un agarre en cada mano.",
+   "Con los codos un poco flexionados, sube las manos en arco hacia delante y arriba.",
+   "Júntalas a la altura del pecho apretando el pectoral.",
+   "Baja despacio por el mismo camino."
+  ],
   "images": [
    "14-0",
    "14-1"
@@ -408,7 +478,12 @@
    "Return your arms back to the starting position as you squeeze your chest muscles and exhale. Hold the contracted position for a second. Tip: Make sure to use the same arc of motion used to lower the weights.",
    "Repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Pon un banco inclinado entre dos poleas bajas y túmbate con un agarre en cada mano.",
+   "Con los codos un poco flexionados, sube las manos en arco hasta juntarlas encima del pecho.",
+   "Baja despacio hasta notar el estiramiento en el pecho.",
+   "Repite manteniendo la tensión de los cables."
+  ],
   "images": [
    "15-0",
    "15-1"
@@ -435,7 +510,12 @@
    "Slowly come back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Pon un banco plano entre dos poleas bajas y túmbate con un agarre en cada mano.",
+   "Con los codos un poco flexionados, sube las manos en arco hasta juntarlas encima del pecho.",
+   "Baja despacio hasta notar el estiramiento.",
+   "Repite sin dejar que los cables pierdan tensión."
+  ],
   "images": [
    "16-0",
    "16-1"
@@ -460,7 +540,12 @@
    "Return back to the starting position slowly as you inhale until your chest muscles are fully stretched.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con la espalda apoyada y ajusta el asiento para que las manos queden a la altura del pecho.",
+   "Agarra las asas o apoya los antebrazos en los rodillos.",
+   "Junta los brazos delante del cuerpo apretando el pecho.",
+   "Vuelve despacio hasta notar el estiramiento."
+  ],
   "images": [
    "17-0",
    "17-1"
@@ -490,7 +575,12 @@
    "Repeat for the recommended amount of reps.",
    "When finished step on the lever again and slowly get the handles back to their original place."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con la espalda apoyada y las asas a la altura del pecho.",
+   "Empuja las asas hacia delante hasta estirar los brazos.",
+   "Vuelve despacio sin dejar que el peso descanse.",
+   "Repite."
+  ],
   "images": [
    "18-0",
    "18-1"
@@ -517,7 +607,12 @@
    "Press the handles forward by extending through the elbow.",
    "After a brief pause at the top, return the weight just above the start position, keeping tension on the muscles by not returning the weight to the stops until the set is complete."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina de palanca con la espalda apoyada y agarra las asas.",
+   "Empuja hacia delante hasta estirar los brazos.",
+   "Vuelve controlado hasta notar el estiramiento del pecho.",
+   "Repite."
+  ],
   "images": [
    "19-0",
    "19-1"
@@ -545,7 +640,12 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, lock the bar back in the rack."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco plano bajo la barra del multipower, a la altura de la mitad del pecho.",
+   "Agarra la barra algo más abierto que los hombros y desbloquéala girándola.",
+   "Bájala controlada hasta rozar el pecho.",
+   "Empuja hasta estirar los brazos y vuelve a bloquearla al terminar."
+  ],
   "images": [
    "20-0",
    "20-1"
@@ -573,7 +673,12 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, place the bar back in the rack."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca un banco inclinado bajo el multipower, con la barra a la altura de la parte alta del pecho.",
+   "Desbloquea la barra con un agarre algo más ancho que los hombros.",
+   "Bájala controlada hasta la parte alta del pecho.",
+   "Empuja hasta estirar los brazos y bloquéala al terminar."
+  ],
   "images": [
    "21-0",
    "21-1"
@@ -600,7 +705,12 @@
    "After pausing at full extension, return to th starting position, keeping tension on the cables.",
    "You can also execute this movement with your back off the pad, at an incline or decline, or alternate hands."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate de espaldas a la polea con un agarre en cada mano a la altura del pecho.",
+   "Adelanta un pie para tener estabilidad.",
+   "Empuja las manos hacia delante hasta estirar los brazos.",
+   "Vuelve despacio controlando el cable."
+  ],
   "images": [
    "22-0",
    "22-1"
@@ -627,7 +737,12 @@
    "Now breathe out and press your upper body back up to the starting position while squeezing your chest.",
    "After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya las manos en el suelo algo más abiertas que los hombros y estira las piernas, con el cuerpo recto.",
+   "Baja el pecho hasta casi tocar el suelo, con los codos a unos 45° del cuerpo.",
+   "Empuja hasta estirar los brazos.",
+   "Mantén el abdomen firme para que la cadera no se hunda."
+  ],
   "images": [
    "23-0",
    "23-1"
@@ -655,7 +770,12 @@
    "Using your pectoral muscles, press your upper body back up to the starting position by extending the elbows. Exhale as you perform this step.",
    "After pausing at the contracted position, repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya las manos en el suelo bastante más abiertas que los hombros, con el cuerpo recto.",
+   "Baja el pecho hasta casi tocar el suelo.",
+   "Empuja hasta estirar los brazos.",
+   "Mantén el abdomen firme durante todo el movimiento."
+  ],
   "images": [
    "24-0",
    "24-1"
@@ -681,7 +801,12 @@
    "Position forefoot back from bench or platform with arms and body straight. Arms should be perpendicular to body. Keeping body straight, lower chest to edge of box or platform by bending arms.",
    "Push body up until arms are extended. Repeat."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya las manos en un banco o superficie elevada, con el cuerpo recto y los pies en el suelo.",
+   "Baja el pecho hasta el borde del banco.",
+   "Empuja hasta estirar los brazos.",
+   "Cuanto más alta la superficie, más fácil es el ejercicio."
+  ],
   "images": [
    "25-0",
    "25-1"
@@ -708,7 +833,12 @@
    "Now breathe out and press your upper body back up to the starting position while squeezing your chest.",
    "After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya los pies en un banco y las manos en el suelo, algo más abiertas que los hombros.",
+   "Con el cuerpo recto, baja el pecho hasta casi tocar el suelo.",
+   "Empuja hasta estirar los brazos.",
+   "Mantén el abdomen firme para no arquear la espalda."
+  ],
   "images": [
    "26-0",
    "26-1"
@@ -735,7 +865,12 @@
    "Once you feel the stretch, use your chest to bring your body back to the starting position as you breathe out. Tip: Remember to squeeze the chest at the top of the movement for a second.",
    "Repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujétate en las paralelas con los brazos estirados.",
+   "Inclina el torso hacia delante y abre un poco los codos.",
+   "Baja hasta notar el estiramiento en el pecho.",
+   "Empuja hasta estirar los brazos sin bloquear del todo los codos."
+  ],
   "images": [
    "27-0",
    "27-1"
@@ -765,7 +900,12 @@
    "At that point, bring the dumbbell back to the starting position using the arc through which the weight was lowered and exhale as you perform this movement.",
    "Hold the weight on the initial position for a second and repeat the motion for the prescribed number of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate atravesado en un banco con los hombros apoyados y sujeta una mancuerna con las dos manos encima del pecho.",
+   "Con los brazos casi estirados, lleva la mancuerna hacia atrás por encima de la cabeza.",
+   "Baja hasta notar el estiramiento en el pecho y la espalda.",
+   "Vuelve por el mismo camino hasta encima del pecho."
+  ],
   "images": [
    "28-0",
    "28-1"
@@ -793,7 +933,12 @@
    "Squeeze the plates between your palms and extend your arms directly out in front of you in a controlled motion.",
    "Pause at the top of the motion, and then slowly return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, aprieta dos discos entre las palmas frente al pecho.",
+   "Sin dejar de apretarlos, estira los brazos hacia delante.",
+   "Vuelve al pecho manteniendo la presión.",
+   "Repite."
+  ],
   "images": [
    "29-0",
    "29-1"
@@ -821,7 +966,12 @@
    "After a second on the contracted position, start to inhale and slowly lower your torso back to the starting position when your arms are fully extended and the lats are fully stretched.",
    "Repeat this motion for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Cuélgate de la barra con las palmas hacia delante, algo más abierto que los hombros.",
+   "Tira de ti hacia arriba hasta que la barbilla pase la barra, llevando los codos hacia abajo.",
+   "Baja controlado hasta estirar los brazos.",
+   "Evita balancearte."
+  ],
   "images": [
    "30-0",
    "30-1"
@@ -850,7 +1000,12 @@
    "After a second of squeezing the biceps in the contracted position, slowly lower your torso back to the starting position; when your arms are fully extended. Breathe in as you perform this portion of the movement.",
    "Repeat this motion for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Cuélgate de la barra con las palmas hacia ti, a la anchura de los hombros.",
+   "Tira de ti hasta que la barbilla pase la barra.",
+   "Baja controlado hasta estirar los brazos.",
+   "Repite sin balancearte."
+  ],
   "images": [
    "31-0",
    "31-1"
@@ -878,7 +1033,12 @@
    "Pull yourself upward by contracting the lats as you flex the elbow. The elbow should be driven to your side. Pull to the front, attempting to get your chin over the bar. Avoid swinging or jerking movements.",
    "After a brief pause, return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Pasa una banda elástica por la barra y apoya en ella una rodilla o un pie.",
+   "Agarra la barra con las palmas hacia delante.",
+   "Tira de ti hasta que la barbilla pase la barra; la banda te ayuda en la parte baja.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "32-0",
    "32-1"
@@ -908,7 +1068,12 @@
    "After a second at the contracted position squeezing your shoulder blades together, slowly raise the bar back to the starting position when your arms are fully extended and the lats are fully stretched. Inhale during this portion of the movement.",
    "Repeat this motion for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con los muslos bajo los rodillos y agarra la barra muy abierto.",
+   "Echa el torso un poco hacia atrás y saca el pecho.",
+   "Tira de la barra hasta la parte alta del pecho, llevando los codos hacia abajo.",
+   "Sube despacio hasta estirar los brazos."
+  ],
   "images": [
    "33-0",
    "33-1"
@@ -938,7 +1103,12 @@
    "After a second in the contracted position, while squeezing your shoulder blades together, slowly raise the bar back to the starting position when your arms are fully extended and the lats are fully stretched. Inhale during this portion of the movement.",
    "6. Repeat this motion for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina y agarra la barra con las manos a la anchura de los hombros.",
+   "Echa el torso un poco hacia atrás y saca el pecho.",
+   "Tira de la barra hasta el pecho.",
+   "Sube despacio hasta estirar los brazos."
+  ],
   "images": [
    "34-0",
    "34-1"
@@ -968,7 +1138,12 @@
    "After a second hold on the contracted position, slowly bring the bar back to the starting position as you breathe in.",
    "Repeat for the prescribed number of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Engancha el agarre en V a la polea alta y siéntate con los muslos bajo los rodillos.",
+   "Echa el torso un poco hacia atrás con el pecho fuera.",
+   "Tira del agarre hasta la parte alta del pecho.",
+   "Sube despacio hasta estirar los brazos."
+  ],
   "images": [
    "35-0",
    "35-1"
@@ -998,7 +1173,12 @@
    "After a second on the contracted position, while breathing in, slowly bring the bar back to the starting position when your arms are fully extended and the lats are fully stretched.",
    "Repeat this motion for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina y agarra la barra con las palmas hacia ti, a la anchura de los hombros.",
+   "Saca el pecho y echa el torso un poco hacia atrás.",
+   "Tira de la barra hasta el pecho llevando los codos junto al cuerpo.",
+   "Sube despacio hasta estirar los brazos."
+  ],
   "images": [
    "36-0",
    "36-1"
@@ -1025,7 +1205,12 @@
    "Pause at the bottom of the motion, and then slowly return the handle to the starting position.",
    "For multiple repetitions, avoid completely returning the weight to keep tension on the muscles being worked."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate frente a la polea alta y agarra un asa con una mano.",
+   "Tira del asa hacia el costado del pecho llevando el codo hacia abajo.",
+   "Sube despacio hasta estirar el brazo.",
+   "Termina las repeticiones y cambia de brazo."
+  ],
   "images": [
    "37-0",
    "37-1"
@@ -1050,7 +1235,12 @@
    "While keeping the arms straight, go back to the starting position while breathing in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a la polea alta, agarra la barra con los brazos estirados.",
+   "Inclina un poco el torso hacia delante.",
+   "Sin doblar los codos, baja la barra en arco hasta los muslos.",
+   "Vuelve despacio hasta la altura de la cabeza."
+  ],
   "images": [
    "38-0",
    "38-1"
@@ -1074,7 +1264,12 @@
    "Pause at the bottom of the motion, squeezing your lats.",
    "Return to the starting position without allowing the weight to fully rest on the stack."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a la polea alta, agarra los extremos de la cuerda con los brazos estirados.",
+   "Inclina un poco el torso hacia delante.",
+   "Sin doblar los codos, baja la cuerda en arco hasta los muslos.",
+   "Vuelve despacio a la posición inicial."
+  ],
   "images": [
    "39-0",
    "39-1"
@@ -1106,7 +1301,12 @@
    "Maintaining control and stability, extend through the elbow to complete the motion.",
    "Use care when lowering yourself to the ground."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Cuélgate de la barra o las anillas con un agarre firme.",
+   "Haz una dominada explosiva tirando de la barra hacia la cadera.",
+   "Al pasar la barra, gira las muñecas y empuja hasta estirar los brazos por encima.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "40-0",
    "40-1"
@@ -1134,7 +1334,12 @@
    "Then inhale and slowly lower the barbell back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie con la barra en las manos, inclina el torso hacia delante casi paralelo al suelo con las rodillas un poco flexionadas.",
+   "Deja colgar la barra con los brazos estirados.",
+   "Tira de la barra hasta la parte baja del abdomen, juntando las escápulas.",
+   "Baja controlado y repite con la espalda recta."
+  ],
   "images": [
    "41-0",
    "41-1"
@@ -1163,7 +1368,12 @@
    "Slowly lower the weight again to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Agarra la barra con las palmas hacia delante y inclina el torso casi paralelo al suelo.",
+   "Mantén la espalda recta y las rodillas un poco flexionadas.",
+   "Tira de la barra hasta el abdomen llevando los codos pegados al cuerpo.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "42-0",
    "42-1"
@@ -1194,7 +1404,12 @@
    "Repeat the movement for the specified amount of repetitions.",
    "Switch sides and repeat again with the other arm."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya una rodilla y una mano en un banco, con la espalda recta.",
+   "Sujeta la mancuerna con la otra mano y el brazo estirado.",
+   "Tira de la mancuerna hacia la cadera llevando el codo hacia atrás.",
+   "Baja controlado; termina las repeticiones y cambia de lado."
+  ],
   "images": [
    "43-0",
    "43-1"
@@ -1222,7 +1437,12 @@
    "Slowly lower the weight again to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Con una mancuerna en cada mano, inclina el torso casi paralelo al suelo y flexiona un poco las rodillas.",
+   "Deja colgar las mancuernas con los brazos estirados.",
+   "Tira de ellas hacia la cadera juntando las escápulas.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "44-0",
    "44-1"
@@ -1251,7 +1471,12 @@
    "Retract the shoulder blades and flex the elbows to row the dumbbells to your side.",
    "Pause at the top of the motion, and then return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca abajo en un banco inclinado con una mancuerna en cada mano.",
+   "Deja colgar los brazos estirados.",
+   "Tira de las mancuernas hacia atrás juntando las escápulas.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "45-0",
    "45-1"
@@ -1280,7 +1505,12 @@
    "Keeping the torso stationary, pull the handles back towards your torso while keeping the arms close to it until you touch the abdominals. Breathe out as you perform that movement. At that point you should be squeezing your back muscles hard. Hold that contraction for a second and slowly go back to the original position while breathing in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina de remo con los pies apoyados y las rodillas un poco flexionadas.",
+   "Agarra el asa con la espalda recta.",
+   "Tira del asa hasta el abdomen sacando el pecho y juntando las escápulas.",
+   "Vuelve despacio hasta estirar los brazos sin redondear la espalda."
+  ],
   "images": [
    "46-0",
    "46-1"
@@ -1308,7 +1538,12 @@
    "Pull the weight to your upper abdomen by retracting the shoulder blades and flexing the elbows. Do not jerk the weight or cheat during the movement.",
    "After a brief pause, return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate a horcajadas sobre la barra en T y agarra el asa.",
+   "Inclina el torso con la espalda recta y las rodillas un poco flexionadas.",
+   "Tira del asa hasta el pecho juntando las escápulas.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "47-0",
    "47-1"
@@ -1337,7 +1572,12 @@
    "After a second contraction at the top of the movement, as you inhale, slowly go back down to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca abajo en el soporte de la máquina de remo en T y agarra las asas.",
+   "Con los brazos estirados, tira de las asas hacia el pecho.",
+   "Junta las escápulas arriba.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "48-0",
    "48-1"
@@ -1363,7 +1603,12 @@
    "Pause at the bottom of the motion, and then slowly return the handles to the starting position.",
    "For multiple repetitions, avoid completely returning the weight to the stops to keep tension on the muscles being worked."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con el pecho apoyado y agarra las asas altas.",
+   "Tira de las asas hacia ti llevando los codos hacia atrás y abajo.",
+   "Junta las escápulas al final del recorrido.",
+   "Vuelve despacio hasta estirar los brazos."
+  ],
   "images": [
    "49-0",
    "49-1"
@@ -1389,7 +1634,12 @@
    "Pull the handles towards your torso, retracting your shoulder blades as you flex the elbow.",
    "Pause at the bottom of the motion, and then slowly return the handles to the starting position. For multiple repetitions, avoid completely returning the weight to the stops to keep tension on the muscles being worked."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con el pecho apoyado y agarra las asas.",
+   "Tira de las asas hacia el cuerpo juntando las escápulas.",
+   "Mantén un segundo la contracción.",
+   "Vuelve despacio hasta estirar los brazos."
+  ],
   "images": [
    "50-0",
    "50-1"
@@ -1419,7 +1669,12 @@
    "Slowly lower the weight again to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate bajo la barra del multipower, inclina el torso casi paralelo al suelo y agarra la barra.",
+   "Desbloquéala con la espalda recta y las rodillas un poco flexionadas.",
+   "Tira de la barra hasta el abdomen.",
+   "Baja controlado y bloquéala al terminar."
+  ],
   "images": [
    "51-0",
    "51-1"
@@ -1446,7 +1701,12 @@
    "Pause at the top of the motion, and return yourself to the start position.",
    "Repeat for the desired number of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca una barra a la altura de la cintura y túmbate debajo, agarrándola con los brazos estirados.",
+   "Mantén el cuerpo recto con los talones en el suelo.",
+   "Tira del pecho hacia la barra juntando las escápulas.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "52-0",
    "52-1"
@@ -1477,7 +1737,12 @@
    "Slowly lower the bar to the starting position getting a nice stretch on the lats. Tip: Do not let the plates touch the floor. To ensure the best range of motion, I recommend using small plates (25-lb ones) as opposed to larger plates (like 35-45lb ones).",
    "Repeat for the recommended amount of repetitions and switch arms."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Fija un extremo de la barra en una esquina o en un landmine y carga el otro.",
+   "Inclina el torso y agarra la barra con una mano, cerca de los discos.",
+   "Tira de la barra hacia la cadera llevando el codo atrás.",
+   "Baja controlado; termina y cambia de brazo."
+  ],
   "images": [
    "53-0",
    "53-1"
@@ -1507,7 +1772,12 @@
    "Slowly go back down to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca abajo en un banco inclinado con la barra en las manos y los brazos estirados.",
+   "Tira de la barra hacia el banco llevando los codos atrás.",
+   "Junta las escápulas arriba.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "54-0",
    "54-1"
@@ -1541,7 +1811,12 @@
    "Go back to the starting position by bending at the knees while simultaneously leaning the torso forward at the waist while keeping the back straight. When the weights on the bar touch the floor you are back at the starting position and ready to perform another repetition.",
    "Perform the amount of repetitions prescribed in the program."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate con los pies a la anchura de la cadera y la barra sobre la mitad del pie.",
+   "Agáchate, agarra la barra por fuera de las piernas y pon la espalda recta con el pecho fuera.",
+   "Sube empujando el suelo con las piernas y estirando la cadera, con la barra pegada al cuerpo.",
+   "Baja controlado por el mismo camino sin redondear la espalda."
+  ],
   "images": [
    "55-0",
    "55-1"
@@ -1569,7 +1844,12 @@
    "With your head looking forward, extend through the hips and knees, pulling the weight up and back until lockout. Be sure to pull your shoulders back as you complete the movement.",
    "Return the weight to the pins and repeat."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca la barra en el rack a la altura de las rodillas.",
+   "Agárrala con la espalda recta y la cadera atrás.",
+   "Sube estirando la cadera hasta quedar de pie, con la barra pegada a las piernas.",
+   "Baja controlado hasta apoyarla en los soportes."
+  ],
   "images": [
    "56-0",
    "56-1"
@@ -1599,7 +1879,12 @@
    "With your feet, and your grip set, take a big breath and then lower your hips and bend the knees until your shins contact the bar. Look forward with your head, keep your chest up and your back arched, and begin driving through the heels to move the weight upward. After the bar passes the knees, aggressively pull the bar back, pulling your shoulder blades together as you drive your hips forward into the bar.",
    "Lower the bar by bending at the hips and guiding it to the floor."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Súbete a un disco o plataforma baja con la barra sobre la mitad del pie.",
+   "Agáchate y agarra la barra con la espalda recta.",
+   "Sube estirando piernas y cadera con la barra pegada al cuerpo.",
+   "Baja controlado; el mayor recorrido exige más movilidad."
+  ],
   "images": [
    "57-0",
    "57-1"
@@ -1628,7 +1913,12 @@
    "Slowly raise your torso back to the initial position as you inhale. Tip: Avoid the temptation to arch your back past a straight line. Also, do not swing the torso at any time in order to protect the back from injury.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate en el banco de hiperextensiones con la cadera en el borde del soporte y los tobillos sujetos.",
+   "Cruza los brazos sobre el pecho y baja el torso con la espalda recta.",
+   "Sube hasta que el cuerpo quede en línea recta, sin pasarte.",
+   "Baja controlado y repite."
+  ],
   "images": [
    "58-0",
    "58-1"
@@ -1652,7 +1942,12 @@
    "Slowly return to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra delante de los muslos con los brazos estirados.",
+   "Sube los hombros hacia las orejas lo más alto que puedas.",
+   "Mantén un segundo arriba.",
+   "Baja despacio sin girar los hombros."
+  ],
   "images": [
    "59-0",
    "59-1"
@@ -1676,7 +1971,12 @@
    "Lower the dumbbells back to the original position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano a los lados del cuerpo.",
+   "Sube los hombros hacia las orejas.",
+   "Mantén un segundo arriba.",
+   "Baja despacio y repite."
+  ],
   "images": [
    "60-0",
    "60-1"
@@ -1701,7 +2001,12 @@
    "Lower the bar back to the original position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie entre las poleas bajas, sujeta un agarre en cada mano.",
+   "Sube los hombros hacia las orejas con los brazos estirados.",
+   "Mantén un segundo arriba.",
+   "Baja despacio y repite."
+  ],
   "images": [
    "61-0",
    "61-1"
@@ -1728,7 +2033,12 @@
    "Raise the weight by shrugging the shoulders towards your ears, moving straight up and down.",
    "Pause at the top of the motion, and then return the weight to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate en la máquina de encogimientos con las asas a los lados.",
+   "Sube los hombros hacia las orejas con los brazos estirados.",
+   "Mantén un segundo arriba.",
+   "Baja despacio y repite."
+  ],
   "images": [
    "62-0",
    "62-1"
@@ -1756,7 +2066,12 @@
    "Lift the bar back up to the starting position as you exhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate o ponte de pie con la barra apoyada delante de los hombros y un agarre algo más ancho que ellos.",
+   "Empuja la barra por encima de la cabeza hasta estirar los brazos.",
+   "Bájala controlada hasta la parte alta del pecho.",
+   "Mantén el abdomen firme y no arquees la espalda."
+  ],
   "images": [
    "63-0",
    "63-1"
@@ -1784,7 +2099,12 @@
    "Lift the bar back up to the starting position as you exhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, con los pies a la anchura de la cadera, sujeta la barra delante de los hombros.",
+   "Aprieta glúteos y abdomen y empuja la barra en vertical por encima de la cabeza.",
+   "Al pasar la cabeza, adelántala un poco para que la barra quede sobre la nuca.",
+   "Baja controlado hasta los hombros y repite."
+  ],
   "images": [
    "64-0",
    "64-1"
@@ -1811,7 +2131,12 @@
    "Lift the bar back up to the starting position as you exhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en un banco con respaldo vertical y la barra delante de los hombros.",
+   "Empuja la barra por encima de la cabeza hasta estirar los brazos.",
+   "Bájala controlada hasta la parte alta del pecho.",
+   "Mantén la espalda apoyada en el respaldo."
+  ],
   "images": [
    "65-0",
    "65-1"
@@ -1839,7 +2164,12 @@
    "Then, after a brief pause at the top contracted position, slowly lower the weights back down to the starting position while inhaling.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta una mancuerna en cada mano a la altura de los hombros, con las palmas hacia delante.",
+   "Empuja las mancuernas hacia arriba hasta estirar los brazos.",
+   "Bájalas controladas hasta la altura de las orejas.",
+   "Repite sin arquear la espalda."
+  ],
   "images": [
    "66-0",
    "66-1"
@@ -1867,7 +2197,12 @@
    "After a second pause, slowly come down back to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en un banco con respaldo y las mancuernas a la altura de los hombros.",
+   "Empuja hacia arriba hasta estirar los brazos.",
+   "Baja controlado hasta la altura de las orejas.",
+   "Mantén la espalda apoyada."
+  ],
   "images": [
    "67-0",
    "67-1"
@@ -1892,7 +2227,12 @@
    "Maintaining strict technique with no leg drive or leaning back, extend through the elbow to raise the weights together directly above your head.",
    "Pause, and slowly return the weight to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano a la altura de los hombros.",
+   "Aprieta el abdomen y empuja las mancuernas por encima de la cabeza.",
+   "Baja controlado hasta los hombros.",
+   "Repite sin balancear el cuerpo."
+  ],
   "images": [
    "68-0",
    "68-1"
@@ -1919,7 +2259,12 @@
    "After a second pause at the top, begin to lower the dumbbells to the original position by rotating the palms of your hands towards you. Tip: The left arm will be rotated in a counter clockwise manner while the right one will be rotated clockwise. Breathe in as you perform this portion of the movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate con las mancuernas delante de la cara y las palmas hacia ti.",
+   "Empuja hacia arriba girando las muñecas para acabar con las palmas hacia delante.",
+   "Baja deshaciendo el giro hasta la posición inicial.",
+   "Repite de forma controlada."
+  ],
   "images": [
    "69-0",
    "69-1"
@@ -1946,7 +2291,12 @@
    "Lower the handles slowly back to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con la espalda apoyada y las asas a la altura de los hombros.",
+   "Empuja las asas hacia arriba hasta estirar los brazos.",
+   "Baja controlado sin dejar que el peso descanse.",
+   "Repite."
+  ],
   "images": [
    "70-0",
    "70-1"
@@ -1971,7 +2321,12 @@
    "Press the handles upward by extending through the elbow.",
    "After a brief pause at the top, return the weight to just above the start position, keeping tension on the muscles by not returning the weight to the stops until the set is complete."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina de palanca con la espalda apoyada y agarra las asas.",
+   "Empuja hacia arriba hasta estirar los brazos.",
+   "Baja controlado hasta la altura de los hombros.",
+   "Repite."
+  ],
   "images": [
    "71-0",
    "71-1"
@@ -1998,7 +2353,12 @@
    "Then lift the barbell back to the starting position using your shoulders while exhaling.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca un banco bajo el multipower con la barra a la altura de la barbilla.",
+   "Desbloquea la barra con un agarre algo más ancho que los hombros.",
+   "Empuja hacia arriba hasta estirar los brazos.",
+   "Baja controlado hasta la barbilla y bloquéala al terminar."
+  ],
   "images": [
    "72-0",
    "72-1"
@@ -2024,7 +2384,12 @@
    "Keeping your head and chest up, extend through the elbow to press the handles directly over head.",
    "After pausing at the top, return to the starting position and repeat."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate o ponte de pie entre dos poleas bajas con un agarre en cada mano a la altura de los hombros.",
+   "Empuja las manos hacia arriba hasta estirar los brazos.",
+   "Baja controlado hasta los hombros.",
+   "Repite."
+  ],
   "images": [
    "73-0",
    "73-1"
@@ -2051,7 +2416,12 @@
    "Drive up through the legs and use that momentum to press the bar overhead until the arms are locked out.",
    "Lower the bar back to the shoulders under control and repeat."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, con la barra apoyada delante de los hombros y los pies a la anchura de la cadera.",
+   "Flexiona un poco las rodillas manteniendo el torso recto.",
+   "Estira las piernas con fuerza y aprovecha el impulso para empujar la barra por encima de la cabeza.",
+   "Baja la barra a los hombros de forma controlada y repite."
+  ],
   "images": [
    "74-0",
    "74-1"
@@ -2075,7 +2445,12 @@
    "Lower the dumbbells back down slowly to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano a los lados del cuerpo, con los codos un poco flexionados.",
+   "Sube los brazos hacia los lados hasta la altura de los hombros.",
+   "Baja despacio.",
+   "Evita balancear el cuerpo para subir el peso."
+  ],
   "images": [
    "75-0",
    "75-1"
@@ -2099,7 +2474,12 @@
    "Lower the dumbbells back down slowly to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sentado en el borde de un banco, sujeta una mancuerna en cada mano a los lados.",
+   "Sube los brazos hacia los lados hasta la altura de los hombros, con los codos un poco flexionados.",
+   "Baja despacio.",
+   "Repite sin inclinar el torso."
+  ],
   "images": [
    "76-0",
    "76-1"
@@ -2125,7 +2505,12 @@
    "Repeat for the recommended amount of repetitions.",
    "Switch arms and repeat the exercise."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en una mano y apóyate con la otra en un soporte.",
+   "Sube el brazo hacia el lado hasta la altura del hombro.",
+   "Baja despacio.",
+   "Termina las repeticiones y cambia de brazo."
+  ],
   "images": [
    "77-0",
    "77-1"
@@ -2155,7 +2540,12 @@
    "Slowly lower your arms to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions. Tip: Maintain upper arms perpendicular to torso and a fixed elbow position (10 degree to 30 degree angle) throughout exercise."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate de lado a una polea baja y agarra el asa con la mano más alejada.",
+   "Sube el brazo hacia el lado hasta la altura del hombro.",
+   "Baja despacio sin que el cable pierda tensión.",
+   "Termina y cambia de lado."
+  ],
   "images": [
    "78-0",
    "78-1"
@@ -2183,7 +2573,12 @@
    "Repeat for the recommended amount of repetitions.",
    "Switch arms and repeat the exercise."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, de lado a una polea baja, agarra el asa con la mano más alejada.",
+   "Con el codo un poco flexionado, sube el brazo hacia el lado hasta la altura del hombro.",
+   "Baja despacio.",
+   "Termina y cambia de lado."
+  ],
   "images": [
    "79-0",
    "79-1"
@@ -2207,7 +2602,12 @@
    "Lower the handles back down slowly to the starting position. Inhale as you perform this portion of the movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Pisa el centro de una banda y sujeta un extremo en cada mano.",
+   "Sube los brazos hacia los lados hasta la altura de los hombros.",
+   "Baja despacio controlando la banda.",
+   "Repite."
+  ],
   "images": [
    "80-0",
    "80-1"
@@ -2231,7 +2631,12 @@
    "Now lower the dumbbell back down slowly to the starting position as you simultaneously lift the right dumbbell.",
    "Continue alternating in this fashion until all of the recommended amount of repetitions have been performed for each arm."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano delante de los muslos.",
+   "Sube los brazos al frente, casi estirados, hasta la altura de los hombros.",
+   "Baja despacio.",
+   "Puedes alternar los brazos."
+  ],
   "images": [
    "81-0",
    "81-1"
@@ -2255,7 +2660,12 @@
    "As you inhale, slowly lower the plate back down to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta un disco con las dos manos delante de los muslos.",
+   "Con los brazos casi estirados, súbelo al frente hasta la altura de los ojos.",
+   "Baja despacio.",
+   "Repite sin balancearte."
+  ],
   "images": [
    "82-0",
    "82-1"
@@ -2280,7 +2690,12 @@
    "Now as you inhale lower the arm back down slowly to the starting position.",
    "Once all of the recommended amount of repetitions have been performed for this arm, switch arms and perform the exercise with the right one."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De espaldas a una polea baja, sujeta el agarre entre las piernas.",
+   "Con el brazo casi estirado, súbelo al frente hasta la altura del hombro.",
+   "Baja despacio.",
+   "Repite."
+  ],
   "images": [
    "83-0",
    "83-1"
@@ -2306,7 +2721,12 @@
    "Feel the contraction and slowly lower the weights back down to the starting position while inhaling.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Con una mancuerna en cada mano, inclina el torso casi paralelo al suelo con la espalda recta.",
+   "Con los codos un poco flexionados, abre los brazos hacia los lados.",
+   "Junta las escápulas arriba.",
+   "Baja despacio y repite."
+  ],
   "images": [
    "84-0",
    "84-1"
@@ -2332,7 +2752,12 @@
    "After a one second contraction at the top, slowly lower the dumbbells back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en el borde de un banco e inclina el torso sobre los muslos con una mancuerna en cada mano.",
+   "Abre los brazos hacia los lados con los codos un poco flexionados.",
+   "Sube hasta la altura de los hombros.",
+   "Baja despacio y repite."
+  ],
   "images": [
    "85-0",
    "85-1"
@@ -2356,7 +2781,12 @@
    "Keep your arms slightly bent throughout the movement, with all of the motion occurring at the shoulder joint.",
    "Pause at the rear of the movement, and slowly return the weight to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina mirando al respaldo y agarra las asas con los brazos estirados al frente.",
+   "Abre los brazos hacia atrás hasta que queden en línea con los hombros.",
+   "Junta las escápulas al final.",
+   "Vuelve despacio."
+  ],
   "images": [
    "86-0",
    "86-1"
@@ -2380,7 +2810,12 @@
    "Initiate the movement by moving your arms back and outward, keeping your arms straight as you execute the movement.",
    "Pause at the end of the motion before returning the handles to the start position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate entre dos poleas altas y cruza los cables, agarrando cada uno con la mano contraria.",
+   "Con los brazos casi estirados, ábrelos hacia los lados y atrás.",
+   "Junta las escápulas al final.",
+   "Vuelve despacio."
+  ],
   "images": [
    "87-0",
    "87-1"
@@ -2403,7 +2838,12 @@
   "instructionsEn": [
    "Facing a high pulley with a rope or dual handles attached, pull the weight directly towards your face, separating your hands as you do so. Keep your upper arms parallel to the ground."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Pon la cuerda en una polea a la altura de la cara y agárrala con las palmas hacia dentro.",
+   "Tira de la cuerda hacia la cara separando las manos y llevando los codos altos.",
+   "Junta las escápulas al final.",
+   "Vuelve despacio hasta estirar los brazos."
+  ],
   "images": [
    "88-0",
    "88-1"
@@ -2429,7 +2869,12 @@
    "Lower the bar back down slowly to the starting position. Inhale as you perform this portion of the movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra delante de los muslos con un agarre algo más estrecho que los hombros.",
+   "Sube la barra pegada al cuerpo hasta la altura del pecho, llevando los codos por encima de las manos.",
+   "Mantén un segundo arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "89-0",
    "89-1"
@@ -2456,7 +2901,12 @@
    "Lower the dumbbells back down slowly to the starting position. Inhale as you perform this portion of the movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano delante de los muslos.",
+   "Súbelas pegadas al cuerpo hasta la altura del pecho, con los codos altos.",
+   "Mantén un segundo arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "90-0",
    "90-1"
@@ -2482,7 +2932,12 @@
    "Lower the bar back down slowly to the starting position. Inhale as you perform this portion of the movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a una polea baja, agarra la barra con las manos juntas.",
+   "Súbela pegada al cuerpo hasta la altura del pecho, con los codos altos.",
+   "Mantén un segundo arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "91-0",
    "91-1"
@@ -2509,7 +2964,12 @@
    "Keep your elbows extended as you perform the movement, bringing the band to your chest. Ensure that you keep your shoulders back during the exercise.",
    "Pause as you complete the movement, returning to the starting position under control."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta una banda con las dos manos delante del pecho y los brazos estirados.",
+   "Separa las manos llevando los brazos hacia los lados hasta que la banda toque el pecho.",
+   "Junta las escápulas al final.",
+   "Vuelve despacio."
+  ],
   "images": [
    "92-0",
    "92-1"
@@ -2533,7 +2993,12 @@
    "With your upper arm in position, your elbow should be flexed to 90 degrees with your hand reaching across the front of your torso. This will be your starting position.",
    "Execute the movement by rotating your arm in a backhand motion, keeping your elbow in place."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De lado a una polea a la altura del codo, agarra el asa con la mano más alejada y el codo pegado al cuerpo a 90°.",
+   "Gira el antebrazo hacia fuera sin separar el codo del costado.",
+   "Vuelve despacio.",
+   "Termina y cambia de lado."
+  ],
   "images": [
    "93-0",
    "93-1"
@@ -2560,7 +3025,12 @@
    "Push yourself back up slowly as you exhale until your elbows are nearly locked.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Ponte en pino apoyando los pies en la pared y las manos algo más abiertas que los hombros.",
+   "Baja la cabeza hacia el suelo flexionando los codos.",
+   "Empuja hasta estirar los brazos.",
+   "Empieza con poco recorrido si es la primera vez."
+  ],
   "images": [
    "94-0",
    "94-1"
@@ -2598,7 +3068,12 @@
    "Stand to full height, holding the bar in the clean position.",
    "Without moving your feet, press the bar overhead as you exhale. Lower the bar under control ."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate con la barra en el suelo sobre la mitad del pie y agárrala con la espalda recta.",
+   "Súbela con fuerza estirando piernas y cadera y recíbela delante de los hombros.",
+   "Desde ahí, empújala por encima de la cabeza.",
+   "Baja la barra a los hombros, luego a los muslos, y repite."
+  ],
   "images": [
    "95-0",
    "95-1"
@@ -2625,7 +3100,12 @@
    "Slowly begin to bring the bar back to starting position as your breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra con las palmas hacia delante a la anchura de los hombros.",
+   "Con los codos pegados al cuerpo, sube la barra flexionando los codos.",
+   "Aprieta los bíceps arriba.",
+   "Baja despacio hasta estirar los brazos."
+  ],
   "images": [
    "96-0",
    "96-1"
@@ -2650,7 +3130,12 @@
    "Then inhale and slowly lower the bar back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra Z por la parte inclinada con las palmas hacia delante.",
+   "Con los codos pegados al cuerpo, sube la barra.",
+   "Aprieta los bíceps arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "97-0",
    "97-1"
@@ -2676,7 +3161,12 @@
    "Then, inhale and slowly begin to lower the dumbbells back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano con las palmas hacia delante.",
+   "Con los codos pegados al cuerpo, sube las mancuernas.",
+   "Aprieta los bíceps arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "98-0",
    "98-1"
@@ -2703,7 +3193,12 @@
    "Repeat the movement with the left hand. This equals one repetition.",
    "Continue alternating in this manner for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano con las palmas mirando al cuerpo.",
+   "Sube una mancuerna girando la muñeca hasta que la palma mire hacia ti.",
+   "Bájala despacio y repite con el otro brazo.",
+   "Mantén los codos pegados al cuerpo."
+  ],
   "images": [
    "99-0",
    "99-1"
@@ -2728,7 +3223,12 @@
    "After the brief pause, inhale and slowly begin the lower the dumbbells back down to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano con las palmas mirándose.",
+   "Sube las mancuernas sin girar las muñecas, con los codos pegados al cuerpo.",
+   "Aprieta arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "100-0",
    "100-1"
@@ -2756,7 +3256,12 @@
    "Repeat the movement with the left hand. This equals one repetition.",
    "Continue alternating in this manner for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano con las palmas mirándose.",
+   "Sube una mancuerna sin girar la muñeca.",
+   "Bájala despacio y repite con el otro brazo.",
+   "Mantén los codos quietos."
+  ],
   "images": [
    "101-0",
    "101-1"
@@ -2782,7 +3287,12 @@
    "Slowly lower the dumbbell along the same path as you inhale and then repeat the same movement for the left arm.",
    "Continue alternating in this fashion until the recommended amount of repetitions is performed for each arm."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano con las palmas hacia el cuerpo.",
+   "Sube una mancuerna cruzándola por delante del pecho hacia el hombro contrario.",
+   "Bájala despacio y repite con el otro brazo.",
+   "No muevas los codos hacia delante."
+  ],
   "images": [
    "102-0",
    "102-1"
@@ -2806,7 +3316,12 @@
    "Slowly begin to bring the dumbbells back to starting position as your breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en un banco inclinado con una mancuerna en cada mano y los brazos colgando.",
+   "Sube las mancuernas girando las palmas hacia ti, sin adelantar los codos.",
+   "Aprieta arriba.",
+   "Baja despacio hasta estirar del todo."
+  ],
   "images": [
    "103-0",
    "103-1"
@@ -2833,7 +3348,12 @@
    "Slowly begin to bring the dumbbells back to starting position as your breathe in. Caution: Avoid swinging motions at any time.",
    "Repeat for the recommended amount of repetitions. Then repeat the movement with the left arm."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sentado, apoya el codo en la cara interna del muslo con una mancuerna en la mano.",
+   "Sube la mancuerna hacia el hombro.",
+   "Aprieta el bíceps arriba.",
+   "Baja despacio; termina y cambia de brazo."
+  ],
   "images": [
    "104-0",
    "104-1"
@@ -2858,7 +3378,12 @@
    "As you exhale, use the biceps to curl the weight up until your biceps is fully contracted and the bar is at shoulder height. Squeeze the biceps hard and hold this position for a second.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en el banco Scott con los brazos apoyados en el cojín y la barra en las manos.",
+   "Sube la barra hacia los hombros.",
+   "Aprieta arriba.",
+   "Baja despacio hasta casi estirar los brazos."
+  ],
   "images": [
    "105-0",
    "105-1"
@@ -2883,7 +3408,12 @@
    "Squeeze the biceps hard for a second at the contracted position and repeat for the recommended amount of repetitions.",
    "Switch arms and repeat the movement."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya un brazo en el cojín del banco Scott con una mancuerna en la mano.",
+   "Sube la mancuerna hacia el hombro.",
+   "Baja despacio hasta casi estirar el brazo.",
+   "Termina y cambia de brazo."
+  ],
   "images": [
    "106-0",
    "106-1"
@@ -2908,7 +3438,12 @@
    "Lower the handles slowly back to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con los brazos apoyados en el cojín y agarra las asas.",
+   "Flexiona los codos subiendo las asas.",
+   "Aprieta arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "107-0",
    "107-1"
@@ -2932,7 +3467,12 @@
    "Pause at the top of the movement, and then slowly return the weight to the starting position.",
    "Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con los codos alineados con el eje y agarra las asas.",
+   "Flexiona los codos subiendo las asas.",
+   "Aprieta arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "108-0",
    "108-1"
@@ -2956,7 +3496,12 @@
    "Slowly begin to bring the curl bar back to starting position as your breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a una polea baja, agarra la barra con las palmas hacia arriba.",
+   "Con los codos pegados al cuerpo, sube la barra.",
+   "Aprieta arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "109-0",
    "109-1"
@@ -2982,7 +3527,12 @@
    "After a 1 second contraction where you squeeze your biceps, slowly start to bring the weight back to the original position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a una polea baja, agarra la cuerda con las palmas mirándose.",
+   "Con los codos pegados al cuerpo, sube la cuerda.",
+   "Aprieta arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "110-0",
    "110-1"
@@ -3006,7 +3556,12 @@
    "Slowly bring back the arms to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate entre dos poleas altas y agarra un asa con cada mano, con los brazos en cruz.",
+   "Flexiona los codos llevando las manos hacia la cabeza.",
+   "Aprieta los bíceps.",
+   "Vuelve despacio."
+  ],
   "images": [
    "111-0",
    "111-1"
@@ -3035,7 +3590,12 @@
    "Now slowly lower the weight to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca el banco Scott frente a una polea baja y apoya los brazos en el cojín.",
+   "Agarra la barra y súbela hacia los hombros.",
+   "Aprieta arriba.",
+   "Baja despacio sin que el cable pierda tensión."
+  ],
   "images": [
    "112-0",
    "112-1"
@@ -3062,7 +3622,12 @@
    "Slowly begin to bring the barbell back to the starting position as your breathe in. .",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca abajo en un banco inclinado con los brazos colgando y la barra en las manos.",
+   "Sube la barra flexionando los codos, sin moverlos.",
+   "Aprieta arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "113-0",
    "113-1"
@@ -3088,7 +3653,12 @@
    "Slowly go back to the starting position as you keep the bar in contact with the torso at all times.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra con las palmas hacia delante.",
+   "Súbela arrastrándola pegada al cuerpo mientras llevas los codos hacia atrás.",
+   "Aprieta arriba.",
+   "Baja por el mismo camino."
+  ],
   "images": [
    "114-0",
    "114-1"
@@ -3114,7 +3684,12 @@
    "Slowly begin to bring the bar back to starting position as your breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra con las palmas hacia abajo a la anchura de los hombros.",
+   "Con los codos pegados al cuerpo, sube la barra.",
+   "Aprieta arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "115-0",
    "115-1"
@@ -3144,7 +3719,12 @@
    "As the dumbbells close your thighs, start rotating the wrist so that you go back to a neutral (palms facing your body) grip.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sube las mancuernas con las palmas hacia arriba.",
+   "Arriba, gira las muñecas hasta que las palmas miren hacia abajo.",
+   "Baja despacio con las palmas hacia abajo.",
+   "Abajo, vuelve a girarlas y repite."
+  ],
   "images": [
    "116-0",
    "116-1"
@@ -3171,7 +3751,12 @@
    "Slowly begin to bring the bar back to starting position as your breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra Z por la parte interior, con las manos cerca.",
+   "Con los codos pegados al cuerpo, sube la barra.",
+   "Aprieta arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "117-0",
    "117-1"
@@ -3198,7 +3783,12 @@
    "Your forearms should be stationary as your wrist is the only movement needed to perform this exercise.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate y apoya los antebrazos sobre un banco con las muñecas fuera y las palmas hacia arriba.",
+   "Deja bajar la barra flexionando las muñecas.",
+   "Sube la barra flexionando las muñecas hacia ti.",
+   "Repite con un recorrido completo."
+  ],
   "images": [
    "118-0",
    "118-1"
@@ -3225,7 +3815,12 @@
    "Your forearms should be stationary as your wrist is the only movement needed to perform this exercise.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya los antebrazos sobre un banco con las muñecas fuera y las palmas hacia abajo.",
+   "Deja bajar la barra flexionando las muñecas.",
+   "Súbela todo lo que puedas.",
+   "Repite despacio."
+  ],
   "images": [
    "119-0",
    "119-1"
@@ -3252,7 +3847,12 @@
    "Repeat for the recommended amount of repetitions.",
    "When finished, simply lower the dumbbells to the floor."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sentado, apoya los antebrazos en los muslos con una mancuerna en cada mano y las palmas hacia arriba.",
+   "Deja bajar las mancuernas flexionando las muñecas.",
+   "Súbelas flexionando las muñecas hacia ti.",
+   "Repite."
+  ],
   "images": [
    "120-0",
    "120-1"
@@ -3279,7 +3879,12 @@
    "Once the weight has reached the bar, slowly begin to lower the weight back down by rotating the wrist in a downward motion until the weight reaches the starting position.",
    "Repeat for the prescribed amount of repetitions in your program."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta el rodillo con los brazos estirados al frente.",
+   "Enrolla la cuerda girando las muñecas hasta subir el peso.",
+   "Desenróllala despacio para bajarlo.",
+   "Repite."
+  ],
   "images": [
    "121-0",
    "121-1"
@@ -3304,7 +3909,12 @@
    "Repeat for the recommended amount of sets prescribed in your program.",
    "Switch arms and repeat the movements."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Junta dos discos con las caras lisas hacia fuera.",
+   "Pínzalos con los dedos por un lado y el pulgar por el otro.",
+   "Sostenlos colgando el tiempo marcado.",
+   "Descansa y cambia de mano."
+  ],
   "images": [
    "122-0",
    "122-1"
@@ -3329,7 +3939,12 @@
    "After a second hold at the contracted position, bring the bar slowly up to the starting point. Breathe in as you perform this step.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a una polea alta, agarra la barra con las palmas hacia abajo.",
+   "Con los codos pegados al cuerpo, empuja la barra hacia abajo hasta estirar los brazos.",
+   "Aprieta los tríceps abajo.",
+   "Sube despacio sin mover los codos."
+  ],
   "images": [
    "123-0",
    "123-1"
@@ -3354,7 +3969,12 @@
    "After holding for a second, at the contracted position, bring the rope slowly up to the starting point. Breathe in as you perform this step.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a una polea alta, agarra la cuerda con las palmas mirándose.",
+   "Empuja hacia abajo hasta estirar los brazos, separando un poco las manos al final.",
+   "Aprieta los tríceps.",
+   "Sube despacio sin mover los codos."
+  ],
   "images": [
    "124-0",
    "124-1"
@@ -3379,7 +3999,12 @@
    "After a second hold at the contracted position, bring the V-Bar slowly up to the starting point. Breathe in as you perform this step.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a una polea alta, agarra la barra en V.",
+   "Con los codos pegados al cuerpo, empuja hacia abajo hasta estirar los brazos.",
+   "Aprieta abajo.",
+   "Sube despacio."
+  ],
   "images": [
    "125-0",
    "125-1"
@@ -3404,7 +4029,12 @@
    "Then begin to lower the cable bar back down to the original staring position while exhaling and contracting the triceps hard.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a una polea alta, agarra la barra con las palmas hacia arriba.",
+   "Con los codos pegados al cuerpo, empuja hacia abajo hasta estirar los brazos.",
+   "Aprieta abajo.",
+   "Sube despacio."
+  ],
   "images": [
    "126-0",
    "126-1"
@@ -3430,7 +4060,12 @@
    "Slowly return the handle to the starting position.",
    "Repeat for the recommended amount of repetitions and then perform the same movement with the other arm."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie frente a una polea alta, agarra el asa con una mano.",
+   "Con el codo pegado al cuerpo, empuja hacia abajo hasta estirar el brazo.",
+   "Sube despacio.",
+   "Termina y cambia de brazo."
+  ],
   "images": [
    "127-0",
    "127-1"
@@ -3454,7 +4089,12 @@
    "To perform the movement, extend through the elbow while keeping the upper arm in position, raising your hands above your head.",
    "Squeeze your triceps at the top of the movement, and slowly lower the weight back to the start position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De espaldas a la polea, agarra la cuerda por encima de la cabeza con los codos flexionados.",
+   "Estira los brazos hacia delante y arriba sin mover los codos.",
+   "Aprieta los tríceps.",
+   "Vuelve despacio."
+  ],
   "images": [
    "128-0",
    "128-1"
@@ -3480,7 +4120,12 @@
    "Lift the bar back to the starting position by extending the elbow and exhaling.",
    "Repeat."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en un banco con la barra Z sobre el pecho y los brazos estirados.",
+   "Sin mover los codos, baja la barra hacia la frente.",
+   "Estira los brazos para volver arriba.",
+   "Repite de forma controlada."
+  ],
   "images": [
    "129-0",
    "129-1"
@@ -3507,7 +4152,12 @@
    "At that point, while keeping the elbows in and the upper arms stationary, use the triceps to bring the weight back up to the starting position as you breathe out.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en un banco con una mancuerna en cada mano y los brazos estirados encima del pecho.",
+   "Sin mover los codos, baja las mancuernas hacia los lados de la cabeza.",
+   "Estira los brazos para volver arriba.",
+   "Repite."
+  ],
   "images": [
    "130-0",
    "130-1"
@@ -3532,7 +4182,12 @@
    "Go back to the starting position by using the triceps to raise the dumbbell. Breathe out as you perform this step.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie o sentado, sujeta una mancuerna con las dos manos por encima de la cabeza.",
+   "Baja la mancuerna por detrás de la cabeza flexionando los codos.",
+   "Estira los brazos para volver arriba.",
+   "Mantén los codos cerca de la cabeza."
+  ],
   "images": [
    "131-0",
    "131-1"
@@ -3556,7 +4211,12 @@
    "Go back to the starting position by using the triceps to raise the dumbbell. Breathe out as you perform this step.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en un banco con respaldo y sujeta una mancuerna con las dos manos encima de la cabeza.",
+   "Bájala por detrás de la cabeza sin abrir los codos.",
+   "Estira los brazos.",
+   "Repite."
+  ],
   "images": [
    "132-0",
    "132-1"
@@ -3582,7 +4242,12 @@
    "Return to the starting position by flexing your triceps as you breathe out. Tip: It is imperative that only the forearm moves. The upper arm should remain at all times stationary next to your head.",
    "Repeat for the recommended amount of repetitions and switch arms."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sentado o de pie, sujeta una mancuerna con una mano por encima de la cabeza.",
+   "Bájala por detrás de la cabeza flexionando el codo.",
+   "Estira el brazo.",
+   "Termina y cambia de brazo."
+  ],
   "images": [
    "133-0",
    "133-1"
@@ -3606,7 +4271,12 @@
    "After a brief pause at the top contraction, inhale and slowly lower the dumbbells back down to the starting position.",
    "Repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Inclina el torso con la espalda recta y una mancuerna en cada mano, con los codos pegados al cuerpo a 90°.",
+   "Estira los brazos hacia atrás sin mover los codos.",
+   "Aprieta los tríceps.",
+   "Vuelve despacio."
+  ],
   "images": [
    "134-0",
    "134-1"
@@ -3634,7 +4304,12 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, place the bar back in the rack."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el banco plano y agarra la barra con las manos a la anchura de los hombros.",
+   "Bájala hasta la parte baja del pecho con los codos pegados al cuerpo.",
+   "Empuja hasta estirar los brazos.",
+   "Repite."
+  ],
   "images": [
    "135-0",
    "135-1"
@@ -3662,7 +4337,12 @@
    "Now go back to the starting position and start over.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en un banco con la barra encima del pecho y un agarre estrecho.",
+   "Baja la barra hacia el cuello flexionando los codos, que apuntan hacia los pies.",
+   "Empuja de vuelta hasta estirar los brazos.",
+   "Repite de forma controlada."
+  ],
   "images": [
    "136-0",
    "136-1"
@@ -3690,7 +4370,12 @@
    "As you breathe out, move the dumbbells up using your triceps and the same semi-circular motion but in reverse. Attempt to keep the dumbbells together as they move up. Lock your arms in the contracted position, hold for a second and then start coming down again slowly again. Tip: It should take at least twice as long to go down than to come up.",
    "Repeat the movement for the prescribed amount of repetitions of your training program."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate con una mancuerna en cada mano y los brazos estirados encima del pecho, con las palmas hacia los pies.",
+   "Flexiona los codos hacia fuera hasta que las mancuernas toquen el pecho.",
+   "Estira los brazos.",
+   "Repite."
+  ],
   "images": [
    "137-0",
    "137-1"
@@ -3717,7 +4402,12 @@
    "Then, exhale and push your torso back up using your triceps to bring your body back to the starting position.",
    "Repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujétate en las paralelas con los brazos estirados y el torso vertical.",
+   "Baja flexionando los codos, pegados al cuerpo.",
+   "Empuja hasta estirar los brazos.",
+   "Mantén el torso recto para cargar los tríceps."
+  ],
   "images": [
    "138-0",
    "138-1"
@@ -3744,7 +4434,12 @@
    "Using your triceps to bring your torso up again, lift yourself back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya las manos en el borde de un banco detrás de ti y estira las piernas al frente.",
+   "Baja flexionando los codos hasta unos 90°.",
+   "Empuja hasta estirar los brazos.",
+   "Con las rodillas flexionadas es más fácil."
+  ],
   "images": [
    "139-0",
    "139-1"
@@ -3771,7 +4466,12 @@
    "Reverse the motion by extending the elbow, pushing yourself back up into the starting position.",
    "Repeat for the desired number of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujétate en las paralelas con los brazos estirados.",
+   "Baja flexionando los codos hasta que los hombros queden a la altura de los codos.",
+   "Empuja hasta estirar los brazos.",
+   "Repite sin balancearte."
+  ],
   "images": [
    "140-0",
    "140-1"
@@ -3798,7 +4498,12 @@
    "Reverse the motion by extending the elbow, pushing yourself back up into the starting position.",
    "Repeat for the desired number of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujétate en las anillas con los brazos estirados y las anillas pegadas al cuerpo.",
+   "Baja flexionando los codos con control.",
+   "Empuja hasta estirar los brazos.",
+   "Mantén las anillas quietas."
+  ],
   "images": [
    "141-0",
    "141-1"
@@ -3826,7 +4531,12 @@
    "Now slowly let your arms come back up to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina y agarra las asas a los lados.",
+   "Empuja hacia abajo hasta estirar los brazos.",
+   "Sube despacio.",
+   "Repite."
+  ],
   "images": [
    "142-0",
    "142-1"
@@ -3850,7 +4560,12 @@
    "Pause at the completion of the movement, and then slowly return the weight to the starting position.",
    "Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con los codos apoyados en el cojín y agarra las asas.",
+   "Estira los brazos.",
+   "Aprieta los tríceps.",
+   "Vuelve despacio."
+  ],
   "images": [
    "143-0",
    "143-1"
@@ -3877,7 +4592,12 @@
    "Using your triceps and some of your pectoral muscles, press your upper body back up to the starting position and squeeze your chest. Breathe out as you perform this step.",
    "After a second pause at the contracted position, repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Ponte en posición de flexión con las manos juntas bajo el pecho.",
+   "Baja con los codos pegados al cuerpo.",
+   "Empuja hasta estirar los brazos.",
+   "Mantén el cuerpo recto."
+  ],
   "images": [
    "144-0",
    "144-1"
@@ -3903,7 +4623,12 @@
    "Lower the bar towards the bottom of your chest or upper stomach, squeezing the bar and attempting to pull it apart as you do so. Ensure that you tuck your elbows throughout the movement. Lower the bar until your upper arm contacts the ground and pause, preventing any slamming or bouncing of the weight.",
    "Press the bar back up as fast as you can, keeping the bar, your wrists, and elbows in line as you do so."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el suelo bajo la barra con las rodillas flexionadas.",
+   "Agarra la barra algo más abierto que los hombros con los brazos estirados.",
+   "Bájala hasta que los codos toquen el suelo.",
+   "Empuja hasta estirar los brazos."
+  ],
   "images": [
    "145-0",
    "145-1"
@@ -3929,7 +4654,12 @@
    "Lower the weights until your upper arm comes in contact with the floor. You can tuck your elbows to emphasize triceps size and strength, or to focus on your chest angle your arms to the side.",
    "Pause at the bottom, and then bring the weight together at the top by extending through the elbows."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en el suelo con una mancuerna en cada mano y las rodillas flexionadas.",
+   "Empuja las mancuernas hacia arriba hasta estirar los brazos.",
+   "Baja hasta que los codos toquen el suelo.",
+   "Repite."
+  ],
   "images": [
    "146-0",
    "146-1"
@@ -3956,7 +4686,12 @@
    "Go back to the starting position by using the triceps to raise the barbell. Breathe out as you perform this step.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra por encima de la cabeza con un agarre estrecho.",
+   "Bájala por detrás de la cabeza flexionando los codos.",
+   "Estira los brazos.",
+   "Mantén los codos cerca de la cabeza."
+  ],
   "images": [
    "147-0",
    "147-1"
@@ -3987,7 +4722,12 @@
    "Begin to raise the bar as you exhale by pushing the floor with the heel of your foot as you straighten the legs again and go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca la barra sobre la parte alta de la espalda y los pies a la anchura de los hombros.",
+   "Baja llevando la cadera atrás y abajo, con las rodillas en la dirección de los pies.",
+   "Baja al menos hasta que los muslos queden paralelos al suelo.",
+   "Sube empujando el suelo con todo el pie y la espalda recta."
+  ],
   "images": [
    "148-0",
    "148-1"
@@ -4017,7 +4757,12 @@
    "Begin to raise the bar as you exhale by pushing the floor mainly with the middle of your foot as you straighten the legs again and go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya la barra delante de los hombros con los codos altos.",
+   "Baja con el torso vertical hasta que los muslos queden paralelos al suelo o más abajo.",
+   "Sube empujando con todo el pie.",
+   "Mantén los codos altos para que la barra no caiga."
+  ],
   "images": [
    "149-0",
    "149-1"
@@ -4047,7 +4792,12 @@
    "With your back, shoulders, and core tight, push your knees and butt out and you begin your descent. Sit back with your hips until you are seated on the box. Ideally, your shins should be perpendicular to the ground. Pause when you reach the box, and relax the hip flexors. Never bounce off of a box.",
    "Keeping the weight on your heels and pushing your feet and knees out, drive upward off of the box as you lead the movement with your head. Continue upward, maintaining tightness head to toe."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca un cajón detrás de ti y la barra sobre la parte alta de la espalda.",
+   "Baja llevando la cadera atrás hasta sentarte un instante en el cajón.",
+   "Sube empujando el suelo sin rebotar.",
+   "Mantén la espalda recta."
+  ],
   "images": [
    "150-0",
    "150-1"
@@ -4078,7 +4828,12 @@
    "Begin to raise the bar as you exhale by pushing the floor with the heel of your foot as you straighten the legs again and go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca la barra sobre la parte alta de la espalda con los pies bastante más abiertos que los hombros y las puntas hacia fuera.",
+   "Baja llevando la cadera atrás y las rodillas hacia fuera.",
+   "Baja hasta que los muslos queden paralelos al suelo.",
+   "Sube empujando el suelo con la espalda recta."
+  ],
   "images": [
    "151-0",
    "151-1"
@@ -4112,7 +4867,12 @@
    "Now use your feet and legs to help bring the weight back up to the starting position while exhaling.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta la barra por encima de la cabeza con los brazos estirados y un agarre muy ancho.",
+   "Baja en sentadilla manteniendo la barra sobre la mitad del pie.",
+   "Baja todo lo que tu movilidad permita sin redondear la espalda.",
+   "Sube sin dejar de empujar la barra hacia arriba."
+  ],
   "images": [
    "152-0",
    "152-1"
@@ -4142,7 +4902,12 @@
    "Begin to raise the bar as you exhale by pushing the floor with the ball of your foot mainly as you straighten the legs again and go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta la barra en el pliegue de los codos, pegada al cuerpo.",
+   "Baja en sentadilla con el torso lo más vertical posible.",
+   "Baja hasta que los muslos queden paralelos al suelo.",
+   "Sube empujando con todo el pie."
+  ],
   "images": [
    "153-0",
    "153-1"
@@ -4170,7 +4935,12 @@
    "Squat down between your legs until your hamstrings are on your calves. Keep your chest and head up and your back straight.",
    "At the bottom position, pause and use your elbows to push your knees out. Return to the starting position, and repeat for 10-20 repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta una kettlebell o mancuerna pegada al pecho con las dos manos.",
+   "Baja en sentadilla con los codos entre las rodillas.",
+   "Baja todo lo que puedas con la espalda recta.",
+   "Sube empujando el suelo."
+  ],
   "images": [
    "154-0",
    "154-1"
@@ -4200,7 +4970,12 @@
    "Begin to raise your torso as you exhale by pushing the floor with the heel of your foot mainly as you straighten the legs again and go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano a los lados del cuerpo.",
+   "Baja en sentadilla llevando la cadera atrás.",
+   "Baja hasta que los muslos queden paralelos al suelo.",
+   "Sube empujando el suelo con la espalda recta."
+  ],
   "images": [
    "155-0",
    "155-1"
@@ -4230,7 +5005,12 @@
    "Press mainly with the heel of the foot to bring the body back to the starting position while exhaling.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate con los pies muy abiertos y las puntas hacia fuera, sujetando una mancuerna con las dos manos entre las piernas.",
+   "Baja con el torso vertical y las rodillas hacia fuera.",
+   "Baja hasta que los muslos queden paralelos al suelo.",
+   "Sube apretando glúteos."
+  ],
   "images": [
    "156-0",
    "156-1"
@@ -4256,7 +5036,12 @@
    "Begin the movement by flexing your knees and hips, sitting back with your hips.",
    "Continue down to full depth if you are able,and quickly reverse the motion until you return to the starting position. As you squat, keep your head and chest up and push your knees out."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie con los pies a la anchura de los hombros y los brazos al frente.",
+   "Baja llevando la cadera atrás y abajo.",
+   "Baja hasta que los muslos queden paralelos al suelo o más.",
+   "Sube empujando el suelo."
+  ],
   "images": [
    "157-0",
    "157-1"
@@ -4287,7 +5072,12 @@
    "Begin to raise the bar as you exhale by pushing the floor with the heel of your foot as you straighten the legs again and go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate bajo la barra del multipower, apoyada en la parte alta de la espalda, con los pies un poco adelantados.",
+   "Desbloquea la barra y baja en sentadilla.",
+   "Baja hasta que los muslos queden paralelos al suelo.",
+   "Sube empujando y bloquea la barra al terminar."
+  ],
   "images": [
    "158-0",
    "158-1"
@@ -4318,7 +5108,12 @@
    "Begin to raise the unit as you exhale by pushing the floor with mainly with the heel of your foot as you straighten the legs again and go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate en la máquina con la espalda apoyada y los hombros bajo los cojines.",
+   "Desbloquea los seguros y baja flexionando las rodillas.",
+   "Baja hasta que los muslos queden paralelos a la plataforma.",
+   "Sube empujando con todo el pie."
+  ],
   "images": [
    "159-0",
    "159-1"
@@ -4346,7 +5141,12 @@
    "Pressing mainly with the heel of the foot and squeezing the thighs, go back up as you breathe out.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate de pie con la barra en el suelo detrás de las piernas y agárrala.",
+   "Sube estirando las piernas con la espalda recta y la barra pegada.",
+   "Baja doblando las rodillas hasta casi apoyarla.",
+   "Repite."
+  ],
   "images": [
    "160-0",
    "160-1"
@@ -4375,7 +5175,12 @@
    "Pushing mainly with the heels of your feet and using the quadriceps go back to the starting position as you exhale.",
    "Repeat for the recommended amount of repetitions and ensure to lock the safety pins properly once you are done. You do not want that platform falling on you fully loaded."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la prensa con la espalda apoyada y los pies en la plataforma a la anchura de los hombros.",
+   "Desbloquea los seguros y baja flexionando las rodillas hacia el pecho.",
+   "Baja hasta unos 90° sin que la zona lumbar se despegue.",
+   "Empuja hasta casi estirar las piernas, sin bloquear las rodillas."
+  ],
   "images": [
    "161-0",
    "161-1"
@@ -4404,7 +5209,12 @@
    "Pushing mainly with the heels of your feet and using the quadriceps go back to the starting position as you exhale.",
    "Repeat for the recommended amount of repetitions and ensure to lock the safety pins properly once you are done. You do not want that platform falling on you fully loaded."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la prensa con los pies juntos en el centro de la plataforma.",
+   "Desbloquea los seguros y baja flexionando las rodillas.",
+   "Baja hasta unos 90°.",
+   "Empuja hasta casi estirar las piernas."
+  ],
   "images": [
    "162-0",
    "162-1"
@@ -4428,7 +5238,12 @@
    "Slowly lower the weight back to the original position as you inhale, ensuring that you do not go past the 90-degree angle limit.",
    "Repeat for the recommended amount of times."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con los tobillos bajo el rodillo y las rodillas alineadas con el eje.",
+   "Estira las piernas hasta arriba.",
+   "Aprieta los cuádriceps un segundo.",
+   "Baja despacio."
+  ],
   "images": [
    "163-0",
    "163-1"
@@ -4452,7 +5267,12 @@
    "Return to the starting position without letting the weight stop, keeping tension on the muscle.",
    "Repeat for the desired number of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con un tobillo bajo el rodillo.",
+   "Estira la pierna hasta arriba.",
+   "Baja despacio.",
+   "Termina y cambia de pierna."
+  ],
   "images": [
    "164-0",
    "164-1"
@@ -4481,7 +5301,12 @@
    "Using mainly the heel of your foot, push up and go back to the starting position as you exhale.",
    "Repeat the movement for the recommended amount of repetitions and then perform with the left leg."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca la barra sobre la parte alta de la espalda y ponte de pie.",
+   "Da un paso largo al frente y baja hasta que la rodilla de atrás casi toque el suelo.",
+   "Empuja con la pierna de delante para volver.",
+   "Alterna las piernas."
+  ],
   "images": [
    "165-0",
    "165-1"
@@ -4509,7 +5334,12 @@
    "Drive through the heel of your lead foot and extend both knees to raise yourself back up.",
    "Step forward with your rear foot, repeating the lunge on the opposite leg."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca la barra sobre la parte alta de la espalda.",
+   "Da un paso largo al frente y baja hasta que la rodilla de atrás casi toque el suelo.",
+   "Sube y da el siguiente paso con la otra pierna, avanzando.",
+   "Mantén el torso recto."
+  ],
   "images": [
    "166-0",
    "166-1"
@@ -4537,7 +5367,12 @@
    "Using mainly the heel of your foot, push up and go back to the starting position as you exhale.",
    "Repeat the movement for the recommended amount of repetitions and then perform with the left leg."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano a los lados.",
+   "Da un paso largo al frente y baja hasta que la rodilla de atrás casi toque el suelo.",
+   "Empuja con la pierna de delante para volver.",
+   "Alterna las piernas."
+  ],
   "images": [
    "167-0",
    "167-1"
@@ -4565,7 +5400,12 @@
    "Push up and go back to the starting position as you exhale. Tip: Use the ball of your feet to push in order to accentuate the quadriceps. To focus on the glutes, press with your heels.",
    "Now repeat with the opposite leg."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano.",
+   "Da un paso largo hacia atrás y baja hasta que la rodilla casi toque el suelo.",
+   "Empuja con la pierna de delante para volver.",
+   "Alterna las piernas."
+  ],
   "images": [
    "168-0",
    "168-1"
@@ -4593,7 +5433,12 @@
    "Drive through the heel of your lead foot and extend both knees to raise yourself back up.",
    "Step forward with your rear foot, repeating the lunge on the opposite leg."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, con las manos en la cintura.",
+   "Da un paso largo al frente y baja hasta que la rodilla de atrás casi toque el suelo.",
+   "Sube y avanza con la otra pierna.",
+   "Mantén el torso recto."
+  ],
   "images": [
    "169-0",
    "169-1"
@@ -4620,7 +5465,12 @@
    "Begin by descending, flexing your knee and hip to lower your body down. Maintain good posture througout the movement. Keep the front knee in line with the foot as you perform the exercise.",
    "At the bottom of the movement, drive through the heel to extend the knee and hip to return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, con una mancuerna en cada mano, coloca un pie bastante adelantado respecto al otro.",
+   "Baja hasta que la rodilla de atrás casi toque el suelo.",
+   "Sube sin mover los pies.",
+   "Termina las repeticiones y cambia de pierna."
+  ],
   "images": [
    "170-0",
    "170-1"
@@ -4651,7 +5501,12 @@
    "Repeat for the recommended amount of repetitions.",
    "Switch legs and repeat the movement."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate bajo la barra del multipower con un pie adelantado y otro atrás.",
+   "Desbloquea la barra y baja hasta que la rodilla de atrás casi toque el suelo.",
+   "Sube empujando con la pierna de delante.",
+   "Termina y cambia de pierna."
+  ],
   "images": [
    "171-0",
    "171-1"
@@ -4679,7 +5534,12 @@
    "Step down with the left leg by flexing the hip and knee of the right leg as you inhale. Return to the original standing position by placing the right foot of to next to the left foot on the initial position.",
    "Repeat with the right leg for the recommended amount of repetitions and then perform with the left leg."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta una mancuerna en cada mano frente a un cajón o banco.",
+   "Sube un pie al cajón y empuja con esa pierna hasta quedar de pie encima.",
+   "Baja controlado con la misma pierna.",
+   "Alterna las piernas."
+  ],
   "images": [
    "172-0",
    "172-1"
@@ -4708,7 +5568,12 @@
    "Step down with the left leg by flexing the hip and knee of the right leg as you inhale. Return to the original standing position by placing the right foot of to next to the left foot on the initial position.",
    "Repeat with the right leg for the recommended amount of repetitions and then perform with the left leg."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca la barra sobre la parte alta de la espalda frente a un cajón.",
+   "Sube un pie al cajón y empuja con esa pierna hasta quedar de pie.",
+   "Baja controlado.",
+   "Alterna las piernas."
+  ],
   "images": [
    "173-0",
    "173-1"
@@ -4736,7 +5601,12 @@
    "After your one second hold, use your thigh muscles to bring your torso back up to the starting position. Exhale as you move up.",
    "Repeat for the recommended amount of times."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujétate a un soporte y ponte de puntillas sujetando un disco contra el pecho.",
+   "Echa el torso hacia atrás mientras llevas las rodillas al frente y abajo.",
+   "Baja hasta notar el trabajo en los cuádriceps.",
+   "Sube estirando las rodillas."
+  ],
   "images": [
    "174-0",
    "174-1"
@@ -4763,7 +5633,12 @@
    "Begin the movement by driving through the heels and extend your hips and knees. Avoid rounding your back at all times.",
    "At the completion of the movement, lower the weight back to the ground under control."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate dentro de la barra hexagonal y agarra las asas.",
+   "Con la espalda recta y la cadera baja, sube empujando el suelo.",
+   "Estira cadera y rodillas hasta quedar de pie.",
+   "Baja controlado."
+  ],
   "images": [
    "175-0",
    "175-1"
@@ -4793,7 +5668,12 @@
    "When you touch the floor again, immediately squat down and jump again.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, con los pies a la anchura de los hombros.",
+   "Baja en sentadilla y salta lo más alto que puedas.",
+   "Aterriza suave flexionando las rodillas.",
+   "Enlaza con la siguiente repetición."
+  ],
   "images": [
    "176-0",
    "176-1"
@@ -4822,7 +5702,12 @@
    "Jump your feet back up toward your hands, then explosively jump straight up with your arms overhead, landing softly to reset for the next rep.",
    "Burpees combine a squat, plank, push-up, and jump into one continuous full-body movement. A 150 lb person will burn around 400 calories doing burpees for 30 minutes."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, baja en cuclillas y apoya las manos en el suelo.",
+   "Lanza los pies atrás hasta quedar en posición de flexión.",
+   "Vuelve a llevar los pies a las manos.",
+   "Salta hacia arriba con los brazos estirados y repite."
+  ],
   "images": []
  },
  {
@@ -4848,7 +5733,12 @@
    "Hold the bottom position for a second and then reverse the motion, driving through the heel and keeping your head and chest up.",
    "Lower yourself again and repeat."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta una kettlebell pegada al pecho y levanta una pierna al frente.",
+   "Baja en sentadilla sobre la otra pierna, con la pierna libre estirada.",
+   "Baja todo lo que puedas con control.",
+   "Sube y cambia de pierna al terminar."
+  ],
   "images": [
    "178-0",
    "178-1"
@@ -4877,7 +5767,12 @@
    "Once you are standing completely straight up, lower the bar by pushing the hips back, only slightly bending the knees, unlike when squatting. Tip: Take a deep breath at the start of the movement and keep your chest up. Hold your breath as you lower and exhale as you complete the movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra delante de los muslos con las rodillas un poco flexionadas.",
+   "Lleva la cadera atrás y baja la barra pegada a las piernas con la espalda recta.",
+   "Baja hasta notar el estiramiento en los isquiotibiales.",
+   "Sube estirando la cadera."
+  ],
   "images": [
    "179-0",
    "179-1"
@@ -4905,7 +5800,12 @@
    "Start bringing your torso up straight again by extending your hips until you are back at the starting position. Exhale as you perform this movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta la barra con las piernas casi estiradas.",
+   "Inclina el torso llevando la cadera atrás, con la espalda recta.",
+   "Baja hasta notar el estiramiento en los isquiotibiales.",
+   "Vuelve a la posición inicial estirando la cadera."
+  ],
   "images": [
    "180-0",
    "180-1"
@@ -4933,7 +5833,12 @@
    "Start bringing your torso up straight again by extending your hips and waist until you are back at the starting position. Inhale as you perform this movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en cada mano delante de los muslos, con las rodillas un poco flexionadas.",
+   "Lleva la cadera atrás y baja las mancuernas pegadas a las piernas.",
+   "Baja hasta notar el estiramiento en los isquiotibiales.",
+   "Sube estirando la cadera."
+  ],
   "images": [
    "181-0",
    "181-1"
@@ -4965,7 +5870,12 @@
    "As the bar passes through the knees, lean back and drive the hips into the bar, pulling your shoulder blades together.",
    "Return the weight to the ground by bending at the hips and controlling the weight on the way down."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate con los pies muy abiertos y las puntas hacia fuera, con la barra sobre la mitad del pie.",
+   "Agarra la barra por dentro de las piernas con la espalda recta.",
+   "Sube empujando el suelo y estirando la cadera.",
+   "Baja controlado."
+  ],
   "images": [
    "182-0",
    "182-1"
@@ -4992,7 +5902,12 @@
    "Begin by bending at the hips, moving them back as you bend over to near parallel. Keep your back arched and your cervical spine in proper alignment.",
    "Reverse the motion by extending through the hips with your glutes and hamstrings. Continue until you have returned to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca la barra sobre la parte alta de la espalda con las rodillas un poco flexionadas.",
+   "Inclina el torso llevando la cadera atrás, con la espalda recta.",
+   "Baja hasta que el torso quede casi paralelo al suelo.",
+   "Sube estirando la cadera."
+  ],
   "images": [
    "183-0",
    "183-1"
@@ -5016,7 +5931,12 @@
    "As you exhale, curl your legs up as far as possible without lifting the upper legs from the pad. Once you hit the fully contracted position, hold it for a second.",
    "As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca abajo en la máquina con los tobillos bajo el rodillo.",
+   "Flexiona las rodillas llevando los talones hacia los glúteos.",
+   "Aprieta un segundo arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "184-0",
    "184-1"
@@ -5041,7 +5961,12 @@
    "Slowly return to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con las piernas sobre el rodillo y la sujeción sobre los muslos.",
+   "Flexiona las rodillas llevando los talones hacia abajo y atrás.",
+   "Aprieta un segundo.",
+   "Vuelve despacio."
+  ],
   "images": [
    "185-0",
    "185-1"
@@ -5066,7 +5991,12 @@
    "As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions.",
    "Perform the same exercise now for the left leg."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie en la máquina, con el tobillo tras el rodillo.",
+   "Flexiona la rodilla llevando el talón hacia el glúteo.",
+   "Baja despacio.",
+   "Termina y cambia de pierna."
+  ],
   "images": [
    "186-0",
    "186-1"
@@ -5092,7 +6022,12 @@
    "Start from the bottom of the movement. Keep your back arched as you begin the movement by flexing the knees. Drive your toes into the foot plate as you do so. Keep your upper body straight, and continue until your body is upright.",
    "Return to the starting position, keeping your descent under control."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate en la máquina con los tobillos sujetos y las rodillas en el cojín.",
+   "Baja el torso hacia delante con el cuerpo recto.",
+   "Sube flexionando las rodillas con fuerza en los isquiotibiales.",
+   "Repite."
+  ],
   "images": [
    "187-0",
    "187-1"
@@ -5120,7 +6055,12 @@
    "Remaining in control, raise yourself back up to the starting position.",
    "If you are unable to complete a rep, use a band, a partner, or push off of a box to aid in completing a repetition."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Arrodíllate con los tobillos sujetos por un compañero o un soporte.",
+   "Con el cuerpo recto, déjate caer hacia delante lo más despacio que puedas.",
+   "Frena con los isquiotibiales y apoya las manos al final.",
+   "Empújate para volver y repite."
+  ],
   "images": [
    "188-0",
    "188-1"
@@ -5148,7 +6088,12 @@
    "Flex the knees, pulling the ball as close to you as you can, contracting the hamstrings.",
    "After a brief pause, return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con los talones sobre un fitball y la cadera elevada.",
+   "Lleva la pelota hacia los glúteos flexionando las rodillas.",
+   "Estira las piernas despacio.",
+   "Mantén la cadera arriba todo el tiempo."
+  ],
   "images": [
    "189-0",
    "189-1"
@@ -5174,7 +6119,12 @@
    "Keeping that knee slightly bent, perform a stiff legged deadlift by bending at the hip, extending your free leg behind you for balance.",
    "Continue lowering the kettlebell until you are parallel to the ground, and then return to the upright position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta una kettlebell con una mano y apóyate sobre la pierna contraria.",
+   "Inclina el torso y lleva la otra pierna atrás, con la espalda recta.",
+   "Baja hasta notar el estiramiento en el isquiotibial.",
+   "Vuelve y cambia de lado al terminar."
+  ],
   "images": [
    "190-0",
    "190-1"
@@ -5203,7 +6153,12 @@
    "Drive the hips forward explosively so the kettlebell swings up to about chest height, keeping the arm straight.",
    "Let it swing back between the legs while hinging again, and repeat. Switch hands each set."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie con los pies algo más abiertos que los hombros y la kettlebell delante.",
+   "Agárrala con una mano y llévala atrás entre las piernas flexionando la cadera.",
+   "Empuja la cadera hacia delante con fuerza para subirla a la altura del pecho.",
+   "Déjala bajar entre las piernas y repite; cambia de mano en cada serie."
+  ],
   "images": [
    "191-0",
    "191-1"
@@ -5231,7 +6186,12 @@
    "Return by again flexing the hip, pulling the carriage forward as far as you can.",
    "Repeat for the desired number of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca abajo en el banco con la cadera en el borde y agárrate.",
+   "Con las piernas estiradas, súbelas hasta que queden en línea con el cuerpo.",
+   "Aprieta los glúteos arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "192-0",
    "192-1"
@@ -5285,7 +6245,12 @@
    "Squat down with the elbows fully extended until the bar touches the floor.",
    "Start over at Phase 1 and repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate con la barra sobre la mitad del pie y agárrala con la espalda recta.",
+   "Súbela con fuerza estirando piernas y cadera.",
+   "Tira de la barra y métete debajo para recibirla delante de los hombros.",
+   "Ponte de pie y baja la barra con control."
+  ],
   "images": [
    "193-0",
    "193-1"
@@ -5319,7 +6284,12 @@
    "As full extension is achieved, transition into the third pull by aggressively shrugging and flexing the arms with the elbows up and out. At peak extension, aggressively pull yourself down, rotating your elbows under the bar as you do so. Receive the bar in a front squat position, the depth of which is dependent upon the height of the bar at the end of the third pull. The bar should be racked onto the protracted shoulders, lightly touching the throat with the hands relaxed. Continue to descend to the bottom squat position, which will help in the recovery.",
    "Immediately recover by driving through the heels, keeping the torso upright and elbows up. Continue until you have risen to a standing position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate con la barra sobre la mitad del pie y agárrala con la espalda recta.",
+   "Súbela estirando piernas y cadera de forma explosiva.",
+   "Recíbela delante de los hombros en sentadilla frontal.",
+   "Ponte de pie y baja la barra con control."
+  ],
   "images": [
    "194-0",
    "194-1"
@@ -5354,7 +6324,12 @@
    "Now in a very quick but powerful motion, you have to get your body under the barbell when it has reached a high enough point where it can be controlled and drop while locking your arms and holding the barbell overhead as you assume a squat position.",
    "Finalize the movement by rising up out of the squat position to finish the lift. At the end of the lift both feet should be on line and the arms fully extended holding the barbell overhead."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate con la barra sobre la mitad del pie y agárrala con un agarre muy ancho.",
+   "Súbela estirando piernas y cadera de forma explosiva.",
+   "Métete debajo recibiéndola con los brazos estirados por encima de la cabeza.",
+   "Ponte de pie y baja la barra con control."
+  ],
   "images": [
    "195-0",
    "195-1"
@@ -5380,7 +6355,12 @@
    "Roll the bar so that it is directly above your hips, and lean back against the bench so that your shoulder blades are near the top of it.",
    "Begin the movement by driving through your feet, extending your hips vertically through the bar. Your weight should be supported by your shoulder blades and your feet. Extend as far as possible, then reverse the motion to return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en el suelo con la parte alta de la espalda apoyada en un banco y la barra sobre la cadera.",
+   "Con los pies apoyados, sube la cadera hasta que el cuerpo quede recto desde los hombros a las rodillas.",
+   "Aprieta los glúteos arriba.",
+   "Baja controlado."
+  ],
   "images": [
    "196-0",
    "196-1"
@@ -5406,7 +6386,12 @@
    "Begin the movement by driving through with your heels, extending your hips vertically through the bar. Your weight should be supported by your upper back and the heels of your feet.",
    "Extend as far as possible, then reverse the motion to return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con las rodillas flexionadas y la barra sobre la cadera.",
+   "Sube la cadera apretando los glúteos.",
+   "Mantén un segundo arriba.",
+   "Baja controlado."
+  ],
   "images": [
    "197-0",
    "197-1"
@@ -5431,7 +6416,12 @@
    "Pushing mainly with your heels, lift your hips off the floor while keeping your back straight. Breathe out as you perform this part of the motion and hold at the top for a second.",
    "Slowly go back to the starting position as you breathe in."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con las rodillas flexionadas y los pies apoyados.",
+   "Sube la cadera apretando los glúteos hasta formar una línea recta.",
+   "Mantén un segundo arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "198-0",
    "198-1"
@@ -5457,7 +6447,12 @@
    "Execute the movement by driving through the heel, extending your hip upward and raising your glutes off of the ground.",
    "Extend as far as possible, pause and then return to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con una rodilla flexionada y la otra pierna estirada.",
+   "Sube la cadera empujando con el talón apoyado.",
+   "Aprieta el glúteo arriba.",
+   "Baja despacio; termina y cambia de pierna."
+  ],
   "images": [
    "199-0",
    "199-1"
@@ -5485,7 +6480,12 @@
    "Repeat for the recommended amount of repetitions.",
    "Switch legs and repeat the movement for the other side."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca una tobillera en la polea baja y sujétala al tobillo.",
+   "De pie frente a la polea, lleva la pierna estirada hacia atrás.",
+   "Aprieta el glúteo al final.",
+   "Vuelve despacio; termina y cambia de pierna."
+  ],
   "images": [
    "200-0",
    "200-1"
@@ -5511,7 +6511,12 @@
    "Go back to the initial position as you inhale and now repeat with the left leg.",
    "Continue to alternate legs until all of the recommended repetitions have been performed."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apóyate en el suelo a cuatro patas.",
+   "Lleva una pierna hacia atrás y arriba hasta que el muslo quede en línea con el cuerpo.",
+   "Aprieta el glúteo arriba.",
+   "Baja despacio; termina y cambia de pierna."
+  ],
   "images": [
    "201-0",
    "201-1"
@@ -5536,7 +6541,12 @@
    "Begin standing a few feet in front of a low pulley with a rope or handle attached. Face away from the machine, straddling the cable, with your feet set wide apart.",
    "Begin the movement by reaching through your legs as far as possible, bending at the hips. Keep your knees slightly bent. Keeping your arms straight, extend through the hip to stand straight up. Avoid pulling upward through the shoulders; all of the motion should originate through the hips."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De espaldas a una polea baja, sujeta la cuerda entre las piernas.",
+   "Flexiona la cadera llevándola atrás, con la espalda recta.",
+   "Estira la cadera con fuerza hasta quedar de pie.",
+   "Aprieta los glúteos al final."
+  ],
   "images": [
    "202-0",
    "202-1"
@@ -5562,7 +6572,12 @@
    "Feel the contraction for a second and begin to move your legs back to the starting position while breathing in. Note: Remember to keep your upper body stationary to prevent any injuries from occurring.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con los cojines por fuera de las rodillas.",
+   "Abre las piernas empujando hacia fuera.",
+   "Mantén un segundo.",
+   "Vuelve despacio."
+  ],
   "images": [
    "203-0",
    "203-1"
@@ -5589,7 +6604,12 @@
    "Feel the contraction for a second and begin to move your legs back to the starting position while breathing in. Note: Remember to keep your upper body stationary and avoid fast jerking motions in order to prevent any injuries from occurring.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con los cojines por dentro de las rodillas.",
+   "Junta las piernas empujando hacia dentro.",
+   "Mantén un segundo.",
+   "Vuelve despacio."
+  ],
   "images": [
    "204-0",
    "204-1"
@@ -5612,7 +6632,12 @@
    "To begin, take short steps forward alternating your left and right foot.",
    "After several steps, do just the opposite and walk backward to where you started."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca una banda alrededor de las piernas, por encima de las rodillas o en los tobillos.",
+   "Flexiona un poco rodillas y cadera.",
+   "Da pasos laterales cortos manteniendo la tensión de la banda.",
+   "Haz los pasos en ambos sentidos."
+  ],
   "images": [
    "205-0",
    "205-1"
@@ -5639,7 +6664,12 @@
    "Slowly return to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions and then repeat the same movement with the opposite leg."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Coloca una tobillera en la polea baja y sujétala al tobillo más cercano.",
+   "Lleva la pierna hacia dentro, cruzándola por delante de la otra.",
+   "Vuelve despacio.",
+   "Termina y cambia de pierna."
+  ],
   "images": [
    "206-0",
    "206-1"
@@ -5664,7 +6694,12 @@
    "Go back slowly to the starting position as you breathe in by lowering your heels as you bend the ankles until calves are stretched.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate en la máquina con los hombros bajo los cojines y la punta de los pies en el borde.",
+   "Baja los talones todo lo que puedas.",
+   "Sube de puntillas lo más alto posible.",
+   "Mantén un segundo arriba y baja despacio."
+  ],
   "images": [
    "207-0",
    "207-1"
@@ -5690,7 +6725,12 @@
    "Raise the heels by extending the ankles as high as possible as you contract the calves and breathe out. Hold the top contraction for a second.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina con las rodillas bajo el cojín y la punta de los pies en el borde.",
+   "Baja los talones todo lo que puedas.",
+   "Sube de puntillas.",
+   "Mantén un segundo y baja despacio."
+  ],
   "images": [
    "208-0",
    "208-1"
@@ -5714,7 +6754,12 @@
    "As you inhale, go back to the starting position by slowly lowering the heels.",
    "Repeat for the recommended amount of times."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, con una mancuerna en cada mano y la punta de los pies en un escalón.",
+   "Baja los talones.",
+   "Sube de puntillas lo más alto posible.",
+   "Baja despacio."
+  ],
   "images": [
    "209-0",
    "209-1"
@@ -5739,7 +6784,12 @@
    "Go back slowly to the starting position as you breathe in by lowering your heels as you bend the ankles until calves are stretched.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la prensa con la punta de los pies en el borde inferior de la plataforma y las piernas estiradas.",
+   "Deja que la plataforma flexione los tobillos.",
+   "Empuja con la punta de los pies.",
+   "Vuelve despacio."
+  ],
   "images": [
    "210-0",
    "210-1"
@@ -5764,7 +6814,12 @@
    "Return slowly to the starting position as you breathe in while lowering your heels.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Colócate bajo la barra del multipower con la punta de los pies sobre un disco o escalón.",
+   "Desbloquea la barra y baja los talones.",
+   "Sube de puntillas.",
+   "Baja despacio y bloquea la barra al terminar."
+  ],
   "images": [
    "211-0",
    "211-1"
@@ -5789,7 +6844,12 @@
    "Go back slowly to the starting position as you breathe in by lowering your heels as you bend the ankles until calves are stretched.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Inclina el torso apoyando los brazos en un soporte, con la punta de los pies en un escalón.",
+   "Con peso sobre la cadera (máquina o compañero), baja los talones.",
+   "Sube de puntillas.",
+   "Baja despacio."
+  ],
   "images": [
    "212-0",
    "212-1"
@@ -5811,7 +6871,12 @@
    "Get into a prone position on the floor, supporting your weight on your toes and your forearms. Your arms are bent and directly below the shoulder.",
    "Keep your body straight at all times, and hold this position as long as possible. To increase difficulty, an arm or leg can be raised."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Apoya los antebrazos en el suelo bajo los hombros y estira las piernas.",
+   "Mantén el cuerpo recto de la cabeza a los talones.",
+   "Aprieta abdomen y glúteos sin hundir la cadera.",
+   "Aguanta el tiempo marcado respirando con normalidad."
+  ],
   "images": [
    "213-0",
    "213-1"
@@ -5837,7 +6902,12 @@
    "Hold the position while breathing normally, without letting the hips drop.",
    "Lower under control and repeat on the other side."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate de lado con el antebrazo apoyado bajo el hombro y las piernas juntas.",
+   "Sube la cadera hasta que el cuerpo quede en línea recta.",
+   "Aguanta el tiempo marcado sin dejar caer la cadera.",
+   "Cambia de lado."
+  ],
   "images": [
    "214-0",
    "214-1"
@@ -5863,7 +6933,12 @@
    "After the one second contraction, begin to come down slowly again to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con las rodillas flexionadas y las manos junto a la cabeza.",
+   "Sube los hombros del suelo contrayendo el abdomen.",
+   "Mantén un segundo arriba.",
+   "Baja despacio sin tirar del cuello."
+  ],
   "images": [
    "215-0",
    "215-1"
@@ -5888,7 +6963,12 @@
    "Once you feel the contraction for a second, lower your upper body back down to the starting position while inhaling.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con las rodillas flexionadas y los pies sujetos.",
+   "Sube el torso hasta quedar sentado.",
+   "Baja despacio hasta tumbarte.",
+   "No tires del cuello con las manos."
+  ],
   "images": [
    "216-0",
    "216-1"
@@ -5914,7 +6994,12 @@
    "After the one second contraction, begin to come down slowly again to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta las piernas en el banco declinado y túmbate.",
+   "Sube los hombros contrayendo el abdomen.",
+   "Mantén un segundo arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "217-0",
    "217-1"
@@ -5939,7 +7024,12 @@
    "Hold the contraction for a second and move your legs back to the starting position while exhaling.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con las piernas flexionadas en el aire y los brazos en el suelo.",
+   "Lleva las rodillas hacia el pecho levantando la cadera.",
+   "Baja despacio sin apoyar los pies.",
+   "Repite."
+  ],
   "images": [
    "218-0",
    "218-1"
@@ -5966,7 +7056,12 @@
    "Remember to breathe in during the eccentric (lowering) part of the exercise and to breathe out during the concentric (upward) part of the exercise.",
    "Continue alternating in this manner until all of the recommended repetitions for each side have been completed."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate de lado con las rodillas flexionadas y una mano junto a la cabeza.",
+   "Sube el torso de lado contrayendo los oblicuos.",
+   "Baja despacio.",
+   "Termina y cambia de lado."
+  ],
   "images": [
    "219-0",
    "219-1"
@@ -5991,7 +7086,12 @@
    "Now go back down to the starting position as you inhale and repeat with the left elbow and the right knee.",
    "Continue alternating in this manner until all prescribed repetitions are done."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con las manos junto a la cabeza.",
+   "Sube el torso llevando un codo hacia la rodilla contraria.",
+   "Baja despacio.",
+   "Alterna los lados."
+  ],
   "images": [
    "220-0",
    "220-1"
@@ -6017,7 +7117,12 @@
    "Slowly return to the starting position as you inhale. Tip: Make sure that you keep constant tension on the abs throughout the movement. Also, do not choose a weight so heavy that the lower back handles the brunt of the work.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Arrodíllate frente a una polea alta sujetando la cuerda junto a la cabeza.",
+   "Flexiona el torso llevando los codos hacia los muslos.",
+   "Contrae el abdomen abajo.",
+   "Sube despacio sin mover la cadera."
+  ],
   "images": [
    "221-0",
    "221-1"
@@ -6041,7 +7146,12 @@
    "After a second pause, slowly return to the starting position as you breathe in.",
    "Repeat the movement for the prescribed amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate en la máquina y agarra las asas.",
+   "Flexiona el torso contrayendo el abdomen.",
+   "Mantén un segundo.",
+   "Vuelve despacio."
+  ],
   "images": [
    "222-0",
    "222-1"
@@ -6065,7 +7175,12 @@
    "Go back slowly to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Cuélgate de una barra con los brazos estirados.",
+   "Sube las piernas hasta que queden paralelas al suelo o más arriba.",
+   "Baja despacio sin balancearte.",
+   "Con las rodillas flexionadas es más fácil."
+  ],
   "images": [
    "223-0",
    "223-1"
@@ -6089,7 +7204,12 @@
    "As you keep your legs extended, straight as possible with your knees slightly bent but locked raise your legs until they make a 90-degree angle with the floor. Exhale as you perform this portion of the movement and hold the contraction at the top for a second.",
    "Now, as you inhale, slowly lower your legs back down to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate en un banco plano y agárrate a él por detrás de la cabeza.",
+   "Con las piernas estiradas, súbelas hasta la vertical.",
+   "Baja despacio sin apoyarlas.",
+   "Mantén la zona lumbar pegada al banco."
+  ],
   "images": [
    "224-0",
    "224-1"
@@ -6114,7 +7234,12 @@
    "Slowly go back to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujétate en las paralelas con los brazos estirados y la espalda apoyada.",
+   "Sube las rodillas hacia el pecho.",
+   "Baja despacio.",
+   "Evita balancearte."
+  ],
   "images": [
    "225-0",
    "225-1"
@@ -6141,7 +7266,12 @@
    "Hold the contraction for a second and move back to the starting position while breathing out. Now move to the opposite side performing the same techniques you applied to the right side.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate con las rodillas flexionadas y el torso inclinado hacia atrás.",
+   "Junta las manos delante del pecho, con o sin peso.",
+   "Gira el torso a un lado y luego al otro.",
+   "Mantén el abdomen firme."
+  ],
   "images": [
    "226-0",
    "226-1"
@@ -6167,7 +7297,12 @@
    "Slowly roll the ab roller straight forward, stretching your body into a straight position. Tip: Go down as far as you can without touching the floor with your body. Breathe in during this portion of the movement.",
    "After a pause at the stretched position, start pulling yourself back to the starting position as you breathe out. Tip: Go slowly and keep your abs tight at all times."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Arrodíllate sujetando la rueda con las dos manos debajo de los hombros.",
+   "Rueda hacia delante estirando el cuerpo todo lo que puedas sin hundir la cadera.",
+   "Vuelve tirando con el abdomen.",
+   "Repite."
+  ],
   "images": [
    "227-0",
    "227-1"
@@ -6194,7 +7329,12 @@
    "Stay tight and return the working leg to the starting position.",
    "Repeat on the opposite side, alternating until the set is complete."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con los brazos hacia el techo y las rodillas a 90° en el aire.",
+   "Estira un brazo hacia atrás y la pierna contraria al frente, sin despegar la zona lumbar.",
+   "Vuelve al centro.",
+   "Alterna los lados."
+  ],
   "images": [
    "228-0",
    "228-1"
@@ -6224,7 +7364,12 @@
    "Hold the repetition for several seconds before returning to the starting position.",
    "At the conclusion of the set, repeat facing the other direction."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De lado a una polea a la altura del pecho, sujeta el asa con las dos manos.",
+   "Empuja el asa hacia delante hasta estirar los brazos sin dejar que el cuerpo gire.",
+   "Vuelve al pecho.",
+   "Termina y cambia de lado."
+  ],
   "images": [
    "229-0",
    "229-1"
@@ -6254,7 +7399,12 @@
    "Repeat to failure.",
    "Then, reposition and repeat the same series of movements on the opposite side."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De lado a una polea alta, agarra el asa con las dos manos.",
+   "Tira en diagonal hacia abajo y hacia la cadera contraria girando el torso.",
+   "Vuelve despacio.",
+   "Termina y cambia de lado."
+  ],
   "images": [
    "230-0",
    "230-1"
@@ -6278,7 +7428,12 @@
    "Now repeat the movement but bending to the left instead. Hold for a second and come back to the starting position.",
    "Repeat for the recommended amount of repetitions and then change hands."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, sujeta una mancuerna en una mano a un lado del cuerpo.",
+   "Inclina el torso hacia el lado de la mancuerna.",
+   "Vuelve a la vertical con los oblicuos del otro lado.",
+   "Termina y cambia de mano."
+  ],
   "images": [
    "231-0",
    "231-1"
@@ -6304,7 +7459,12 @@
    "Crunch to the opposite side as you cycle your legs and bring closer your left elbow to your right knee and exhale.",
    "Continue alternating in this manner until all of the recommended repetitions for each side have been completed."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con las manos junto a la cabeza y las piernas en el aire.",
+   "Lleva un codo hacia la rodilla contraria mientras estiras la otra pierna.",
+   "Cambia de lado en un movimiento de pedaleo.",
+   "Sigue alternando."
+  ],
   "images": [
    "232-0",
    "232-1"
@@ -6328,7 +7488,12 @@
    "While inhaling, lower your arms and legs back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con brazos y piernas estirados.",
+   "Sube a la vez el torso y las piernas para tocar los pies con las manos.",
+   "Baja despacio.",
+   "Repite."
+  ],
   "images": [
    "233-0",
    "233-1"
@@ -6353,7 +7518,12 @@
    "At the top of the movement, flex your abdominals and hold for a brief pause.",
    "Then inhale and slowly lower yourself back down to the starting position."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Túmbate boca arriba con las rodillas flexionadas sujetando un disco o balón sobre el pecho.",
+   "Sube los hombros contrayendo el abdomen.",
+   "Mantén un segundo arriba.",
+   "Baja despacio."
+  ],
   "images": [
    "234-0",
    "234-1"
@@ -6379,7 +7549,12 @@
    "To begin, step onto the treadmill and select the desired option from the menu. Most treadmills have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
    "Treadmills offer convenience, cardiovascular benefits, and usually have less impact than running outside. A 150 lb person will burn over 450 calories running 8 miles per hour for 30 minutes. Maintain proper posture as you run, and only hold onto the handles when necessary, such as when dismounting or checking your heart rate."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sube a la cinta, elige la velocidad y la inclinación y empieza caminando.",
+   "Aumenta poco a poco hasta tu ritmo de carrera.",
+   "Corre con zancadas cortas y relajadas.",
+   "Termina bajando el ritmo unos minutos."
+  ],
   "images": [
    "235-0",
    "235-1"
@@ -6405,7 +7580,12 @@
    "To begin, step onto the treadmill and select the desired option from the menu. Most treadmills have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
    "Treadmills offer convenience, cardiovascular benefits, and usually have less impact than walking outside. When walking, you should move at a moderate to fast pace, not a leisurely one. Being an activity of lower intensity, walking doesn't burn as many calories as some other activities, but still provides great benefit. A 150 lb person will burn about 175 calories walking 4 miles per hour for 30 minutes, compared to 450 calories running twice as fast. Maintain proper posture as you walk, and only hold onto the handles when necessary, such as when dismounting or checking your heart rate."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sube a la cinta y elige una velocidad cómoda.",
+   "Camina con los brazos sueltos, sin agarrarte.",
+   "Sube la inclinación si quieres más intensidad.",
+   "Termina bajando la velocidad."
+  ],
   "images": [
    "236-0",
    "236-1"
@@ -6431,7 +7611,12 @@
    "To begin, seat yourself on the bike and adjust the seat to your height.",
    "Select the desired option from the menu. You may have to start pedaling to turn it on. You can use the manual setting, or you can select a program to use. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. The level of resistance can be changed throughout the workout. The handles can be used to monitor your heart rate to help you stay at an appropriate intensity."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Ajusta el sillín para que la rodilla quede casi estirada con el pedal abajo.",
+   "Pedalea a un ritmo cómodo para calentar.",
+   "Ajusta la resistencia según el entreno.",
+   "Termina unos minutos a ritmo suave."
+  ],
   "images": [
    "237-0",
    "237-1"
@@ -6458,7 +7643,12 @@
    "Select the desired option from the menu. You may have to start pedaling to turn it on. You can use the manual setting, or you can select a program to use. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. The level of resistance can be changed throughout the workout. The handles can be used to monitor your heart rate to help you stay at an appropriate intensity.",
    "Recumbent bikes offer convenience, cardiovascular benefits, and have less impact than other activities. A 150 lb person will burn about 230 calories cycling at a moderate rate for 30 minutes, compared to 450 calories or more running."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate con la espalda apoyada y ajusta el asiento a tus piernas.",
+   "Pedalea a un ritmo cómodo para calentar.",
+   "Ajusta la resistencia según el entreno.",
+   "Termina a ritmo suave."
+  ],
   "images": [
    "238-0",
    "238-1"
@@ -6484,7 +7674,12 @@
    "To begin, step onto the elliptical and select the desired option from the menu. Most ellipticals have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
    "The handles can be used to monitor your heart rate to help you stay at an appropriate intensity."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sube a la elíptica y agarra las asas móviles.",
+   "Empieza a pedalear a un ritmo cómodo, empujando y tirando con los brazos.",
+   "Ajusta la resistencia según el entreno.",
+   "Mantén la espalda recta."
+  ],
   "images": [
    "239-0",
    "239-1"
@@ -6514,7 +7709,12 @@
    "There are three phases of movement when using a rower. The first phase is when you come forward on the rower. Your knees are bent and against your chest. Your upper body is leaning slightly forward while still maintaining good posture. Next, push against the foot pedals and extend your legs while bringing your hands to your upper abdominal area, squeezing your shoulders back as you do so. To avoid straining your back, use primarily your leg and hip muscles.",
    "The recovery phase simply involves straightening your arms, bending the knees, and bringing your body forward again as you transition back into the first phase."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Siéntate, sujeta los pies y agarra el asa.",
+   "Empuja con las piernas y, al final, tira del asa hacia el abdomen.",
+   "Vuelve estirando los brazos y luego flexionando las rodillas.",
+   "Mantén un ritmo constante."
+  ],
   "images": [
    "240-0",
    "240-1"
@@ -6541,7 +7741,12 @@
    "Pump your legs up and down in an established rhythm, driving the pedals down but not all the way to the floor. It is recommended that you maintain your grip on the handles so that you don't fall. The handles can be used to monitor your heart rate to help you stay at an appropriate intensity.",
    "Stairmasters offer convenience, cardiovascular benefits, and usually have less impact than running outside. They are typically much harder than other cardio equipment. A 150 lb person will typically burn over 300 calories in 30 minutes, compared to about 175 calories walking."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sube a la máquina y agárrate ligeramente a las asas.",
+   "Empieza a subir escalones a un ritmo cómodo.",
+   "Ajusta la velocidad según el entreno.",
+   "No cargues el peso del cuerpo en los brazos."
+  ],
   "images": [
    "241-0",
    "241-1"
@@ -6566,7 +7771,12 @@
    "Hold an end of the rope in each hand. Position the rope behind you on the ground. Raise your arms up and turn the rope over your head bringing it down in front of you. When it reaches the ground, jump over it. Find a good turning pace that can be maintained. Different speeds and techniques can be used to introduce variation.",
    "Rope jumping is exciting, challenges your coordination, and requires a lot of energy. A 150 lb person will burn about 350 calories jumping rope for 30 minutes, compared to over 450 calories running."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Sujeta la comba con los codos cerca del cuerpo.",
+   "Gira la cuerda con las muñecas.",
+   "Salta lo justo para que pase bajo los pies, sobre la punta de los pies.",
+   "Mantén un ritmo constante."
+  ],
   "images": [
    "242-0",
    "242-1"
@@ -6591,7 +7801,12 @@
   "instructionsEn": [
    "To begin, seat yourself on the bike and adjust the seat to your height."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Ajusta el sillín y revisa frenos y casco antes de salir.",
+   "Empieza a ritmo suave para calentar.",
+   "Mantén el ritmo que marque el entreno.",
+   "Termina pedaleando suave unos minutos."
+  ],
   "images": [
    "243-0",
    "243-1"
@@ -6617,7 +7832,12 @@
    "Jump again to bring your feet back together and your arms back down to your sides, landing softly on the balls of your feet. Repeat at a steady, rhythmic pace.",
    "Jumping jacks are a simple, equipment-free way to raise your heart rate. A 150 lb person will burn about 300 calories doing jumping jacks continuously for 30 minutes."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "De pie, con los pies juntos y los brazos a los lados.",
+   "Salta abriendo las piernas y subiendo los brazos por encima de la cabeza.",
+   "Salta de nuevo para volver a la posición inicial.",
+   "Mantén un ritmo constante."
+  ],
   "images": []
  },
  {
@@ -6641,7 +7861,12 @@
    "As you let that arm drop to the starting position, raise the opposite side.",
    "Continue alternating your left and right arms, whipping the ropes up and down as fast as you can."
   ],
-  "instructionsEs": null,
+  "instructionsEs": [
+   "Agarra un extremo de cada cuerda con las rodillas flexionadas y el torso un poco inclinado.",
+   "Sube y baja los brazos de forma alterna y rápida para crear ondas.",
+   "Mantén el ritmo el tiempo marcado.",
+   "Respira de forma constante."
+  ],
   "images": [
    "245-0",
    "245-1"

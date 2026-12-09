@@ -13,6 +13,8 @@ const ROOT = path.join(__dirname, '..');
 const SELECTION = path.join(__dirname, 'library', 'selection.txt');
 // English steps written for the few source entries that have none.
 const OVERRIDES = path.join(__dirname, 'library', 'instructions-overrides.json');
+// Short Spanish steps, keyed by library id (written for the app, not a literal translation).
+const INSTRUCTIONS_ES = path.join(__dirname, 'library', 'instructions-es.json');
 const OUT_JSON = path.join(ROOT, 'src', 'library', 'exercises.json');
 const OUT_IMAGES_TS = path.join(ROOT, 'src', 'library', 'images.ts');
 const OUT_IMG_DIR = path.join(ROOT, 'assets', 'library', 'images');
@@ -77,9 +79,12 @@ async function main() {
   const byId = new Map(all.map((e) => [e.id, e]));
   const selection = readSelection();
   const overrides = JSON.parse(fs.readFileSync(OVERRIDES, 'utf8'));
+  const stepsEs = JSON.parse(fs.readFileSync(INSTRUCTIONS_ES, 'utf8'));
 
-  fs.rmSync(OUT_IMG_DIR, { recursive: true, force: true });
-  fs.mkdirSync(OUT_IMG_DIR, { recursive: true });
+  // Build into a temporary folder and swap it in only when everything succeeded.
+  const tmpDir = `${OUT_IMG_DIR}.tmp`;
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+  fs.mkdirSync(tmpDir, { recursive: true });
 
   const out = [];
   let total = 0;
@@ -92,7 +97,7 @@ async function main() {
     const images = [];
     for (let n = 0; n < Math.min(2, sourceImages.length); n++) {
       const key = `${s.id}-${n}`;
-      const file = path.join(OUT_IMG_DIR, `${key}.webp`);
+      const file = path.join(tmpDir, `${key}.webp`);
       await sharp(path.join(repo, 'exercises', sourceImages[n]))
         .resize({ width: IMAGE_WIDTH, withoutEnlargement: true })
         .webp({ quality: WEBP_QUALITY })
@@ -111,7 +116,7 @@ async function main() {
       primaryMuscles: src.primaryMuscles.map(muscleKey),
       secondaryMuscles: src.secondaryMuscles.map(muscleKey),
       instructionsEn: src.instructions.length > 0 ? src.instructions : overrides[src.id] || [],
-      instructionsEs: null,
+      instructionsEs: stepsEs[String(s.id)] || null,
       images,
     });
   }
@@ -119,6 +124,10 @@ async function main() {
   if (noSteps.length > 0)
     fail(`no instructions for ${noSteps.join(', ')}; add them to the overrides`);
   if (total > MAX_TOTAL_BYTES) fail(`images total ${total} bytes, over ${MAX_TOTAL_BYTES}`);
+  const noEs = out.filter((e) => !e.instructionsEs).map((e) => e.id);
+  if (noEs.length > 0) fail(`no Spanish instructions for ids ${noEs.join(', ')}`);
+  fs.rmSync(OUT_IMG_DIR, { recursive: true, force: true });
+  fs.renameSync(tmpDir, OUT_IMG_DIR);
 
   fs.writeFileSync(OUT_JSON, JSON.stringify(out, null, 1) + '\n');
   const lines = out.flatMap((e) =>

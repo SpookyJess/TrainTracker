@@ -26,6 +26,7 @@ describe('bundled exercise library', () => {
       expect(e.nameEs.trim().length).toBeGreaterThan(0);
       expect(e.nameEn.trim().length).toBeGreaterThan(0);
       expect(e.instructionsEn.length).toBeGreaterThan(0);
+      expect(e.instructionsEs?.length).toBeGreaterThan(0);
       expect(e.primaryMuscles.length).toBeGreaterThan(0);
     }
     expect(new Set(LIBRARY.map((e) => e.nameEs.toLowerCase())).size).toBe(LIBRARY.length);
