@@ -86,9 +86,10 @@ export function scheduleRestNotification(endsAt: string): Promise<void> {
       await cancelNow();
       const when = Date.parse(endsAt);
       if (!(when > Date.now())) return;
-      if (!(await ensurePermission())) return;
       if (mine !== generation) return; // A newer schedule or a cancel came in meanwhile.
       await ensureChannel();
+      if (!(await ensurePermission())) return;
+      if (mine !== generation) return; // Re-check after the permission prompt.
       await Notifications.scheduleNotificationAsync({
         identifier: REST_NOTIFICATION_ID,
         content: {

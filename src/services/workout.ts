@@ -241,6 +241,7 @@ export async function startWorkoutFromRoutine(
   }
   let workoutId = 0;
   await db.transaction(async () => {
+    await assertNoActiveWorkout(db);
     workoutId = await insertWorkout(db, routineId, now);
     const rows = await db.all<{ id: number }>(
       'SELECT id FROM workout_exercises WHERE workout_id = ? ORDER BY position, id',
@@ -260,6 +261,7 @@ export async function startEmptyWorkout(
   await assertNoActiveWorkout(db);
   let workoutId = 0;
   await db.transaction(async () => {
+    await assertNoActiveWorkout(db);
     workoutId = await insertWorkout(db, null, now);
   });
   return workoutId;
