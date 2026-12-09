@@ -10,7 +10,8 @@ export interface SqlDatabase {
    *   rejects a nested BEGIN). So repo functions that open their own transaction
    *   (`startWorkout`, `reorderWorkoutExercises`, `setRoutineExercises`,
    *   `duplicateRoutine`, `migrate`, `exportBackup`, `importBackup`) must not be called
-   *   from inside another transaction.
+   *   from inside another transaction. Their non-transactional variants (`insertWorkout`,
+   *   `writeWorkoutExerciseOrder`, `replaceRoutineExercises`) are for use inside one.
    * - Not exclusive: with expo-sqlite (`withTransactionAsync`) any query issued on the
    *   same connection while `fn` is awaiting runs inside this transaction. Callers must
    *   not run unrelated queries concurrently while a transaction is open, or those

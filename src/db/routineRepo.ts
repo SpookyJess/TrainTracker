@@ -133,32 +133,48 @@ export async function getRoutine(db: SqlDatabase, id: number): Promise<RoutineDe
   return { ...toRoutine(row), exercises: items.map(toRoutineExercise) };
 }
 
-/** Replaces the routine's exercise list; array order becomes the position. */
+/**
+ * Replaces the routine's exercise list; array order becomes the position. Opens its own
+ * transaction; inside another one use `replaceRoutineExercises`.
+ */
 export async function setRoutineExercises(
   db: SqlDatabase,
   routineId: number,
   items: RoutineExerciseInput[],
   now: () => string = defaultNow,
 ): Promise<void> {
-  await db.transaction(async () => {
-    await db.run('DELETE FROM routine_exercises WHERE routine_id = ?', [routineId]);
-    for (let i = 0; i < items.length; i++) {
-      await db.run(INSERT_ITEM, itemParams(routineId, i, items[i]));
-    }
-    await db.run('UPDATE routines SET updated_at = ? WHERE id = ?', [now(), routineId]);
-  });
+  await db.transaction(() => replaceRoutineExercises(db, routineId, items, now));
 }
 
+/** Same as `setRoutineExercises` without a transaction of its own. */
+export async function replaceRoutineExercises(
+  db: SqlDatabase,
+  routineId: number,
+  items: RoutineExerciseInput[],
+  now: () => string = defaultNow,
+): Promise<void> {
+  await db.run('DELETE FROM routine_exercises WHERE routine_id = ?', [routineId]);
+  for (let i = 0; i < items.length; i++) {
+    await db.run(INSERT_ITEM, itemParams(routineId, i, items[i]));
+  }
+  await db.run('UPDATE routines SET updated_at = ? WHERE id = ?', [now(), routineId]);
+}
+
+/**
+ * Copies a routine with its exercises. `name` defaults to the original name plus " (copy)";
+ * the app passes a translated name (see the routines service). Opens its own transaction.
+ */
 export async function duplicateRoutine(
   db: SqlDatabase,
   id: number,
   now: () => string = defaultNow,
+  name?: string,
 ): Promise<number> {
   const source = await getRoutine(db, id);
   if (!source) throw new Error(`Routine ${id} not found`);
   let copyId = 0;
   await db.transaction(async () => {
-    copyId = await createRoutine(db, `${source.name} (copy)`, now);
+    copyId = await createRoutine(db, name ?? `${source.name} (copy)`, now);
     for (const e of source.exercises) {
       await db.run(INSERT_ITEM, itemParams(copyId, e.position, e));
     }

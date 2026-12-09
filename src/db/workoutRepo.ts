@@ -145,6 +145,7 @@ function toLoggedSet(r: SetDbRow): LoggedSet {
 /**
  * Starts a workout; when a routine is given its exercises are copied in order with their
  * targets (superset group, sets, rep range, duration, rest). No sets are created.
+ * Opens its own transaction; inside another transaction use `insertWorkout`.
  */
 export async function startWorkout(
   db: SqlDatabase,
@@ -153,22 +154,35 @@ export async function startWorkout(
 ): Promise<number> {
   let workoutId = 0;
   await db.transaction(async () => {
-    const w = await db.run('INSERT INTO workouts (routine_id, started_at) VALUES (?, ?)', [
-      routineId,
-      now(),
-    ]);
-    workoutId = w.lastInsertRowId;
-    if (routineId !== null) {
-      await db.run(
-        `INSERT INTO workout_exercises (workout_id, exercise_id, position, superset_group,
-           target_sets, rep_min, rep_max, target_duration_s, rest_s)
-         SELECT ?, exercise_id, position, superset_group,
-           target_sets, rep_min, rep_max, target_duration_s, rest_s
-         FROM routine_exercises WHERE routine_id = ? ORDER BY position, id`,
-        [workoutId, routineId],
-      );
-    }
+    workoutId = await insertWorkout(db, routineId, now);
   });
+  return workoutId;
+}
+
+/**
+ * Same as `startWorkout` but without a transaction of its own: for callers that are already
+ * inside one (transactions are not re-entrant).
+ */
+export async function insertWorkout(
+  db: SqlDatabase,
+  routineId: number | null,
+  now: () => string = defaultNow,
+): Promise<number> {
+  const w = await db.run('INSERT INTO workouts (routine_id, started_at) VALUES (?, ?)', [
+    routineId,
+    now(),
+  ]);
+  const workoutId = w.lastInsertRowId;
+  if (routineId !== null) {
+    await db.run(
+      `INSERT INTO workout_exercises (workout_id, exercise_id, position, superset_group,
+         target_sets, rep_min, rep_max, target_duration_s, rest_s)
+       SELECT ?, exercise_id, position, superset_group,
+         target_sets, rep_min, rep_max, target_duration_s, rest_s
+       FROM routine_exercises WHERE routine_id = ? ORDER BY position, id`,
+      [workoutId, routineId],
+    );
+  }
   return workoutId;
 }
 
@@ -221,12 +235,21 @@ export async function getActiveWorkout(db: SqlDatabase): Promise<WorkoutDetail |
   return row ? getWorkout(db, row.id) : null;
 }
 
+/** Sets the finish time; a workout that is already finished keeps its original time. */
 export async function finishWorkout(
   db: SqlDatabase,
   id: number,
   now: () => string = defaultNow,
 ): Promise<void> {
-  await db.run('UPDATE workouts SET finished_at = ? WHERE id = ?', [now(), id]);
+  await db.run('UPDATE workouts SET finished_at = ? WHERE id = ? AND finished_at IS NULL', [
+    now(),
+    id,
+  ]);
+}
+
+/** Deletes a workout with its exercises and sets (cascade). */
+export async function deleteWorkout(db: SqlDatabase, id: number): Promise<void> {
+  await db.run('DELETE FROM workouts WHERE id = ?', [id]);
 }
 
 /** Appends an exercise at the end of the workout; omitted targets are null. Returns the workout_exercise id. */
@@ -263,21 +286,37 @@ export async function removeWorkoutExercise(
   await db.run('DELETE FROM workout_exercises WHERE id = ?', [workoutExerciseId]);
 }
 
-/** Rewrites positions so that `orderedIds` (workout_exercise ids) end up 0..n-1 in that order. */
+/**
+ * Rewrites positions to 0..n-1: the workout exercises in `orderedIds` come first, in that
+ * order, then any others of the workout in their current order. So a partial list never
+ * leaves duplicate positions. Opens its own transaction; inside another one use
+ * `writeWorkoutExerciseOrder`.
+ */
 export async function reorderWorkoutExercises(
   db: SqlDatabase,
   workoutId: number,
   orderedIds: number[],
 ): Promise<void> {
-  await db.transaction(async () => {
-    for (let i = 0; i < orderedIds.length; i++) {
-      await db.run('UPDATE workout_exercises SET position = ? WHERE id = ? AND workout_id = ?', [
-        i,
-        orderedIds[i],
-        workoutId,
-      ]);
-    }
-  });
+  await db.transaction(() => writeWorkoutExerciseOrder(db, workoutId, orderedIds));
+}
+
+/** Same as `reorderWorkoutExercises` without a transaction of its own. */
+export async function writeWorkoutExerciseOrder(
+  db: SqlDatabase,
+  workoutId: number,
+  orderedIds: number[],
+): Promise<void> {
+  const current = await db.all<{ id: number }>(
+    'SELECT id FROM workout_exercises WHERE workout_id = ? ORDER BY position, id',
+    [workoutId],
+  );
+  const known = new Set(current.map((r) => r.id));
+  const listed = [...new Set(orderedIds)].filter((id) => known.has(id));
+  const listedSet = new Set(listed);
+  const order = [...listed, ...current.map((r) => r.id).filter((id) => !listedSet.has(id))];
+  for (let i = 0; i < order.length; i++) {
+    await db.run('UPDATE workout_exercises SET position = ? WHERE id = ?', [i, order[i]]);
+  }
 }
 
 /** Appends a set (0-based position) to a workout exercise; returns the set id. */
