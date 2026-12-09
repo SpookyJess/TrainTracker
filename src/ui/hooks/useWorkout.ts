@@ -1,0 +1,185 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { Alert } from 'react-native';
+
+import {
+  addExercisesToWorkout,
+  addSetLike,
+  adjustSet,
+  completeSetAndGetRest,
+  DEFAULT_APP_SETTINGS,
+  deleteSet,
+  discardActiveWorkout,
+  finishActiveWorkout,
+  getActiveWorkoutView,
+  getAppSettings,
+  moveExercise,
+  removeExercise,
+  setSetKind,
+  uncompleteSet,
+  type AppSettings,
+  type SetAdjustment,
+  type SetKind,
+  type WorkoutView,
+} from '../../services';
+import { useDatabase } from '../AppDataProvider';
+import { t } from '../strings';
+import { withSetAdjusted, withSetCompleted } from '../workout/logic';
+import { enqueue } from './writeQueue';
+
+const report = (e: unknown) =>
+  Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
+
+/**
+ * The workout in progress. Every change is written to SQLite at once through the services
+ * (one queue, in tap order), so closing the app loses nothing. ✓ and −/+ update the screen
+ * optimistically first; the view is reloaded from the database once no write is pending, and
+ * after a failed write, so the screen always ends up showing what is stored.
+ */
+export function useWorkout() {
+  const db = useDatabase();
+  /** undefined while loading, null when there is no workout in progress. */
+  const [view, setViewState] = useState<WorkoutView | null | undefined>(undefined);
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
+  const [error, setError] = useState<Error | null>(null);
+  // Latest view for handlers fired between renders (several fast taps).
+  const latest = useRef<WorkoutView | null | undefined>(undefined);
+  const pending = useRef(0);
+  const live = useRef(false);
+
+  const setView = useCallback((next: WorkoutView | null | undefined) => {
+    latest.current = next;
+    setViewState(next);
+  }, []);
+
+  const reload = useCallback(() => {
+    enqueue(async () => ({ v: await getActiveWorkoutView(db), s: await getAppSettings(db) })).then(
+      ({ v, s }) => {
+        if (!live.current) return;
+        setSettings(s);
+        setError(null);
+        // A write queued after this read will reload again; showing this now would flash
+        // older values over the optimistic ones.
+        if (pending.current === 0) setView(v);
+      },
+      (e: unknown) => {
+        if (live.current) setError(e instanceof Error ? e : new Error(String(e)));
+      },
+    );
+  }, [db, setView]);
+
+  useFocusEffect(
+    useCallback(() => {
+      live.current = true;
+      reload();
+      return () => {
+        live.current = false;
+      };
+    }, [reload]),
+  );
+
+  /** Runs a service write after an optional optimistic update, then resyncs. */
+  const write = useCallback(
+    async <T>(fn: () => Promise<T>, optimistic?: (v: WorkoutView) => WorkoutView) => {
+      if (optimistic && latest.current) setView(optimistic(latest.current));
+      pending.current += 1;
+      try {
+        return await enqueue(fn);
+      } catch (e) {
+        report(e);
+        return undefined;
+      } finally {
+        pending.current -= 1;
+        if (pending.current === 0) reload();
+      }
+    },
+    [reload, setView],
+  );
+
+  /**
+   * ✓ on a set not done yet: marks it done (optimistically) and resolves with the rest to
+   * start (null inside a superset before its last member; undefined if the write failed).
+   * The returned view is the optimistic one, for choosing the next exercise.
+   */
+  const completeSet = useCallback(
+    (setId: number) => {
+      const before = latest.current;
+      const after = before ? withSetCompleted(before, setId, true, new Date().toISOString()) : null;
+      const rest = write(() => completeSetAndGetRest(db, setId), after ? () => after : undefined);
+      return { view: after, rest };
+    },
+    [db, write],
+  );
+
+  const uncomplete = useCallback(
+    (setId: number) =>
+      write(
+        () => uncompleteSet(db, setId),
+        (v) => withSetCompleted(v, setId, false, new Date().toISOString()),
+      ),
+    [db, write],
+  );
+
+  const adjust = useCallback(
+    (setId: number, delta: SetAdjustment) =>
+      write(
+        () => adjustSet(db, setId, delta),
+        (v) => withSetAdjusted(v, setId, delta),
+      ),
+    [db, write],
+  );
+
+  const addSet = useCallback(
+    (workoutExerciseId: number) => write(() => addSetLike(db, workoutExerciseId)),
+    [db, write],
+  );
+  const changeKind = useCallback(
+    (setId: number, kind: SetKind) => write(() => setSetKind(db, setId, kind)),
+    [db, write],
+  );
+  const removeSet = useCallback((setId: number) => write(() => deleteSet(db, setId)), [db, write]);
+
+  const addExercises = useCallback(
+    (exerciseIds: number[]) => {
+      const id = latest.current?.id;
+      if (id === undefined || exerciseIds.length === 0) return Promise.resolve(undefined);
+      return write(() => addExercisesToWorkout(db, id, exerciseIds));
+    },
+    [db, write],
+  );
+  const remove = useCallback(
+    (workoutExerciseId: number) => write(() => removeExercise(db, workoutExerciseId)),
+    [db, write],
+  );
+  const move = useCallback(
+    (workoutExerciseId: number, direction: 'up' | 'down') => {
+      const id = latest.current?.id;
+      if (id === undefined) return Promise.resolve(undefined);
+      return write(() => moveExercise(db, id, workoutExerciseId, direction));
+    },
+    [db, write],
+  );
+
+  /** Finishes the workout (after every queued write). Throws on failure. */
+  const finish = useCallback(() => enqueue(() => finishActiveWorkout(db)), [db]);
+  /** Deletes the workout in progress. Throws on failure. */
+  const discard = useCallback(() => enqueue(() => discardActiveWorkout(db)), [db]);
+
+  return {
+    view,
+    settings,
+    error,
+    reload,
+    completeSet,
+    uncomplete,
+    adjust,
+    addSet,
+    changeKind,
+    removeSet,
+    addExercises,
+    remove,
+    move,
+    finish,
+    discard,
+  };
+}
