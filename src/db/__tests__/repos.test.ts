@@ -204,6 +204,56 @@ describe('workoutRepo', () => {
     expect(w?.exercises.every((e) => e.sets.length === 0)).toBe(true);
   });
 
+  it('startWorkout keeps the routine per-exercise targets (sets, duration, rest)', async () => {
+    const db = await freshDb();
+    const a = await seedExercise(db, 'A');
+    const b = await seedExercise(db, 'B');
+    const routineId = await createRoutine(db, 'R');
+    await setRoutineExercises(db, routineId, [
+      item(a),
+      { ...item(b), targetSets: 2, repMin: null, repMax: null, targetDurationS: 45, restS: null },
+    ]);
+    const w = await getWorkout(db, await startWorkout(db, routineId));
+    expect(
+      w?.exercises.map((e) => [e.targetSets, e.repMin, e.repMax, e.targetDurationS, e.restS]),
+    ).toEqual([
+      [3, 8, 12, null, 90],
+      [2, null, null, 45, null],
+    ]);
+  });
+
+  it('addWorkoutExercise stores optional targets and defaults them to null', async () => {
+    const db = await freshDb();
+    const a = await seedExercise(db, 'A');
+    const id = await startWorkout(db, null);
+    await addWorkoutExercise(db, id, a);
+    await addWorkoutExercise(db, id, a, {
+      supersetGroup: 2,
+      targetSets: 4,
+      repMin: 6,
+      repMax: 10,
+      targetDurationS: 60,
+      restS: 120,
+    });
+    const w = await getWorkout(db, id);
+    expect(w?.exercises[0]).toMatchObject({
+      supersetGroup: null,
+      targetSets: null,
+      repMin: null,
+      repMax: null,
+      targetDurationS: null,
+      restS: null,
+    });
+    expect(w?.exercises[1]).toMatchObject({
+      supersetGroup: 2,
+      targetSets: 4,
+      repMin: 6,
+      repMax: 10,
+      targetDurationS: 60,
+      restS: 120,
+    });
+  });
+
   it('startWorkout without a routine creates an empty workout', async () => {
     const db = await freshDb();
     const id = await startWorkout(db, null);

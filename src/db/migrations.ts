@@ -49,8 +49,11 @@ CREATE TABLE workout_exercises (
   exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE RESTRICT,
   position INTEGER NOT NULL,
   superset_group INTEGER,
+  target_sets INTEGER,
   rep_min INTEGER,
   rep_max INTEGER,
+  target_duration_s INTEGER,
+  rest_s INTEGER,
   notes TEXT
 );
 CREATE TABLE sets (

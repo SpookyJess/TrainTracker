@@ -136,6 +136,16 @@ describe('backup', () => {
     expect(await listRoutines(dst)).toEqual(await listRoutines(src));
     expect(await getRoutine(dst, routineId)).toEqual(await getRoutine(src, routineId));
     expect(await getWorkout(dst, workoutId)).toEqual(await getWorkout(src, workoutId));
+    expect(
+      (await getWorkout(dst, workoutId))?.exercises.map((e) => [
+        e.targetSets,
+        e.targetDurationS,
+        e.restS,
+      ]),
+    ).toEqual([
+      [3, null, 90],
+      [2, 30, null],
+    ]);
     expect(await getExerciseHistory(dst, 1)).toEqual(await getExerciseHistory(src, 1));
     expect(await getExerciseHistory(dst, customId)).toEqual(
       await getExerciseHistory(src, customId),
@@ -279,6 +289,8 @@ describe('backup', () => {
       ['sets', 'id', null],
       ['workouts', 'started_at', 123],
       ['sets', 'reps', 1.5],
+      ['workout_exercises', 'target_sets', 'x'],
+      ['workout_exercises', 'rest_s', 2.5],
       ['settings', 'value', 5],
       ['settings', 'value', 'not json'],
       ['settings', 'value', ''],

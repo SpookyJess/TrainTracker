@@ -41,6 +41,16 @@ describe('migrate', () => {
     expect(MIGRATIONS).toHaveLength(1);
   });
 
+  it('gives workout_exercises nullable per-exercise targets', async () => {
+    const db = await freshDb();
+    const cols = await db.all<{ name: string; type: string; notnull: number }>(
+      `PRAGMA table_info(workout_exercises)`,
+    );
+    for (const name of ['target_sets', 'target_duration_s', 'rest_s']) {
+      expect(cols.find((c) => c.name === name)).toMatchObject({ type: 'INTEGER', notnull: 0 });
+    }
+  });
+
   it('is idempotent', async () => {
     const db = createTestDatabase();
     await migrate(db);

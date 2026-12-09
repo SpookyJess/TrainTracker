@@ -23,14 +23,27 @@ export interface SetRow {
   completedAt: string | null;
 }
 
+/** Per-exercise targets of a workout, copied from the routine when the workout starts. */
+export interface WorkoutExerciseOptions {
+  supersetGroup?: number | null;
+  targetSets?: number | null;
+  repMin?: number | null;
+  repMax?: number | null;
+  targetDurationS?: number | null;
+  restS?: number | null;
+}
+
 export interface WorkoutExerciseDetail {
   id: number;
   workoutId: number;
   exerciseId: number;
   position: number;
   supersetGroup: number | null;
+  targetSets: number | null;
   repMin: number | null;
   repMax: number | null;
+  targetDurationS: number | null;
+  restS: number | null;
   notes: string | null;
   sets: SetRow[];
 }
@@ -66,8 +79,11 @@ interface WorkoutExerciseRow {
   exercise_id: number;
   position: number;
   superset_group: number | null;
+  target_sets: number | null;
   rep_min: number | null;
   rep_max: number | null;
+  target_duration_s: number | null;
+  rest_s: number | null;
   notes: string | null;
 }
 
@@ -127,7 +143,10 @@ function toLoggedSet(r: SetDbRow): LoggedSet {
   };
 }
 
-/** Starts a workout; when a routine is given its exercises are copied in order (no sets are created). */
+/**
+ * Starts a workout; when a routine is given its exercises are copied in order with their
+ * targets (superset group, sets, rep range, duration, rest). No sets are created.
+ */
 export async function startWorkout(
   db: SqlDatabase,
   routineId: number | null,
@@ -142,8 +161,10 @@ export async function startWorkout(
     workoutId = w.lastInsertRowId;
     if (routineId !== null) {
       await db.run(
-        `INSERT INTO workout_exercises (workout_id, exercise_id, position, superset_group, rep_min, rep_max)
-         SELECT ?, exercise_id, position, superset_group, rep_min, rep_max
+        `INSERT INTO workout_exercises (workout_id, exercise_id, position, superset_group,
+           target_sets, rep_min, rep_max, target_duration_s, rest_s)
+         SELECT ?, exercise_id, position, superset_group,
+           target_sets, rep_min, rep_max, target_duration_s, rest_s
          FROM routine_exercises WHERE routine_id = ? ORDER BY position, id`,
         [workoutId, routineId],
       );
@@ -180,8 +201,11 @@ export async function getWorkout(db: SqlDatabase, id: number): Promise<WorkoutDe
       exerciseId: e.exercise_id,
       position: e.position,
       supersetGroup: e.superset_group,
+      targetSets: e.target_sets,
       repMin: e.rep_min,
       repMax: e.rep_max,
+      targetDurationS: e.target_duration_s,
+      restS: e.rest_s,
       notes: e.notes,
       sets: byExercise.get(e.id) ?? [],
     })),
@@ -204,23 +228,28 @@ export async function finishWorkout(
   await db.run('UPDATE workouts SET finished_at = ? WHERE id = ?', [now(), id]);
 }
 
-/** Appends an exercise at the end of the workout; returns the workout_exercise id. */
+/** Appends an exercise at the end of the workout; omitted targets are null. Returns the workout_exercise id. */
 export async function addWorkoutExercise(
   db: SqlDatabase,
   workoutId: number,
   exerciseId: number,
-  options: { supersetGroup?: number | null; repMin?: number | null; repMax?: number | null } = {},
+  options: WorkoutExerciseOptions = {},
 ): Promise<number> {
   const r = await db.run(
-    `INSERT INTO workout_exercises (workout_id, exercise_id, position, superset_group, rep_min, rep_max)
-     VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM workout_exercises WHERE workout_id = ?), ?, ?, ?)`,
+    `INSERT INTO workout_exercises (workout_id, exercise_id, position, superset_group,
+       target_sets, rep_min, rep_max, target_duration_s, rest_s)
+     VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM workout_exercises WHERE workout_id = ?),
+       ?, ?, ?, ?, ?, ?)`,
     [
       workoutId,
       exerciseId,
       workoutId,
       options.supersetGroup ?? null,
+      options.targetSets ?? null,
       options.repMin ?? null,
       options.repMax ?? null,
+      options.targetDurationS ?? null,
+      options.restS ?? null,
     ],
   );
   return r.lastInsertRowId;
