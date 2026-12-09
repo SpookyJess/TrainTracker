@@ -48,6 +48,7 @@ describe('routines service', () => {
       exerciseId: 1,
       nameEs: 'Press de banca',
       type: 'weight_reps',
+      equipment: 'barbell',
       images: ['1-0', '1-1'],
       supersetGroup: null,
       targetSets: 3,

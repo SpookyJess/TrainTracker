@@ -30,6 +30,8 @@ export interface RoutineEditorItem {
   nameEn: string;
   type: ExerciseType;
   muscleGroup: string;
+  /** Equipment key (e.g. 'barbell'), or null when unknown. */
+  equipment: string | null;
   /** Library image keys (start, end); empty for custom exercises. */
   images: string[];
   /** Items with the same number that sit next to each other form a superset. */
@@ -70,20 +72,21 @@ interface ExerciseInfoRow {
   name_en: string;
   type: ExerciseType;
   muscle_group: string;
+  equipment: string | null;
   image_start: string | null;
   image_end: string | null;
 }
 
 type ExerciseInfo = Pick<
   RoutineEditorItem,
-  'exerciseId' | 'nameEs' | 'nameEn' | 'type' | 'muscleGroup' | 'images'
+  'exerciseId' | 'nameEs' | 'nameEn' | 'type' | 'muscleGroup' | 'equipment' | 'images'
 >;
 
 async function exerciseInfo(db: SqlDatabase, ids: number[]): Promise<Map<number, ExerciseInfo>> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return new Map();
   const rows = await db.all<ExerciseInfoRow>(
-    `SELECT id, name_es, name_en, type, muscle_group, image_start, image_end
+    `SELECT id, name_es, name_en, type, muscle_group, equipment, image_start, image_end
      FROM exercises WHERE id IN (${unique.map(() => '?').join(', ')})`,
     unique,
   );
@@ -96,6 +99,7 @@ async function exerciseInfo(db: SqlDatabase, ids: number[]): Promise<Map<number,
         nameEn: r.name_en,
         type: r.type,
         muscleGroup: r.muscle_group,
+        equipment: r.equipment,
         images: [r.image_start, r.image_end].filter((k): k is string => k !== null),
       },
     ]),
