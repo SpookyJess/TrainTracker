@@ -174,6 +174,15 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
+function isJson(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function userVersion(db: SqlDatabase): Promise<number> {
   const row = await db.get<{ user_version: number }>('PRAGMA user_version');
   return row?.user_version ?? 0;
@@ -238,6 +247,9 @@ function parseAndValidate(json: string): BackupFile {
         if (!validValue(code, row[col])) {
           throw new BackupError('invalid_data', `bad value for ${name}.${col}`);
         }
+      }
+      if (name === 'settings' && !isJson(row.value as string)) {
+        throw new BackupError('invalid_data', 'settings.value must be valid JSON');
       }
     }
   }

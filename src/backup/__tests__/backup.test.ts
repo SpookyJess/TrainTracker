@@ -280,6 +280,8 @@ describe('backup', () => {
       ['workouts', 'started_at', 123],
       ['sets', 'reps', 1.5],
       ['settings', 'value', 5],
+      ['settings', 'value', 'not json'],
+      ['settings', 'value', ''],
     ];
     for (const [table, col, val] of cases) {
       const f = JSON.parse(await exportBackup(src)) as {

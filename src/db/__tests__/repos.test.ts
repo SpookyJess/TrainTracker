@@ -395,4 +395,10 @@ describe('settingsRepo', () => {
     const raw = await db.get<{ value: string }>(`SELECT value FROM settings WHERE key = 'unit'`);
     expect(raw?.value).toBe('"kg"');
   });
+
+  it('returns the fallback when the stored value is not valid JSON', async () => {
+    const db = await freshDb();
+    await db.run(`INSERT INTO settings (key, value) VALUES ('unit', 'not json')`);
+    expect(await getSetting(db, 'unit', 'kg')).toBe('kg');
+  });
 });

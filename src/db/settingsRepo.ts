@@ -1,8 +1,14 @@
 import type { SqlDatabase } from './SqlDatabase';
 
+/** The stored value, or `fallback` when the key is missing or its value is not valid JSON. */
 export async function getSetting<T>(db: SqlDatabase, key: string, fallback: T): Promise<T> {
   const row = await db.get<{ value: string }>('SELECT value FROM settings WHERE key = ?', [key]);
-  return row ? (JSON.parse(row.value) as T) : fallback;
+  if (!row) return fallback;
+  try {
+    return JSON.parse(row.value) as T;
+  } catch {
+    return fallback;
+  }
 }
 
 export async function setSetting<T>(db: SqlDatabase, key: string, value: T): Promise<void> {
