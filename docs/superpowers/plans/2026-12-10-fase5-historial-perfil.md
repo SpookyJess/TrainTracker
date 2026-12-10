@@ -221,3 +221,30 @@ COPIA DE SEGURIDAD
   - claves `es`/`en` completas;
   - nombre del ejercicio según el idioma.
 - [ ] Implementar, verificar y hacer commit.
+
+## Resultado de la ejecución (2026-12-10)
+
+Las cinco tareas están hechas, cada una con su revisión, y hay una revisión final de toda la rama sin fallos graves. Pasan los 338 tests, tsc, lint, prettier y `expo export` para Android. **No se ha probado en un móvil.**
+
+Decisiones tomadas durante la ejecución:
+- **Récords:** la primera sesión de un ejercicio no cuenta como récord, y cada ejercicio se anuncia una sola vez por entreno.
+- **Modo edición:**
+  - "Marcar como hecho" sirve para los ejercicios que se saltaron.
+  - Al añadir una serie a una sesión pasada, la serie se crea ya completada.
+- **Copia de seguridad:**
+  - el menú de compartir del sistema no bloquea la app;
+  - se borran las copias viejas de la caché.
+- **El aviso de récord** se monta una sola vez en `app/_layout.tsx` y sigue visible al volver a Inicio después de Terminar.
+
+**Pendientes menores:**
+- **Libras:**
+  - Un peso metido en kg no queda en la rejilla de libras: 60 kg se muestran como 132,3 lb y +5 lb da 137,3. Se podría ajustar al primer toque.
+  - Un salto propio en kg, por ejemplo 1,25 kg, se mantiene al cambiar a lb.
+  - La ficha "Mejor serie" no muestra la unidad ("80 × 8").
+- **Idioma:**
+  - El idioma actual se guarda en una variable del módulo que se actualiza en cada render, junto con `useLocale()`. Si se activa React Compiler o se usa `React.memo` con `t()` sin `useLocale()`, el texto podría quedarse desactualizado.
+  - Las listas en inglés también se ordenan con la clave de orden española.
+- **Arranque, heredado de la fase 4:**
+  - falta la pantalla de carga nativa (splash);
+  - falta un botón de reintentar en la pantalla de error;
+  - hay que cerrar la base de datos si `bootstrap` falla.
