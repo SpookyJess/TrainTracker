@@ -70,6 +70,7 @@ Se descartó hacer una web porque el autor quiere una app de teléfono.
 - **Precarga:** cada ejercicio aparece con el peso y las repeticiones de la última vez que se hizo (o con la sugerencia de sobrecarga progresiva, §5.5).
 - **Marcar una serie = un toque** si se repite lo precargado.
 - Ajustar peso/repeticiones con botones **+ / −** (saltos configurables, por ejemplo 2,5 kg) o con una **rueda selectora**. Nunca con el teclado.
+  - Decidido por el autor (2026-12-10): tocar un número permite escribirlo con el teclado numérico, como alternativa opcional a − / + (para valores grandes); − / + siguen igual.
 - **Temporizador de descanso automático** al marcar una serie, con duración configurable.
   - Con la app abierta: cuenta atrás visible y vibración al terminar.
   - Con el móvil bloqueado o la app en segundo plano: **notificación local** con vibración/sonido cuando acaba el descanso [propuesta].
