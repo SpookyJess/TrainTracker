@@ -42,7 +42,7 @@
  */
 import { workingSets } from './stats';
 import type { ExerciseType, LoggedSet, RepTarget, SessionLog } from './types';
-import { stepWeight } from './units';
+import { roundKg, stepWeight } from './units';
 
 export type SuggestionReason =
   'increase_weight' | 'increase_reps' | 'increase_time' | 'repeat' | 'deload';
@@ -117,7 +117,7 @@ function streak(
 function deloadWeight(weightKg: number, stepKg: number): number {
   const reduced = weightKg * OVERLOAD_CONFIG.deloadFactor;
   const rounded = stepKg > 0 ? Math.round(reduced / stepKg) * stepKg : reduced;
-  return Math.max(0, Math.round(rounded * 100) / 100);
+  return Math.max(0, roundKg(rounded));
 }
 
 function lift(weightKg: number, reps: number, reason: SuggestionReason): Suggestion {

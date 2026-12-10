@@ -22,6 +22,7 @@ import { suggestNext, type Suggestion, type SuggestionReason } from '../domain/o
 import { prefillSets } from '../domain/prefill';
 import { hasAnyValue } from '../domain/stats';
 import type { ExerciseType, LoggedSet, SessionLog, SetKind } from '../domain/types';
+import { roundKg } from '../domain/units';
 import { exerciseImages } from './exercises';
 import { getAppSettings } from './settings';
 
@@ -448,14 +449,16 @@ export interface SetAdjustment {
 function bump(
   value: number | null,
   delta: number | undefined,
-  decimals: number,
+  round: (n: number) => number,
 ): number | undefined {
   if (delta === undefined) return undefined;
-  const f = 10 ** decimals;
-  return Math.max(0, Math.round(((value ?? 0) + delta) * f) / f);
+  return Math.max(0, round((value ?? 0) + delta));
 }
 
-/** Applies stepper deltas to a set (weight rounded to 0.01 kg, reps and seconds to integers). */
+/**
+ * Applies stepper deltas to a set. The weight is rounded to 1e-9 kg (`roundKg`), so lb steps
+ * stored in kg read back as exact lb values; reps and seconds are whole numbers.
+ */
 export async function adjustSet(
   db: SqlDatabase,
   setId: number,
@@ -463,9 +466,9 @@ export async function adjustSet(
 ): Promise<void> {
   const s = await setContext(db, setId);
   await updateSet(db, setId, {
-    weightKg: bump(s.weight_kg, delta.weightDeltaKg, 2),
-    reps: bump(s.reps, delta.repsDelta, 0),
-    durationS: bump(s.duration_s, delta.durationDeltaS, 0),
+    weightKg: bump(s.weight_kg, delta.weightDeltaKg, roundKg),
+    reps: bump(s.reps, delta.repsDelta, Math.round),
+    durationS: bump(s.duration_s, delta.durationDeltaS, Math.round),
   });
 }
 

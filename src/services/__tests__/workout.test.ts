@@ -28,7 +28,9 @@ import {
   startWorkoutFromRoutine,
   type WorkoutView,
 } from '../workout';
+import { kgToLb, lbToKg } from '../../domain/units';
 import { LIBRARY, LIBRARY_VERSION } from '../../library';
+import { LB_STEP_KG } from '../settings';
 import { clock, exerciseOfType, libraryDb, logSession } from '../testing/fixtures';
 import type { RoutineEditorItem } from '../routines';
 
@@ -273,7 +275,15 @@ describe('workout service', () => {
       });
     });
 
-    it('adjustSet never goes below 0 and rounds weight to 2 decimals', async () => {
+    it('adjustSet steps exactly in lb: 45 lb plus 20 steps of 5 lb is 145 lb', async () => {
+      const id = (await startBench()).exercises[0].sets[0].id;
+      await adjustSet(db, id, { weightDeltaKg: lbToKg(45) });
+      for (let i = 0; i < 20; i += 1) await adjustSet(db, id, { weightDeltaKg: LB_STEP_KG });
+      const s = (await view(db)).exercises[0].sets[0];
+      expect(kgToLb(s.weightKg ?? 0)).toBeCloseTo(145, 6);
+    });
+
+    it('adjustSet never goes below 0 and drops float noise from the weight', async () => {
       const ex = (await startBench()).exercises[0];
       const id = ex.sets[0].id;
       await adjustSet(db, id, { weightDeltaKg: 1.1, repsDelta: 3 });
