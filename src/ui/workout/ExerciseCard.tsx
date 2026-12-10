@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { SetAdjustment, SetView, WorkoutExerciseView } from '../../services';
-import { Card, Icon, Stepper, Text } from '../components';
+import { Button, Card, Icon, Stepper, Text } from '../components';
 import { t } from '../strings';
 import { useTheme } from '../theme';
 import {
@@ -24,10 +24,13 @@ export const CARDIO_STEP_S = 60;
 
 export interface ExerciseCardProps {
   exercise: WorkoutExerciseView;
-  /** Set the steppers edit (lime outline), or null when every set is done. */
+  /** Set the steppers edit (lime outline), or null when there are no sets. */
   editingSetId: number | null;
   weightStepKg: number;
-  onToggleSet: (set: SetView) => void;
+  /** "Siguiente ejercicio", or "Terminar entreno" on the last exercise with sets left. */
+  nextLabel: string;
+  nextDisabled: boolean;
+  onNext: () => void;
   onSelectSet: (set: SetView) => void;
   onSetMenu: (set: SetView) => void;
   onAdjust: (set: SetView, delta: SetAdjustment) => void;
@@ -40,12 +43,17 @@ function values(set: SetView, type: WorkoutExerciseView['type']): string[] {
   return [formatWeight(set.weightKg), formatReps(set.reps)];
 }
 
-/** Current exercise: name, subtitle, suggestion, set table, steppers and "+ Añadir serie". */
+/**
+ * Current exercise: name, subtitle, suggestion, set table, steppers, "+ Añadir serie" and the
+ * "Siguiente ejercicio" button.
+ */
 export function ExerciseCard({
   exercise,
   editingSetId,
   weightStepKg,
-  onToggleSet,
+  nextLabel,
+  nextDisabled,
+  onNext,
   onSelectSet,
   onSetMenu,
   onAdjust,
@@ -118,7 +126,6 @@ export function ExerciseCard({
             </Text>
           </>
         )}
-        <View style={{ width: SET_COLUMNS.check }} />
       </View>
 
       <View style={{ gap: space.xs }}>
@@ -131,7 +138,6 @@ export function ExerciseCard({
             values={values(set, exercise.type)}
             completed={set.completed}
             editing={set.id === editingSetId}
-            onToggle={() => onToggleSet(set)}
             onSelect={() => onSelectSet(set)}
             onLongPress={() => onSetMenu(set)}
           />
@@ -202,6 +208,8 @@ export function ExerciseCard({
           {t('workout.addSet')}
         </Text>
       </Pressable>
+
+      <Button label={nextLabel} disabled={nextDisabled} onPress={onNext} />
     </Card>
   );
 }

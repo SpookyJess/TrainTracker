@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { elapsedSeconds, remainingSeconds } from '../workout/logic';
+import { elapsedSeconds } from '../workout/logic';
 
-/** How often the clock is read. Only small components (header clock, rest bar) use it. */
+/** How often the clock is read. Only small components (the header clock) use it. */
 const POLL_MS = 250;
 
 /**
@@ -30,9 +30,4 @@ export function useNow(): number {
 /** Whole seconds since `startedAt` (ISO), ticking. */
 export function useSecondsSince(startedAt: string): number {
   return elapsedSeconds(startedAt, useNow());
-}
-
-/** Whole seconds left until `endsAt` (ISO), rounded up; 0 once it has passed. */
-export function useSecondsLeft(endsAt: string): number {
-  return remainingSeconds(endsAt, useNow());
 }

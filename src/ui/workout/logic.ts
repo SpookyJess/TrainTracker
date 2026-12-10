@@ -1,5 +1,4 @@
-// Pure helpers for the workout-in-progress screen: display text, the rest countdown, which
-// exercise comes next and the optimistic copies of the view the screen shows before the
+// Pure helpers for the workout-in-progress screen: display text, which exercise comes next and the optimistic copies of the view the screen shows before the
 // database answers. No React here, so it is unit tested.
 import type {
   ExerciseType,
@@ -25,21 +24,6 @@ export function formatClock(totalSeconds: number): string {
 /** Whole seconds elapsed since `startedAt` (ISO). */
 export function elapsedSeconds(startedAt: string, nowMs: number): number {
   return Math.max(0, Math.floor((nowMs - Date.parse(startedAt)) / 1000));
-}
-
-/**
- * Seconds left until `endsAt` (ISO), rounded up so the display reaches 0 exactly at the end.
- * Always recomputed from the end time, never by counting ticks.
- */
-export function remainingSeconds(endsAt: string, nowMs: number): number {
-  return Math.max(0, Math.ceil((Date.parse(endsAt) - nowMs) / 1000));
-}
-
-/** Share of the rest still to go, 0..1 (the filled part of the bar). */
-export function restFraction(remainingS: number, totalS: number | null): number {
-  const total = totalS !== null && totalS > 0 ? Math.max(totalS, remainingS) : remainingS;
-  if (total <= 0) return 0;
-  return Math.min(1, Math.max(0, remainingS / total));
 }
 
 /** Spanish decimal: 62.5 -> "62,5"; at most two decimals. */
@@ -176,15 +160,31 @@ export function firstPendingSet(ex: WorkoutExerciseView): SetView | null {
 const hasPending = (ex: WorkoutExerciseView) => ex.sets.some((s) => !s.completed);
 
 /**
- * Which exercise to show after a set of `weId` was completed (`exercises` already include
- * that completion):
- * - in a superset, the next member per the superset order (A1, B1, A2...) while the block has
- *   sets left;
- * - otherwise the same exercise while it has sets left;
- * - then the next pending exercise after it (wrapping round to earlier skipped ones);
+ * The row the steppers edit: the one the user tapped if it is still there, else the first set
+ * still to do, else (a reopened, finished exercise) the first set. Null with no sets.
+ */
+export function editingSetId(ex: WorkoutExerciseView, selected: number | null): number | null {
+  if (selected !== null && ex.sets.some((s) => s.id === selected)) return selected;
+  return (firstPendingSet(ex) ?? ex.sets[0])?.id ?? null;
+}
+
+/**
+ * True when no other exercise has sets left: the card's button then reads "Terminar entreno"
+ * instead of "Siguiente ejercicio".
+ */
+export function isLastPending(exercises: WorkoutExerciseView[], weId: number): boolean {
+  return !exercises.some((e) => e.workoutExerciseId !== weId && hasPending(e));
+}
+
+/**
+ * Which exercise to show after "Siguiente ejercicio" on `weId` (`exercises` already include
+ * its sets marked done):
+ * - in a superset, the next member per the superset order while the block has sets left;
+ * - otherwise the next exercise with sets left after it (wrapping round to earlier skipped
+ *   ones);
  * - when everything is done, the same exercise.
  */
-export function exerciseAfterComplete(exercises: WorkoutExerciseView[], weId: number): number {
+export function exerciseAfterNext(exercises: WorkoutExerciseView[], weId: number): number {
   const index = exercises.findIndex((e) => e.workoutExerciseId === weId);
   if (index < 0) return pickActiveSet(exercises)?.workoutExerciseId ?? weId;
   const ex = exercises[index];
@@ -202,10 +202,14 @@ export function exerciseAfterComplete(exercises: WorkoutExerciseView[], weId: nu
   return next?.workoutExerciseId ?? weId;
 }
 
-function withSets(view: WorkoutView, setId: number, change: (s: SetView) => SetView): WorkoutView {
+function withSets(
+  view: WorkoutView,
+  match: (ex: WorkoutExerciseView, s: SetView) => boolean,
+  change: (s: SetView) => SetView,
+): WorkoutView {
   const exercises = view.exercises.map((ex) =>
-    ex.sets.some((s) => s.id === setId)
-      ? { ...ex, sets: ex.sets.map((s) => (s.id === setId ? change(s) : s)) }
+    ex.sets.some((s) => match(ex, s))
+      ? { ...ex, sets: ex.sets.map((s) => (match(ex, s) ? change(s) : s)) }
       : ex,
   );
   return {
@@ -216,18 +220,17 @@ function withSets(view: WorkoutView, setId: number, change: (s: SetView) => SetV
   };
 }
 
-/** Optimistic copy of the view with a set marked done or not done. */
-export function withSetCompleted(
+/** Optimistic copy of the view after "Siguiente ejercicio": every set of `weId` done. */
+export function withExerciseCompleted(
   view: WorkoutView,
-  setId: number,
-  completed: boolean,
+  weId: number,
   nowIso: string,
 ): WorkoutView {
-  return withSets(view, setId, (s) => ({
-    ...s,
-    completed,
-    completedAt: completed ? nowIso : null,
-  }));
+  return withSets(
+    view,
+    (ex) => ex.workoutExerciseId === weId,
+    (s) => (s.completed ? s : { ...s, completed: true, completedAt: nowIso }),
+  );
 }
 
 const bump = (value: number | null, delta: number | undefined, round: (n: number) => number) =>
@@ -239,10 +242,14 @@ export function withSetAdjusted(
   setId: number,
   delta: SetAdjustment,
 ): WorkoutView {
-  return withSets(view, setId, (s) => ({
-    ...s,
-    weightKg: bump(s.weightKg, delta.weightDeltaKg, (n) => Math.round(n * 100) / 100),
-    reps: bump(s.reps, delta.repsDelta, Math.round),
-    durationS: bump(s.durationS, delta.durationDeltaS, Math.round),
-  }));
+  return withSets(
+    view,
+    (_, s) => s.id === setId,
+    (s) => ({
+      ...s,
+      weightKg: bump(s.weightKg, delta.weightDeltaKg, (n) => Math.round(n * 100) / 100),
+      reps: bump(s.reps, delta.repsDelta, Math.round),
+      durationS: bump(s.durationS, delta.durationDeltaS, Math.round),
+    }),
+  );
 }

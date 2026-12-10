@@ -5,16 +5,14 @@ import { join } from 'path';
 import { createTestDatabase, type TestDatabase } from '../../db/testing/testDb';
 import { syncLibrary } from '../../db/librarySync';
 import { migrate } from '../../db/migrations';
-import { setSetting } from '../../db/settingsRepo';
-import { finishWorkout, getWorkout } from '../../db/workoutRepo';
+import { completeSet, finishWorkout, getWorkout } from '../../db/workoutRepo';
 import { editorItemsFor, joinWithNext, newRoutineEditor, saveRoutine } from '../routines';
-import { getRestEndsAt, setRestEndsAt } from '../settings';
 import {
   WorkoutInProgressError,
   addExercisesToWorkout,
   addSetLike,
   adjustSet,
-  completeSetAndGetRest,
+  completeExerciseSets,
   deleteSet,
   discardActiveWorkout,
   finishActiveWorkout,
@@ -28,7 +26,6 @@ import {
   setSetKind,
   startEmptyWorkout,
   startWorkoutFromRoutine,
-  uncompleteSet,
   type WorkoutView,
 } from '../workout';
 import { LIBRARY, LIBRARY_VERSION } from '../../library';
@@ -181,17 +178,15 @@ describe('workout service', () => {
   });
 
   describe('supersets (review focus 3)', () => {
-    it('no rest after A, the configured rest after B, and the next set alternates', async () => {
-      const b = 2;
-      const routineId = await routineWith(db, [BENCH, b, 3], (items) => {
+    it('the next set alternates between the members, then moves on', async () => {
+      const routineId = await routineWith(db, [BENCH, 2, 3], (items) => {
         const joined = joinWithNext({ id: null, name: 'R', exercises: items }, 0).exercises;
         return [
-          { ...joined[0], targetSets: 2, restS: 60 },
-          { ...joined[1], targetSets: 2, restS: 120 },
-          { ...joined[2], targetSets: 1, restS: null },
+          { ...joined[0], targetSets: 2 },
+          { ...joined[1], targetSets: 2 },
+          { ...joined[2], targetSets: 1 },
         ];
       });
-      await setSetting(db, 'default_rest_s', 75);
       await startWorkoutFromRoutine(db, routineId);
       let v = await view(db);
       const [A, B, C] = v.exercises;
@@ -200,37 +195,20 @@ describe('workout service', () => {
       expect(C.supersetGroup).toBeNull();
       expect(v.active).toEqual({ workoutExerciseId: A.workoutExerciseId, setId: A.sets[0].id });
 
-      expect(await completeSetAndGetRest(db, A.sets[0].id)).toEqual({ restS: null });
+      await completeSet(db, A.sets[0].id);
       v = await view(db);
       expect(v.active).toEqual({ workoutExerciseId: B.workoutExerciseId, setId: B.sets[0].id });
 
-      expect(await completeSetAndGetRest(db, B.sets[0].id)).toEqual({ restS: 120 });
+      await completeSet(db, B.sets[0].id);
       v = await view(db);
       expect(v.active).toEqual({ workoutExerciseId: A.workoutExerciseId, setId: A.sets[1].id });
 
-      expect(await completeSetAndGetRest(db, A.sets[1].id)).toEqual({ restS: null });
-      expect(await completeSetAndGetRest(db, B.sets[1].id)).toEqual({ restS: 120 });
+      await completeSet(db, A.sets[1].id);
+      await completeSet(db, B.sets[1].id);
       v = await view(db);
       expect(v.active).toEqual({ workoutExerciseId: C.workoutExerciseId, setId: C.sets[0].id });
-      // outside a superset and without its own rest: the default_rest_s setting
-      expect(await completeSetAndGetRest(db, C.sets[0].id)).toEqual({ restS: 75 });
+      await completeSet(db, C.sets[0].id);
       expect((await view(db)).active).toBeNull();
-    });
-
-    it('rests after A when B has no sets left', async () => {
-      const routineId = await routineWith(db, [BENCH, 2], (items) => {
-        const joined = joinWithNext({ id: null, name: 'R', exercises: items }, 0).exercises;
-        return [
-          { ...joined[0], targetSets: 2, restS: 60 },
-          { ...joined[1], targetSets: 1, restS: 120 },
-        ];
-      });
-      await startWorkoutFromRoutine(db, routineId);
-      const [A, B] = (await view(db)).exercises;
-      await completeSetAndGetRest(db, A.sets[0].id);
-      await completeSetAndGetRest(db, B.sets[0].id);
-      expect((await view(db)).active?.setId).toBe(A.sets[1].id);
-      expect(await completeSetAndGetRest(db, A.sets[1].id)).toEqual({ restS: 60 });
     });
   });
 
@@ -241,15 +219,59 @@ describe('workout service', () => {
       return view(db);
     }
 
-    it('complete and uncomplete a set', async () => {
-      const ex = (await startBench()).exercises[0];
-      await completeSetAndGetRest(db, ex.sets[0].id, () => '2026-12-05T10:05:00.000Z');
-      let s = (await view(db)).exercises[0].sets[0];
-      expect([s.completed, s.completedAt]).toEqual([true, '2026-12-05T10:05:00.000Z']);
-      expect((await view(db)).completedSets).toBe(1);
-      await uncompleteSet(db, ex.sets[0].id);
-      s = (await view(db)).exercises[0].sets[0];
-      expect([s.completed, s.completedAt]).toEqual([false, null]);
+    describe('completeExerciseSets', () => {
+      it('marks every set of the exercise done, and nothing else', async () => {
+        const routineId = await routineWith(db, [BENCH, 2], (items) =>
+          items.map((e) => ({ ...e, targetSets: 2 })),
+        );
+        await startWorkoutFromRoutine(db, routineId);
+        const [A, B] = (await view(db)).exercises;
+        await completeExerciseSets(db, A.workoutExerciseId, () => '2026-12-05T10:05:00.000Z');
+        const v = await view(db);
+        expect(v.exercises[0].sets.map((s) => [s.completed, s.completedAt])).toEqual([
+          [true, '2026-12-05T10:05:00.000Z'],
+          [true, '2026-12-05T10:05:00.000Z'],
+        ]);
+        expect(v.exercises[1].sets.every((s) => !s.completed && s.completedAt === null)).toBe(true);
+        expect(v.completedSets).toBe(2);
+        expect(v.active).toEqual({ workoutExerciseId: B.workoutExerciseId, setId: B.sets[0].id });
+      });
+
+      it('keeps the completion time of sets already done (idempotent)', async () => {
+        const ex = (await startBench(2)).exercises[0];
+        await completeExerciseSets(db, ex.workoutExerciseId, () => '2026-12-05T10:05:00.000Z');
+        await addSetLike(db, ex.workoutExerciseId);
+        await completeExerciseSets(db, ex.workoutExerciseId, () => '2026-12-05T10:09:00.000Z');
+        await completeExerciseSets(db, ex.workoutExerciseId, () => '2026-12-05T10:30:00.000Z');
+        const sets = (await view(db)).exercises[0].sets;
+        expect(sets.map((s) => s.completedAt)).toEqual([
+          '2026-12-05T10:05:00.000Z',
+          '2026-12-05T10:05:00.000Z',
+          '2026-12-05T10:09:00.000Z',
+        ]);
+      });
+
+      it('in a superset completes only that member', async () => {
+        const routineId = await routineWith(db, [BENCH, 2], (items) =>
+          joinWithNext({ id: null, name: 'R', exercises: items }, 0).exercises.map((e) => ({
+            ...e,
+            targetSets: 2,
+          })),
+        );
+        await startWorkoutFromRoutine(db, routineId);
+        const [A, B] = (await view(db)).exercises;
+        expect(B.supersetGroup).toBe(A.supersetGroup);
+        await completeExerciseSets(db, A.workoutExerciseId);
+        const v = await view(db);
+        expect(v.exercises[0].sets.every((s) => s.completed)).toBe(true);
+        expect(v.exercises[1].sets.some((s) => s.completed)).toBe(false);
+        expect(v.active?.workoutExerciseId).toBe(B.workoutExerciseId);
+      });
+
+      it('throws for an unknown exercise', async () => {
+        await startBench(1);
+        await expect(completeExerciseSets(db, 4242)).rejects.toThrow();
+      });
     });
 
     it('adjustSet never goes below 0 and rounds weight to 2 decimals', async () => {
@@ -267,7 +289,7 @@ describe('workout service', () => {
     it('addSetLike copies the last set; a copied drop keeps its parent', async () => {
       const ex = (await startBench(1)).exercises[0];
       await adjustSet(db, ex.sets[0].id, { weightDeltaKg: 50, repsDelta: 8 });
-      await completeSetAndGetRest(db, ex.sets[0].id);
+      await completeSet(db, ex.sets[0].id);
       const second = await addSetLike(db, ex.workoutExerciseId);
       await setSetKind(db, second, 'drop');
       const third = await addSetLike(db, ex.workoutExerciseId);
@@ -488,13 +510,11 @@ describe('workout service', () => {
   });
 
   describe('finish and discard', () => {
-    it('finishActiveWorkout is idempotent and clears the rest timer', async () => {
+    it('finishActiveWorkout is idempotent', async () => {
       const id = await startEmptyWorkout(db, () => '2026-12-05T10:00:00.000Z');
-      await setRestEndsAt(db, '2026-12-05T10:30:00.000Z');
       expect(await finishActiveWorkout(db, () => '2026-12-05T11:00:00.000Z')).toBe(id);
       expect(await finishActiveWorkout(db, () => '2026-12-05T12:00:00.000Z')).toBeNull();
       expect((await getWorkout(db, id))?.finishedAt).toBe('2026-12-05T11:00:00.000Z');
-      expect(await getRestEndsAt(db)).toBeNull();
       expect(await getActiveWorkoutView(db)).toBeNull();
     });
 
@@ -508,11 +528,9 @@ describe('workout service', () => {
     it('discardActiveWorkout deletes the workout with its exercises and sets', async () => {
       const id = await startEmptyWorkout(db);
       await addExercisesToWorkout(db, id, [BENCH]);
-      await setRestEndsAt(db, '2026-12-05T10:30:00.000Z');
       await discardActiveWorkout(db);
       expect(await getWorkout(db, id)).toBeNull();
       expect(await db.get('SELECT COUNT(*) AS n FROM sets')).toEqual({ n: 0 });
-      expect(await getRestEndsAt(db)).toBeNull();
       await expect(discardActiveWorkout(db)).resolves.toBeUndefined();
     });
 
@@ -538,7 +556,7 @@ describe('workout service', () => {
       const before = (await getActiveWorkoutView(disk))!;
       const first = before.exercises[0].sets[0].id;
       await adjustSet(disk, first, { weightDeltaKg: 40, repsDelta: 10 });
-      await completeSetAndGetRest(disk, first);
+      await completeSet(disk, first);
       disk.close();
 
       disk = createTestDatabase(file);
@@ -561,7 +579,7 @@ describe('workout service', () => {
       const id = await startEmptyWorkout(db, now);
       await addExercisesToWorkout(db, id, [BENCH, 2]);
       const v = await view(db);
-      for (const s of v.exercises[0].sets) await completeSetAndGetRest(db, s.id, now);
+      await completeExerciseSets(db, v.exercises[0].workoutExerciseId, now);
       const v2 = await view(db);
       expect(pickActiveSet(v2.exercises)).toEqual({
         workoutExerciseId: v2.exercises[1].workoutExerciseId,
