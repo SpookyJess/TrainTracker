@@ -1,5 +1,6 @@
 // Pure helpers of the Historial tab (calendar grid, month navigation, session rows).
 import type { SessionSummary } from '../../services';
+import { metaText } from '../format';
 import { t, tCount, type StringKey } from '../strings';
 
 /** A calendar month; `month` is 1-12. */
@@ -64,7 +65,7 @@ export function monthCount(n: number, month: number): string {
   });
 }
 
-/** "Mié 9 · 58 min · 6 ejercicios"; the minutes are left out when unknown. */
+/** "Mié 9, 58 min, 6 ejercicios"; the minutes are left out when unknown. */
 export function sessionSubtitle(s: SessionSummary): string {
   const d = new Date(s.startedAt);
   const parts = [
@@ -75,7 +76,7 @@ export function sessionSubtitle(s: SessionSummary): string {
   ];
   if (s.durationMin !== null) parts.push(t('workout.minutes', { n: s.durationMin }));
   parts.push(tCount('count.exercises', s.exerciseCount));
-  return parts.join(' · ');
+  return metaText(parts);
 }
 
 /** Routine name, or "Entreno libre" when there is none (free or deleted routine). */

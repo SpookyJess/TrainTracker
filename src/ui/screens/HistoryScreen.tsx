@@ -21,7 +21,7 @@ import { t } from '../strings';
 import { useTheme } from '../theme';
 
 /**
- * Historial (mockup "Historial"): the month calendar and the month's sessions, newest first.
+ * Historial: the month calendar (days in the color of what was trained) and the month's sessions, newest first.
  * Tapping a trained day scrolls to (and outlines) that day's session; tapping a session opens
  * it for editing.
  */
@@ -70,13 +70,14 @@ export function HistoryScreen() {
         gap: space.md,
       }}
     >
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header" style={{ paddingTop: 8 }}>
         {t('history.title')}
       </Text>
 
       <Calendar
         month={month}
         trainedDays={data?.days ?? []}
+        dayFamilies={data?.dayFamilies ?? {}}
         today={today}
         footer={data ? monthCount(data.sessions.length, month.month) : undefined}
         nextDisabled={atCurrentMonth}
@@ -110,6 +111,8 @@ export function HistoryScreen() {
                 }}
               >
                 <ListRow
+                  condensed
+                  family={s.family}
                   title={sessionName(s.name)}
                   subtitle={sessionSubtitle(s)}
                   onPress={() => router.push(`/sesion/${s.id}`)}
@@ -117,10 +120,11 @@ export function HistoryScreen() {
                   style={
                     highlighted
                       ? {
-                          borderColor: colors.text,
+                          borderColor: colors.ink,
                           borderWidth: 2,
-                          paddingVertical: 9,
-                          paddingHorizontal: space.lg - 1,
+                          paddingVertical: space.md - 2,
+                          paddingLeft: (s.family ? 10 : space.lg) - 2,
+                          paddingRight: space.md - 2,
                         }
                       : undefined
                   }

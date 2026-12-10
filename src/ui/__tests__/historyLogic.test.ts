@@ -53,10 +53,11 @@ describe('history helpers', () => {
       startedAt: new Date(2026, 11, 9, 23, 30).toISOString(),
       durationMin: 58,
       exerciseCount: 6,
+      family: 'push' as const,
     };
-    expect(sessionSubtitle(s)).toBe('Mié 9 · 58 min · 6 ejercicios');
+    expect(sessionSubtitle(s)).toBe('Mié 9, 58 min, 6 ejercicios');
     expect(sessionSubtitle({ ...s, durationMin: null, exerciseCount: 1 })).toBe(
-      'Mié 9 · 1 ejercicio',
+      'Mié 9, 1 ejercicio',
     );
     expect(sessionDay(s)).toBe(9);
     expect(sessionName(null)).toBe('Entreno libre');

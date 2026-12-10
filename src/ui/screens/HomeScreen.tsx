@@ -1,10 +1,19 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import type { RoutineSummary, WorkoutView } from '../../services';
-import { Button, Card, ListRow, Screen, SectionLabel, Text } from '../components';
-import { dayKey, lastDoneInline, longDate, weekOf } from '../format';
+import { routineFamily, type RoutineSummary, type WorkoutView } from '../../services';
+import { Button, Card, ExerciseIcon, ListRow, Screen, SectionLabel, Text } from '../components';
+import {
+  dayKey,
+  familyLabel,
+  inlineText,
+  lastDoneInline,
+  lastDoneLabel,
+  longDate,
+  metaText,
+  weekOf,
+} from '../format';
 import { useActiveWorkout, useStartWorkout } from '../hooks/useActiveWorkout';
 import { useRoutines } from '../hooks/useRoutines';
 import { useTrainedDays } from '../hooks/useTrainedDays';
@@ -12,6 +21,11 @@ import { useLocale } from '../LocaleProvider';
 import { t, tCount, type StringKey } from '../strings';
 import { useTheme } from '../theme';
 
+/**
+ * Inicio (mockup "R-Inicio"): the date and today's routine as the headline, its block with the
+ * family rim, its first pictograms and "Empezar entreno"; the week as a rack of seven plates in
+ * the color of what was trained; and the other routines, each with its family notch.
+ */
 export function HomeScreen() {
   const router = useRouter();
   // Re-render in a new language at once (see i18n.ts).
@@ -27,14 +41,20 @@ export function HomeScreen() {
   const workout = active.data ?? null;
   const others = (routines.data?.routines ?? []).filter((r) => workout || r.id !== next?.id);
 
+  const headline = loading
+    ? ''
+    : workout
+      ? t('home.activeLabel')
+      : next
+        ? t('home.headline', { name: inlineText(next.name) })
+        : t('home.emptyTitle');
+
   return (
-    <Screen>
-      <View style={{ gap: 2 }}>
-        <Text variant="small" muted>
-          {longDate(now)}
-        </Text>
-        <Text variant="title" accessibilityRole="header">
-          {t('home.title')}
+    <Screen contentStyle={{ paddingHorizontal: 20, gap: 22 }}>
+      <View style={{ gap: 2, paddingTop: 12 }}>
+        <Text muted>{longDate(now)}</Text>
+        <Text variant="headline" accessibilityRole="header">
+          {headline}
         </Text>
       </View>
 
@@ -51,7 +71,6 @@ export function HomeScreen() {
           routine={next}
           now={now}
           onStart={() => starter.startRoutine(next.id)}
-          onFree={starter.startFree}
           disabled={starter.starting}
         />
       ) : (
@@ -62,16 +81,30 @@ export function HomeScreen() {
         />
       )}
 
-      <WeekCard todayKey={todayKey} now={now} />
+      <WeekRack todayKey={todayKey} now={now} />
 
       {others.length > 0 ? (
-        <View style={{ gap: 10 }}>
-          <SectionLabel>{t('home.otherRoutines')}</SectionLabel>
+        <View style={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <SectionLabel style={{ flex: 1 }}>{t('home.otherRoutines')}</SectionLabel>
+            {workout ? null : (
+              <TextLink
+                label={t('home.freeWorkout')}
+                onPress={starter.startFree}
+                disabled={starter.starting}
+              />
+            )}
+          </View>
           {others.map((r) => (
             <ListRow
               key={r.id}
+              condensed
+              family={r.family}
               title={r.name}
-              subtitle={`${tCount('count.exercises', r.exerciseCount)} · ${lastDoneInline(r.lastDoneAt, now)}`}
+              subtitle={metaText([
+                tCount('count.exercises', r.exerciseCount),
+                lastDoneLabel(r.lastDoneAt, now),
+              ])}
               onPress={() => router.push(`/rutina/${r.id}`)}
             />
           ))}
@@ -81,47 +114,83 @@ export function HomeScreen() {
   );
 }
 
+/** A plain text action (muted 15/600) with a 44 px touch area. */
+function TextLink({
+  label,
+  onPress,
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  const { font, minTouch } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => ({
+        minHeight: minTouch,
+        justifyContent: 'center',
+        opacity: disabled ? 0.4 : pressed ? 0.6 : 1,
+      })}
+    >
+      <Text muted style={{ fontFamily: font.family.semibold }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 function NextCard({
   routine,
   now,
   onStart,
-  onFree,
   disabled,
 }: {
   routine: RoutineSummary;
   now: Date;
   onStart: () => void;
-  onFree: () => void;
   disabled: boolean;
 }) {
-  const meta = [
-    tCount('count.exercises', routine.exerciseCount),
-    routine.lastDoneAt
-      ? t('home.lastDone', { when: lastDoneInline(routine.lastDoneAt, now) })
-      : lastDoneInline(null, now),
-  ].join(' · ');
+  const { font, space } = useTheme();
+  const count = tCount('count.exercises', routine.exerciseCount);
+  const meta = routine.lastDoneAt
+    ? t('home.nextMeta', { count, when: lastDoneInline(routine.lastDoneAt, now) })
+    : t('home.nextMetaNever', { count });
+  const more = routine.exerciseCount - routine.preview.length;
   return (
-    <Card style={{ gap: 12 }}>
-      <View style={{ gap: 4 }}>
-        <SectionLabel>{t('home.nextLabel')}</SectionLabel>
-        <Text variant="heading">{routine.name}</Text>
-        <Text variant="small" muted>
-          {meta}
-        </Text>
-      </View>
+    <Card family={routine.family} style={{ gap: 14 }}>
+      {routine.preview.length > 0 ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
+          {routine.preview.map((e) => (
+            <ExerciseIcon key={e.id} exercise={e} size={52} />
+          ))}
+          {more > 0 ? (
+            <Text muted style={{ fontFamily: font.family.semibold }}>
+              {t('home.moreExercises', { n: more })}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+      <Text muted style={{ lineHeight: 21 }}>
+        {meta}
+      </Text>
       <Button label={t('home.start')} icon="play" onPress={onStart} disabled={disabled} />
-      <Button label={t('home.freeWorkout')} variant="ghost" onPress={onFree} disabled={disabled} />
     </Card>
   );
 }
 
 function ActiveCard({ workout, onContinue }: { workout: WorkoutView; onContinue: () => void }) {
+  const family = routineFamily(workout.exercises.map((e) => e.muscleGroup));
   return (
-    <Card style={{ gap: 12 }}>
-      <View style={{ gap: 4 }}>
-        <SectionLabel>{t('home.activeLabel')}</SectionLabel>
-        <Text variant="heading">{workout.routineName ?? t('workout.free')}</Text>
-        <Text variant="small" muted tabular>
+    <Card family={family} style={{ gap: 14 }}>
+      <View style={{ gap: 2 }}>
+        <Text variant="rowTitle">{workout.routineName ?? t('workout.free')}</Text>
+        <Text muted tabular>
           {t('home.activeProgress', { done: workout.completedSets, total: workout.totalSets })}
         </Text>
       </View>
@@ -140,45 +209,46 @@ function EmptyCard({
   disabled: boolean;
 }) {
   return (
-    <Card style={{ gap: 12 }}>
-      <View style={{ gap: 4 }}>
-        <SectionLabel>{t('home.emptyLabel')}</SectionLabel>
-        <Text variant="heading">{t('home.emptyTitle')}</Text>
-        <Text variant="small" muted>
-          {t('home.emptyBody')}
-        </Text>
-      </View>
+    <Card style={{ gap: 14 }}>
+      <Text muted style={{ lineHeight: 21 }}>
+        {t('home.emptyBody')}
+      </Text>
       <Button label={t('home.createRoutine')} icon="plus" onPress={onCreate} />
       <Button label={t('home.freeWorkout')} variant="ghost" onPress={onFree} disabled={disabled} />
     </Card>
   );
 }
 
-function WeekCard({ todayKey, now }: { todayKey: string; now: Date }) {
-  const { colors, font } = useTheme();
+/** "Esta semana": Monday to Sunday as a rack, each trained day a plate in its family color. */
+function WeekRack({ todayKey, now }: { todayKey: string; now: Date }) {
+  const { colors, font, radius } = useTheme();
   // Recomputed only when the day changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const week = useMemo(() => weekOf(now), [todayKey]);
   const trained = useTrainedDays(week[0].date, week[6].date);
-  const days = new Set(trained.data ?? []);
+  const days = new Map((trained.data ?? []).map((d) => [d.day, d.family]));
   const count = week.filter((d) => days.has(d.key)).length;
 
   return (
-    <Card>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <SectionLabel>{t('home.week')}</SectionLabel>
-        <Text variant="small" muted tabular>
+    <View style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+        <SectionLabel style={{ flex: 1 }}>{t('home.week')}</SectionLabel>
+        <Text muted tabular style={{ fontFamily: font.family.semibold }}>
           {tCount('count.workouts', count)}
         </Text>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {week.map((d) => {
           const isTrained = days.has(d.key);
+          const family = days.get(d.key) ?? null;
           const isToday = d.key === todayKey;
           const weekday = d.date.getDay();
           const name = `${t(`date.weekday.${weekday}` as StringKey)} ${d.date.getDate()}`;
+          const trainedLabel = t('home.dayTrained', { day: name });
           const label = isTrained
-            ? t('home.dayTrained', { day: name })
+            ? family
+              ? t('common.withFamily', { text: trainedLabel, family: familyLabel(family) })
+              : trainedLabel
             : isToday
               ? t('home.dayToday', { day: name })
               : name;
@@ -187,37 +257,36 @@ function WeekCard({ todayKey, now }: { todayKey: string; now: Date }) {
               key={d.key}
               accessible
               accessibilityLabel={label}
-              style={{ alignItems: 'center', gap: 6, flex: 1 }}
+              style={{ alignItems: 'center', gap: 6 }}
             >
-              <Text variant="small" muted>
-                {t(`date.weekdayShort.${weekday}` as StringKey)}
-              </Text>
               <View
                 style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: isTrained ? colors.accent : 'transparent',
+                  width: 30,
+                  height: 46,
+                  borderRadius: radius.row - 2,
+                  borderCurve: 'continuous',
+                  backgroundColor: isTrained
+                    ? family
+                      ? colors[family]
+                      : colors.ink
+                    : isToday
+                      ? 'transparent'
+                      : colors.sunk,
                   borderWidth: isToday && !isTrained ? 2 : 0,
-                  borderColor: colors.text,
+                  borderColor: colors.ink,
                 }}
+              />
+              <Text
+                tabular
+                muted={!isToday}
+                style={{ fontSize: font.size.label, fontFamily: font.family.semibold }}
               >
-                <Text
-                  tabular
-                  style={{
-                    fontFamily: font.family.bold,
-                    color: isTrained ? colors.onAccent : colors.text,
-                  }}
-                >
-                  {d.date.getDate()}
-                </Text>
-              </View>
+                {`${t(`date.weekdayShort.${weekday}` as StringKey)} ${d.date.getDate()}`}
+              </Text>
             </View>
           );
         })}
       </View>
-    </Card>
+    </View>
   );
 }

@@ -85,13 +85,14 @@ describe('t() follows the current language', () => {
       startedAt: wed.toISOString(),
       durationMin: 58,
       exerciseCount: 6,
+      family: null,
     };
     expect(longDate(wed)).toBe('Miércoles, 9 de diciembre');
-    expect(sessionSubtitle(session)).toBe('Mié 9 · 58 min · 6 ejercicios');
+    expect(sessionSubtitle(session)).toBe('Mié 9, 58 min, 6 ejercicios');
     expect(monthTitle({ year: 2026, month: 12 })).toBe('Diciembre 2026');
     setLanguage('en');
     expect(longDate(wed)).toBe('Wednesday, December 9');
-    expect(sessionSubtitle(session)).toBe('Wed 9 · 58 min · 6 exercises');
+    expect(sessionSubtitle(session)).toBe('Wed 9, 58 min, 6 exercises');
     expect(monthTitle({ year: 2026, month: 12 })).toBe('December 2026');
     expect(monthCount(5, 12)).toBe('5 workouts in December');
     expect(sessionDateLabel(wed.toISOString())).toBe('Wed, Dec 9');
@@ -100,8 +101,8 @@ describe('t() follows the current language', () => {
   });
 
   it('writes the BMI with the language decimal separator', () => {
-    expect(bmiText(80, 178.9)).toBe('IMC 25,0 · Sobrepeso');
+    expect(bmiText(80, 178.9)).toBe('IMC 25,0: Sobrepeso');
     setLanguage('en');
-    expect(bmiText(80, 178.9)).toBe('BMI 25.0 · Overweight');
+    expect(bmiText(80, 178.9)).toBe('BMI 25.0: Overweight');
   });
 });

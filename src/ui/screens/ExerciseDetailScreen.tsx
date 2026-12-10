@@ -1,8 +1,17 @@
 import { useRouter } from 'expo-router';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { exerciseName, exerciseSteps, type ExerciseDetail } from '../../services';
-import { Button, Chip, ExerciseImage, Icon, Screen, SectionLabel, Text } from '../components';
+import {
+  BackHeader,
+  Button,
+  Chip,
+  ExerciseIcon,
+  ExerciseImage,
+  Screen,
+  SectionLabel,
+  Text,
+} from '../components';
 import { useExerciseDetail } from '../hooks/useExercises';
 import { useLocale } from '../LocaleProvider';
 import { muscleGroupLabel, muscleLabel, t, type StringKey } from '../strings';
@@ -17,36 +26,22 @@ const RANGES: [StringKey, StringKey][] = [
 
 export function ExerciseDetailScreen({ id }: { id: number }) {
   const router = useRouter();
-  const { colors, font } = useTheme();
+  const { space } = useTheme();
   const { language } = useLocale();
   const detail = useExerciseDetail(id);
   const exercise = detail.data;
 
   return (
-    <Screen padBottom>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          onPress={() => router.back()}
-          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <Icon name="back" color={colors.text} size={22} />
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          numberOfLines={2}
-          style={{
-            flex: 1,
-            textAlign: 'center',
-            fontFamily: font.family.bold,
-            fontSize: font.size.bodyLarge + 1,
-          }}
-        >
-          {exercise ? exerciseName(exercise, language) : ''}
-        </Text>
-        <View style={{ width: 44 }} />
-      </View>
+    <Screen padBottom contentStyle={{ gap: space.lg }}>
+      <BackHeader onBack={() => router.back()} />
+      {exercise ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <ExerciseIcon exercise={exercise} size={56} />
+          <Text variant="title" accessibilityRole="header" style={{ flex: 1, lineHeight: 34 }}>
+            {exerciseName(exercise, language)}
+          </Text>
+        </View>
+      ) : null}
 
       {detail.error ? (
         <Text muted selectable>
@@ -117,10 +112,18 @@ function DetailBody({ exercise }: { exercise: ExerciseDetail }) {
         {steps.length === 0 ? <Text muted>{t('detail.noSteps')}</Text> : null}
         {steps.map((s, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: space.sm }}>
-            <Text tabular style={{ minWidth: 18, lineHeight: 22 }}>
-              {`${i + 1}.`}
+            <Text
+              tabular
+              style={{
+                minWidth: 20,
+                fontSize: 18,
+                lineHeight: 22,
+                fontFamily: font.family.condBold,
+              }}
+            >
+              {`${i + 1}`}
             </Text>
-            <Text style={{ flex: 1, lineHeight: 22 }}>{s}</Text>
+            <Text style={{ flex: 1, lineHeight: 22, fontFamily: font.family.regular }}>{s}</Text>
           </View>
         ))}
       </View>
@@ -130,10 +133,9 @@ function DetailBody({ exercise }: { exercise: ExerciseDetail }) {
         <View
           style={{
             backgroundColor: colors.surface,
-            borderColor: colors.border,
-            borderWidth: 1,
-            borderRadius: radius.card,
-            overflow: 'hidden',
+            borderRadius: radius.button,
+            borderCurve: 'continuous',
+            paddingVertical: space.xs,
           }}
         >
           {RANGES.map(([goal, range], i) => (
@@ -148,11 +150,11 @@ function DetailBody({ exercise }: { exercise: ExerciseDetail }) {
                 minHeight: 44,
                 paddingHorizontal: space.lg,
                 borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: colors.border,
+                borderTopColor: colors.line,
               }}
             >
               <Text style={{ fontFamily: font.family.semibold }}>{t(goal)}</Text>
-              <Text muted tabular>
+              <Text tabular style={{ fontSize: 19, fontFamily: font.family.condSemibold }}>
                 {t(range)}
               </Text>
             </View>

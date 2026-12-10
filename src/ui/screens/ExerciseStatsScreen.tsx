@@ -1,9 +1,23 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
-import { exerciseName, type ExerciseStatsView, type WeightUnit } from '../../services';
-import { Icon, Screen, SectionLabel, Segmented, Text } from '../components';
+import {
+  exerciseName,
+  groupFamily,
+  type ExerciseStatsView,
+  type MovementFamily,
+  type WeightUnit,
+} from '../../services';
+import {
+  BackHeader,
+  ExerciseIcon,
+  RecordDisc,
+  Screen,
+  SectionLabel,
+  Segmented,
+  Text,
+} from '../components';
 import { selectionHaptic } from '../haptics';
 import { useExerciseStats } from '../hooks/useExerciseStats';
 import { useLocale } from '../LocaleProvider';
@@ -16,8 +30,10 @@ import {
   metricShortLabel,
   metricsFor,
   metricValueText,
+  recordText,
   sessionDateLabel,
   sessionSetsText,
+  splitUnit,
   statCards,
   type StatsMetric,
 } from '../stats/logic';
@@ -26,41 +42,30 @@ import { t } from '../strings';
 import { useTheme } from '../theme';
 
 /**
- * Statistics of one exercise (mockup "Estadisticas"): the metric picker (weight × reps only),
- * the latest value with its 8-week change, the line chart, three fichas and the last sessions.
+ * Statistics of one exercise (mockup "R-Estadisticas"): its pictogram and name, the metric
+ * picker (weight × reps only), the latest value as a 76 px figure with its 8-week change, a
+ * one-stroke chart whose last point takes the family color, the best set with the record disc,
+ * the other figures and the last sessions written as in the notebook.
  */
 export function ExerciseStatsScreen({ id }: { id: number }) {
   const router = useRouter();
-  const { colors, font } = useTheme();
+  const { colors, space } = useTheme();
   const { language, unit } = useLocale();
   const stats = useExerciseStats(id);
   const data = stats.data;
 
   return (
-    <Screen padBottom>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          onPress={() => router.back()}
-          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <Icon name="back" color={colors.text} size={22} />
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          numberOfLines={2}
-          style={{
-            flex: 1,
-            textAlign: 'center',
-            fontFamily: font.family.bold,
-            fontSize: font.size.bodyLarge + 1,
-          }}
-        >
-          {data ? exerciseName(data.names, language) : ''}
-        </Text>
-        <View style={{ width: 44 }} />
-      </View>
+    <Screen padBottom contentStyle={{ gap: space.lg }}>
+      <BackHeader onBack={() => router.back()} label={t('stats.title')} />
+
+      {data ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <ExerciseIcon exercise={data.exercise} size={56} />
+          <Text variant="title" accessibilityRole="header" style={{ flex: 1, lineHeight: 34 }}>
+            {exerciseName(data.names, language)}
+          </Text>
+        </View>
+      ) : null}
 
       {stats.error ? (
         <Text muted selectable>
@@ -74,7 +79,12 @@ export function ExerciseStatsScreen({ id }: { id: number }) {
             {t('stats.empty')}
           </Text>
         ) : (
-          <StatsBody view={data.view} now={data.now} unit={unit} />
+          <StatsBody
+            view={data.view}
+            now={data.now}
+            unit={unit}
+            family={groupFamily(data.exercise.muscleGroup)}
+          />
         )
       ) : (
         <ActivityIndicator
@@ -91,10 +101,12 @@ function StatsBody({
   view,
   now,
   unit,
+  family,
 }: {
   view: ExerciseStatsView;
   now: string;
   unit: WeightUnit;
+  family: MovementFamily | null;
 }) {
   const { colors, radius, font, space } = useTheme();
   const metrics = metricsFor(view.type);
@@ -103,7 +115,16 @@ function StatsBody({
   const points = metricPoints(view, metric);
   const last = points[points.length - 1];
   const pill = changePill(view.type, metric, metricChange(view, metric, now), unit);
-  const cards = statCards(view, unit);
+  const bestLabel = t('stats.cardBestSet');
+  const cards = statCards(view, unit).filter((c) => c.label !== bestLabel);
+  const best = view.cards.bestSet ? recordText(view.type, view.cards.bestSet, unit) : null;
+  const valueText = last ? metricValueText(view.type, metric, last.value, unit) : '–';
+  const [figure, figureUnit] = splitUnit(valueText);
+  const block = {
+    backgroundColor: colors.surface,
+    borderRadius: radius.button,
+    borderCurve: 'continuous' as const,
+  };
 
   return (
     <>
@@ -119,94 +140,102 @@ function StatsBody({
         />
       ) : null}
 
-      <View style={{ gap: space.xs }}>
-        <Text muted style={{ fontSize: font.size.small }}>
-          {metricLabel(view.type, metric)}
-        </Text>
+      <View style={{ gap: 2 }}>
+        <Text muted>{metricLabel(view.type, metric)}</Text>
         <Text
           selectable
           tabular
-          style={{ fontSize: 40, lineHeight: 46, fontFamily: font.family.bold }}
+          accessibilityLabel={valueText}
+          style={{
+            fontSize: font.size.hero,
+            lineHeight: 78,
+            letterSpacing: -1,
+            fontFamily: font.family.condBold,
+          }}
         >
-          {last ? metricValueText(view.type, metric, last.value, unit) : '–'}
+          {figure}
+          {figureUnit ? (
+            <Text style={{ fontSize: 34, letterSpacing: 0, fontFamily: font.family.condBold }}>
+              {` ${figureUnit}`}
+            </Text>
+          ) : null}
         </Text>
         {pill ? (
-          <View
-            accessible
+          <Text
+            tabular
             accessibilityLabel={pill.accessibilityLabel}
             style={{
-              alignSelf: 'flex-start',
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              paddingHorizontal: 10,
-              paddingVertical: 4,
-              borderRadius: radius.pill,
-              backgroundColor: colors.tint,
+              fontFamily: font.family.semibold,
+              color: pill.direction === 'up' ? colors.up : colors.muted,
             }}
           >
-            {pill.direction === 'none' ? null : (
-              <Text style={{ fontFamily: font.family.semibold, fontSize: font.size.small }}>
-                {pill.direction === 'up' ? '↑' : '↓'}
-              </Text>
-            )}
-            <Text tabular style={{ fontFamily: font.family.semibold, fontSize: font.size.small }}>
-              {pill.text}
-            </Text>
-          </View>
+            {pill.text}
+          </Text>
         ) : null}
       </View>
 
       <LineChart
         values={points.map((p) => p.value)}
+        lastColor={family ? colors[family] : colors.ink}
         accessibilityLabel={chartA11y(view.type, metric, points, unit)}
       />
 
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        {cards.map((c) => (
-          <View
-            key={c.label}
-            accessible
-            accessibilityLabel={`${c.label}: ${c.value}`}
-            style={{
-              flex: 1,
-              gap: 2,
-              padding: space.md,
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              borderWidth: 1,
-              borderRadius: radius.card,
-              borderCurve: 'continuous',
-            }}
-          >
-            <Text muted numberOfLines={1} style={{ fontSize: font.size.label + 1 }}>
-              {c.label}
+      {best ? (
+        <View
+          accessible
+          accessibilityLabel={`${t('stats.bestSet')}: ${best}`}
+          style={[
+            block,
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.md,
+              paddingVertical: space.md,
+              paddingHorizontal: 14,
+            },
+          ]}
+        >
+          <RecordDisc size={40} />
+          <View style={{ flex: 1 }}>
+            <Text muted variant="small">
+              {t('stats.bestSet')}
             </Text>
-            <Text
-              tabular
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={{ fontFamily: font.family.bold, fontSize: font.size.bodyLarge }}
-            >
-              {c.value}
+            <Text tabular style={{ fontSize: 24, fontFamily: font.family.condBold }}>
+              {best}
             </Text>
           </View>
-        ))}
-      </View>
+        </View>
+      ) : null}
+
+      {cards.length > 0 ? (
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          {cards.map((c) => (
+            <View
+              key={c.label}
+              accessible
+              accessibilityLabel={`${c.label}: ${c.value}`}
+              style={[block, { flex: 1, gap: 2, padding: space.md }]}
+            >
+              <Text muted variant="small" numberOfLines={1}>
+                {c.label}
+              </Text>
+              <Text
+                tabular
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{ fontFamily: font.family.condBold, fontSize: 22 }}
+              >
+                {c.value}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       {view.lastSessions.length > 0 ? (
         <View style={{ gap: space.sm }}>
           <SectionLabel>{t('stats.lastSessions')}</SectionLabel>
-          <View
-            style={{
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              borderWidth: 1,
-              borderRadius: radius.card,
-              borderCurve: 'continuous',
-              overflow: 'hidden',
-            }}
-          >
+          <View style={[block, { paddingVertical: space.xs, paddingHorizontal: 14 }]}>
             {view.lastSessions.map((s, i) => {
               const date = sessionDateLabel(s.date);
               const sets = sessionSetsText(view.type, s.sets, unit);
@@ -221,17 +250,21 @@ function StatsBody({
                     alignItems: 'center',
                     gap: space.md,
                     minHeight: 44,
-                    paddingHorizontal: space.lg,
-                    paddingVertical: 10,
+                    paddingVertical: 8,
                     borderTopWidth: i === 0 ? 0 : 1,
-                    borderTopColor: colors.border,
+                    borderTopColor: colors.line,
                   }}
                 >
                   <Text muted>{date}</Text>
                   <Text
                     tabular
                     selectable
-                    style={{ flexShrink: 1, textAlign: 'right', fontFamily: font.family.bold }}
+                    style={{
+                      flexShrink: 1,
+                      textAlign: 'right',
+                      fontSize: 19,
+                      fontFamily: font.family.condSemibold,
+                    }}
                   >
                     {sets}
                   </Text>

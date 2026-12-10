@@ -14,6 +14,7 @@ import {
   recordToastText,
   sessionDateLabel,
   sessionSetsText,
+  splitUnit,
   statCards,
   windowChange,
 } from '../stats/logic';
@@ -158,10 +159,12 @@ describe('metrics and the 8-week change', () => {
     expect(changePill('weight_reps', 'oneRm', null, 'kg')).toBeNull();
     expect(changePill('weight_reps', 'oneRm', 6.1, 'kg')).toEqual({
       direction: 'up',
-      text: '+6,1 kg en 8 semanas',
+      text: '6,1 kg más que hace 8 semanas',
       accessibilityLabel: 'Sube 6,1 kg en 8 semanas',
     });
-    expect(changePill('bodyweight', 'primary', -2, 'kg')?.text).toBe('-2 reps en 8 semanas');
+    expect(changePill('bodyweight', 'primary', -2, 'kg')?.text).toBe(
+      '2 reps menos que hace 8 semanas',
+    );
     expect(changePill('weight_reps', 'oneRm', 0.01, 'kg')?.direction).toBe('none');
   });
 });
@@ -202,21 +205,32 @@ describe('cards and last sessions', () => {
         ],
         'kg',
       ),
-    ).toBe('62,5 × 8 · 8 · 7');
+    ).toBe('62,5 kg × 8, 8 y 7');
     expect(
       sessionSetsText(
         'weight_reps',
         [set({ weightKg: 60, reps: 8 }), set({ kind: 'drop', weightKg: 50, reps: 6 })],
         'kg',
       ),
-    ).toBe('60 × 8 · 50 × 6');
+    ).toBe('60 kg × 8 y 50 kg × 6');
     expect(sessionSetsText('bodyweight', [set({ reps: 12 }), set({ reps: 10 })], 'kg')).toBe(
-      '12 · 10',
+      '12 y 10',
     );
-    expect(sessionSetsText('bodyweight', [set({ reps: 8, weightKg: 10 })], 'kg')).toBe('+10 × 8');
+    expect(sessionSetsText('bodyweight', [set({ reps: 8, weightKg: 10 })], 'kg')).toBe(
+      '+10 kg × 8',
+    );
     expect(sessionSetsText('time', [set({ durationS: 45 }), set({ durationS: 60 })], 'kg')).toBe(
-      '45 s · 1:00 min',
+      '45 s y 1:00 min',
     );
+  });
+
+  it('splits a value from its unit for the big figure', () => {
+    expect(splitUnit('101,3 kg')).toEqual(['101,3', 'kg']);
+    expect(splitUnit('12 reps')).toEqual(['12', 'reps']);
+    expect(splitUnit('1:30 min')).toEqual(['1:30', 'min']);
+    expect(splitUnit('2.010 lb')).toEqual(['2.010', 'lb']);
+    expect(splitUnit('–')).toEqual(['–', '']);
+    expect(splitUnit('45 s')).toEqual(['45', 's']);
   });
 
   it('labels a session date in local time', () => {
