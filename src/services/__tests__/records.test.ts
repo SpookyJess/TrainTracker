@@ -177,6 +177,31 @@ describe('records service', () => {
       expect(await exerciseRecordAfter(db, we!.id)).toMatchObject({ isNew: true });
     });
 
+    it('counts earlier entries of the same exercise in the same workout', async () => {
+      const id = await startEmptyWorkout(db, () => '2026-12-10T10:00:00.000Z');
+      const first = await addWorkoutExercise(db, id, BENCH);
+      await addSet(db, first, { weightKg: 80, reps: 8 });
+      await completeExerciseSets(db, first);
+      const second = await addWorkoutExercise(db, id, BENCH);
+      await addSet(db, second, { weightKg: 80, reps: 8 });
+      await completeExerciseSets(db, second);
+      expect(await exerciseRecordAfter(db, first)).toMatchObject({ isNew: true });
+      expect(await exerciseRecordAfter(db, second)).toMatchObject({ isNew: false });
+      await addSet(db, second, { weightKg: 80, reps: 9 });
+      await completeExerciseSets(db, second);
+      expect(await exerciseRecordAfter(db, second)).toMatchObject({ isNew: true });
+    });
+
+    it('ignores completed sets with no values', async () => {
+      await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [{}]);
+      expect(await listRecords(db)).toEqual([]);
+      const id = await startEmptyWorkout(db, () => '2026-12-10T10:00:00.000Z');
+      const we = await addWorkoutExercise(db, id, BENCH);
+      await addSet(db, we, {});
+      await completeExerciseSets(db, we);
+      expect(await exerciseRecordAfter(db, we)).toBeNull();
+    });
+
     it('is null when the exercise has no counting set, or the id is unknown', async () => {
       const id = await startEmptyWorkout(db);
       const we = await addWorkoutExercise(db, id, BENCH);

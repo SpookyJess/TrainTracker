@@ -14,11 +14,13 @@ import {
   reorderWorkoutExercises,
   updateSet,
   writeWorkoutExerciseOrder,
+  type NewSet,
   type SetRow,
   type WorkoutExerciseDetail,
 } from '../db/workoutRepo';
 import { suggestNext, type Suggestion, type SuggestionReason } from '../domain/overload';
 import { prefillSets } from '../domain/prefill';
+import { hasAnyValue } from '../domain/stats';
 import type { ExerciseType, LoggedSet, SessionLog, SetKind } from '../domain/types';
 import { exerciseImages } from './exercises';
 import { getAppSettings } from './settings';
@@ -152,11 +154,12 @@ async function plannedSets(
 
 /**
  * The most recent session with at least one completed set, keeping only its completed sets
- * (sets never marked done are not copied nor shown as "previous"). Null when there is none.
+ * (sets never marked done, or done with no values at all, are not copied nor shown as
+ * "previous"). Null when there is none.
  */
 function lastCompletedSession(history: SessionLog[]): SessionLog | null {
   for (let i = history.length - 1; i >= 0; i--) {
-    const sets = history[i].sets.filter((s) => s.completed);
+    const sets = history[i].sets.filter((s) => s.completed && hasAnyValue(s));
     if (sets.length > 0) return { ...history[i], sets };
   }
   return null;
@@ -511,13 +514,40 @@ export async function setSetKind(db: SqlDatabase, setId: number, kind: SetKind):
 }
 
 /**
+ * First set to add to an exercise with no sets in a finished workout: the first normal set
+ * (else the first set) of the exercise's last session started before that workout, as a
+ * normal set; null values when there is no such session.
+ */
+async function pastPrefill(
+  db: SqlDatabase,
+  exerciseId: number,
+  workoutId: number,
+  startedAt: string,
+): Promise<NewSet> {
+  const history = (
+    await getExerciseHistory(db, exerciseId, HISTORY_SESSIONS, { before: startedAt })
+  ).filter((h) => h.workoutId !== workoutId);
+  const sets = prefillSets(lastCompletedSession(history), null, 0);
+  const s = sets.find((x) => x.kind === 'normal') ?? sets[0];
+  if (!s) return {};
+  return { weightKg: s.weightKg, reps: s.reps, durationS: s.durationS, distanceM: s.distanceM };
+}
+
+/**
  * Appends a copy of the exercise's last set (a drop keeps its parent); returns its id. In the
  * workout in progress the copy is not completed. In a finished workout (editing a past
- * session) it is added already completed, at the workout's finish time, so it counts.
+ * session) it is added already completed, at the workout's finish time, so it counts (also
+ * when the copied set was never completed); with no set to copy it is prefilled from the
+ * exercise's previous session, or left empty.
  */
 export async function addSetLike(db: SqlDatabase, workoutExerciseId: number): Promise<number> {
-  const workout = await db.get<{ finished_at: string | null }>(
-    `SELECT w.finished_at FROM workouts w
+  const workout = await db.get<{
+    id: number;
+    started_at: string;
+    finished_at: string | null;
+    exercise_id: number;
+  }>(
+    `SELECT w.id, w.started_at, w.finished_at, we.exercise_id FROM workouts w
      JOIN workout_exercises we ON we.workout_id = w.id WHERE we.id = ?`,
     [workoutExerciseId],
   );
@@ -534,7 +564,7 @@ export async function addSetLike(db: SqlDatabase, workoutExerciseId: number): Pr
      WHERE workout_exercise_id = ? ORDER BY position DESC, id DESC LIMIT 1`,
     [workoutExerciseId],
   );
-  const input = last
+  const input: NewSet = last
     ? {
         kind: last.kind,
         parentSetId: last.parent_set_id,
@@ -544,10 +574,13 @@ export async function addSetLike(db: SqlDatabase, workoutExerciseId: number): Pr
         distanceM: last.distance_m,
       }
     : {};
-  if (finishedAt === null) return addSet(db, workoutExerciseId, input);
+  if (finishedAt === null || !workout) return addSet(db, workoutExerciseId, input);
+  const values = last
+    ? input
+    : await pastPrefill(db, workout.exercise_id, workout.id, workout.started_at);
   let id = 0;
   await db.transaction(async () => {
-    id = await addSet(db, workoutExerciseId, input);
+    id = await addSet(db, workoutExerciseId, values);
     await completeSet(db, id, () => finishedAt);
   });
   return id;

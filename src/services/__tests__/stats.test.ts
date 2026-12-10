@@ -128,6 +128,30 @@ describe('stats service', () => {
     expect(v.lastSessions).toHaveLength(2);
   });
 
+  it('lastVolumeKg is the newest session only: null when it has no volume', async () => {
+    await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [{ weightKg: 60, reps: 10 }]);
+    await logSession(db, BENCH, '2026-12-05T10:00:00.000Z', [{ weightKg: 0, reps: 10 }]);
+    const v = await getExerciseStatsView(db, BENCH, NOW);
+    expect(v.cards.lastVolumeKg).toBeNull();
+    expect(v.series.volume).toEqual([{ date: '2026-12-01T10:00:00.000Z', value: 600 }]);
+  });
+
+  it('ignores completed sets with no values', async () => {
+    await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [{ weightKg: 60, reps: 10 }]);
+    await logSession(db, BENCH, '2026-12-05T10:00:00.000Z', [{}]);
+    await logSession(db, BENCH, '2026-12-06T10:00:00.000Z', [{}, { weightKg: 50, reps: 5 }]);
+    const v = await getExerciseStatsView(db, BENCH, NOW);
+    expect(v.series.primary.map((p) => p.date)).toEqual([
+      '2026-12-01T10:00:00.000Z',
+      '2026-12-06T10:00:00.000Z',
+    ]);
+    expect(v.lastSessions.map((s) => [s.date, s.sets.length])).toEqual([
+      ['2026-12-06T10:00:00.000Z', 1],
+      ['2026-12-01T10:00:00.000Z', 1],
+    ]);
+    expect(v.cards.lastVolumeKg).toBe(250);
+  });
+
   it('is empty with no history and throws for an unknown exercise', async () => {
     expect(await getExerciseStatsView(db, BENCH, NOW)).toEqual({
       exerciseId: BENCH,

@@ -634,6 +634,61 @@ describe('workout service', () => {
       const set = (await view(db)).exercises[0].sets.find((s) => s.id === added);
       expect(set?.completed).toBe(false);
     });
+
+    it('addSetLike on an empty exercise of a past workout prefills from the session before it', async () => {
+      await logSession(db, BENCH, '2026-11-20T10:00:00.000Z', [
+        { kind: 'warmup', weightKg: 20, reps: 10 },
+        { weightKg: 55, reps: 9 },
+        { weightKg: 55, reps: 8 },
+      ]);
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', []);
+      await logSession(db, BENCH, '2026-12-03T10:00:00.000Z', [{ weightKg: 90, reps: 3 }]);
+      const weId = (await getWorkoutView(db, past))!.exercises[0].workoutExerciseId;
+      const added = await addSetLike(db, weId);
+      const [set] = (await getWorkoutView(db, past))!.exercises[0].sets;
+      expect(set).toMatchObject({
+        id: added,
+        kind: 'normal',
+        parentSetId: null,
+        weightKg: 55,
+        reps: 9,
+        completed: true,
+      });
+    });
+
+    it('addSetLike on an empty exercise with no earlier session adds an empty completed set', async () => {
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', []);
+      const weId = (await getWorkoutView(db, past))!.exercises[0].workoutExerciseId;
+      await addSetLike(db, weId);
+      expect((await getWorkoutView(db, past))!.exercises[0].sets).toEqual([
+        expect.objectContaining({ weightKg: null, reps: null, completed: true }),
+      ]);
+    });
+
+    it('addSetLike copies a never-completed set of a past workout as a completed one', async () => {
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [
+        { weightKg: 70, reps: 4, completed: false },
+      ]);
+      const weId = (await getWorkoutView(db, past))!.exercises[0].workoutExerciseId;
+      await addSetLike(db, weId);
+      const sets = (await getWorkoutView(db, past))!.exercises[0].sets;
+      expect(sets.map((s) => [s.weightKg, s.reps, s.completed])).toEqual([
+        [70, 4, false],
+        [70, 4, true],
+      ]);
+    });
+
+    it('a completed set with no values is ignored by "Anterior"', async () => {
+      await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [{}, { weightKg: 60, reps: 8 }]);
+      await logSession(db, BENCH, '2026-12-03T10:00:00.000Z', [{}]);
+      const id = await startEmptyWorkout(db, () => '2026-12-05T10:00:00.000Z');
+      await addExercisesToWorkout(db, id, [BENCH]);
+      const ex = (await view(db)).exercises[0];
+      expect(ex.sets.map((s) => s.previous)).toEqual([
+        { kind: 'normal', weightKg: 60, reps: 8, durationS: null, distanceM: null },
+      ]);
+      expect(ex.sets.map((s) => [s.weightKg, s.reps])).toEqual([[60, 8]]);
+    });
   });
 
   describe('pickActiveSet', () => {

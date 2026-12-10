@@ -93,54 +93,70 @@ export async function listRecords(db: SqlDatabase, query?: string): Promise<Reco
   return records;
 }
 
+interface SetFields {
+  kind: LoggedSet['kind'];
+  parent_set_id: number | null;
+  weight_kg: number | null;
+  reps: number | null;
+  duration_s: number | null;
+  distance_m: number | null;
+  completed: number;
+}
+
+function toLogged(s: SetFields): LoggedSet {
+  return {
+    kind: s.kind,
+    parentSetId: s.parent_set_id,
+    weightKg: s.weight_kg,
+    reps: s.reps,
+    durationS: s.duration_s,
+    distanceM: s.distance_m,
+    completed: s.completed === 1,
+  };
+}
+
 /**
  * Record check for "Siguiente ejercicio" / "Terminar": the best set of this workout exercise
- * against the sets of the same exercise in every finished workout started before this one.
+ * against the completed sets of the same exercise in every finished workout started before
+ * this one, and in earlier entries of the same exercise within this workout.
  * Null when the workout exercise does not exist or has no counting set.
  */
 export async function exerciseRecordAfter(
   db: SqlDatabase,
   workoutExerciseId: number,
 ): Promise<RecordCheck | null> {
-  const we = await db.get<{ exercise_id: number; started_at: string }>(
-    `SELECT we.exercise_id, w.started_at FROM workout_exercises we
+  const we = await db.get<{
+    exercise_id: number;
+    workout_id: number;
+    position: number;
+    started_at: string;
+  }>(
+    `SELECT we.exercise_id, we.workout_id, we.position, w.started_at FROM workout_exercises we
      JOIN workouts w ON w.id = we.workout_id WHERE we.id = ?`,
     [workoutExerciseId],
   );
   if (!we) return null;
   const exercise = await getExercise(db, we.exercise_id);
   if (!exercise) return null;
-  const sets = await db.all<{
-    kind: LoggedSet['kind'];
-    parent_set_id: number | null;
-    weight_kg: number | null;
-    reps: number | null;
-    duration_s: number | null;
-    distance_m: number | null;
-    completed: number;
-  }>(
+  const sets = await db.all<SetFields>(
     `SELECT kind, parent_set_id, weight_kg, reps, duration_s, distance_m, completed FROM sets
      WHERE workout_exercise_id = ? ORDER BY position, id`,
     [workoutExerciseId],
   );
-  const current = bestSet(
-    exercise.type,
-    sets.map((s) => ({
-      kind: s.kind,
-      parentSetId: s.parent_set_id,
-      weightKg: s.weight_kg,
-      reps: s.reps,
-      durationS: s.duration_s,
-      distanceM: s.distance_m,
-      completed: s.completed === 1,
-    })),
-  );
+  const current = bestSet(exercise.type, sets.map(toLogged));
   if (!current) return null;
   const earlier = await listCompletedSets(db, { exerciseId: exercise.id, before: we.started_at });
-  const previous = bestSet(
-    exercise.type,
-    earlier.map((r) => r.set),
+  const sameWorkout = await db.all<SetFields>(
+    `SELECT s.kind, s.parent_set_id, s.weight_kg, s.reps, s.duration_s, s.distance_m, s.completed
+     FROM sets s JOIN workout_exercises other ON other.id = s.workout_exercise_id
+     WHERE other.workout_id = ? AND other.exercise_id = ? AND s.completed = 1
+       AND (other.position < ? OR (other.position = ? AND other.id < ?))`,
+    [we.workout_id, exercise.id, we.position, we.position, workoutExerciseId],
   );
+  const previous = bestSet(exercise.type, [
+    ...earlier.map((r) => r.set),
+    ...sameWorkout.map(toLogged),
+  ]);
   return {
     isNew: isBetterSet(exercise.type, current, previous),
     best: toRecordBest(exercise.type, current),

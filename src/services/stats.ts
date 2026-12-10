@@ -2,7 +2,7 @@ import { getExercise } from '../db/exerciseRepo';
 import type { SqlDatabase } from '../db/SqlDatabase';
 import { getExerciseHistory } from '../db/workoutRepo';
 import { bestSet } from '../domain/records';
-import { exerciseStats, workingSets, type SessionPoint } from '../domain/stats';
+import { exerciseStats, hasAnyValue, workingSets, type SessionPoint } from '../domain/stats';
 import type { ExerciseType, LoggedSet, SessionLog, SetKind } from '../domain/types';
 import { toRecordBest, type RecordBest } from './records';
 
@@ -48,7 +48,10 @@ export interface ExerciseStatsView {
     maxWeightKg: number | null;
     /** The record set (same rules as the records list). */
     bestSet: RecordBest | null;
-    /** Volume of the most recent session with a volume (weight_reps only). */
+    /**
+     * Volume of the newest session with working sets (the first of `lastSessions`); null when
+     * that session has no volume, or for other types.
+     */
     lastVolumeKg: number | null;
   };
   /** The 5 most recent sessions with at least one working set, newest first. */
@@ -108,7 +111,11 @@ export async function getExerciseStatsView(
   const exercise = await getExercise(db, exerciseId);
   if (!exercise) throw new Error(`Exercise ${exerciseId} not found`);
   const type = exercise.type;
-  const history = await getExerciseHistory(db, exerciseId, null); // oldest to newest
+  // Oldest to newest; completed sets with no values at all are dropped (nothing was logged).
+  const history = (await getExerciseHistory(db, exerciseId, null)).map((h) => ({
+    ...h,
+    sets: h.sets.filter(hasAnyValue),
+  }));
   const stats = exerciseStats(type, history);
   const isWeightReps = type === 'weight_reps';
   const volume = isWeightReps ? pointsOf(history, sessionVolume) : [];
@@ -147,7 +154,10 @@ export async function getExerciseStatsView(
     cards: {
       maxWeightKg: stats.maxWeightKg,
       bestSet: record ? toRecordBest(type, record) : null,
-      lastVolumeKg: volume.length > 0 ? volume[volume.length - 1].value : null,
+      lastVolumeKg:
+        isWeightReps && lastSessions.length > 0
+          ? sessionVolume(history.find((h) => h.workoutId === lastSessions[0].workoutId)!)
+          : null,
     },
     lastSessions,
   };
