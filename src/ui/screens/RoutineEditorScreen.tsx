@@ -248,6 +248,7 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
       item={model.exercises[i]}
       onLess={() => editor.changeSets(i, -1)}
       onMore={() => editor.changeSets(i, 1)}
+      onSetSets={(n) => editor.setSets(i, n)}
       onTarget={() => setSheet({ kind: 'target', index: i })}
       onMenu={() => setSheet({ kind: 'menu', index: i })}
     />
@@ -352,12 +353,15 @@ function EditorItemCard({
   item,
   onLess,
   onMore,
+  onSetSets,
   onTarget,
   onMenu,
 }: {
   item: RoutineEditorItem;
   onLess: () => void;
   onMore: () => void;
+  /** Sets typed by tapping the number. */
+  onSetSets: (n: number) => void;
   onTarget: () => void;
   onMenu: () => void;
 }) {
@@ -413,6 +417,14 @@ function EditorItemCard({
             item.targetSets === 1 ? t('editor.setsOne') : t('editor.sets', { n: item.targetSets })
           }
           valueLabel={t('editor.setsLabel')}
+          entry={{
+            value: item.targetSets,
+            min: 1,
+            max: MAX_SETS,
+            decimals: 0,
+            suffix: t('editor.setsLabel').toLowerCase(),
+            onSubmit: onSetSets,
+          }}
           onDecrement={onLess}
           onIncrement={onMore}
           decrementLabel={t('editor.lessSets')}

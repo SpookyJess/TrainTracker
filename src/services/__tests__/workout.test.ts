@@ -24,6 +24,7 @@ import {
   pickActiveSet,
   removeExercise,
   setSetKind,
+  setSetValues,
   startEmptyWorkout,
   startWorkoutFromRoutine,
   type WorkoutView,
@@ -293,6 +294,53 @@ describe('workout service', () => {
       await adjustSet(db, id, { weightDeltaKg: -10, repsDelta: -10, durationDeltaS: -10 });
       s = (await view(db)).exercises[0].sets[0];
       expect([s.weightKg, s.reps, s.durationS]).toEqual([0, 0, 0]);
+    });
+
+    describe('setSetValues', () => {
+      it('writes absolute values and leaves the others alone', async () => {
+        const ex = (await startBench()).exercises[0];
+        const id = ex.sets[0].id;
+        await adjustSet(db, id, { weightDeltaKg: 20, repsDelta: 5 });
+        await setSetValues(db, id, { weightKg: 142.5 });
+        let s = (await view(db)).exercises[0].sets[0];
+        expect([s.weightKg, s.reps]).toEqual([142.5, 5]);
+        await setSetValues(db, id, { reps: 12 });
+        s = (await view(db)).exercises[0].sets[0];
+        expect([s.weightKg, s.reps]).toEqual([142.5, 12]);
+        // other sets untouched
+        expect((await view(db)).exercises[0].sets[1].weightKg).toBeNull();
+      });
+
+      it('stores a typed lb weight so it reads back as the same lb', async () => {
+        const id = (await startBench()).exercises[0].sets[0].id;
+        await setSetValues(db, id, { weightKg: lbToKg(135) });
+        const s = (await view(db)).exercises[0].sets[0];
+        expect(kgToLb(s.weightKg ?? 0)).toBeCloseTo(135, 6);
+        expect(s.weightKg).toBe(Math.round(lbToKg(135) * 1e9) / 1e9);
+      });
+
+      it('rounds reps and seconds to whole numbers and never stores below 0', async () => {
+        const id = (await startBench()).exercises[0].sets[0].id;
+        await setSetValues(db, id, { weightKg: 0.1 + 0.2, reps: 7.6, durationS: 44.4 });
+        let s = (await view(db)).exercises[0].sets[0];
+        expect([s.weightKg, s.reps, s.durationS]).toEqual([0.3, 8, 44]);
+        await setSetValues(db, id, { weightKg: -5, reps: -1, durationS: -3 });
+        s = (await view(db)).exercises[0].sets[0];
+        expect([s.weightKg, s.reps, s.durationS]).toEqual([0, 0, 0]);
+      });
+
+      it('ignores values that are not finite numbers', async () => {
+        const id = (await startBench()).exercises[0].sets[0].id;
+        await setSetValues(db, id, { reps: 6 });
+        await setSetValues(db, id, { reps: Number.NaN, weightKg: Number.POSITIVE_INFINITY });
+        const s = (await view(db)).exercises[0].sets[0];
+        expect([s.weightKg, s.reps]).toEqual([null, 6]);
+      });
+
+      it('throws for an unknown set', async () => {
+        await startBench(1);
+        await expect(setSetValues(db, 4242, { reps: 1 })).rejects.toThrow();
+      });
     });
 
     it('addSetLike copies the last set; a copied drop keeps its parent', async () => {

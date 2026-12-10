@@ -15,6 +15,7 @@ import {
   isLastPending,
   withExerciseCompleted,
   withSetAdjusted,
+  withSetValues,
 } from '../workout/logic';
 
 let nextSetId = 1;
@@ -240,5 +241,15 @@ describe('workout screen logic', () => {
     const down = withSetAdjusted(up, id, { weightDeltaKg: -5, repsDelta: -2 });
     expect(down.exercises[0].sets[0]).toMatchObject({ weightKg: 0, reps: 0 });
     expect(withSetAdjusted(v, id, { repsDelta: 1 }).exercises[0].sets[0].weightKg).toBeNull();
+  });
+
+  it('applies optimistic typed values like the service: rounded, floor at 0, others kept', () => {
+    const v = view([ex(1, [set(false, { weightKg: null, reps: 1 }), set()])]);
+    const id = v.exercises[0].sets[0].id;
+    const typed = withSetValues(v, id, { weightKg: 0.1 + 0.2, reps: 7.6 });
+    expect(typed.exercises[0].sets[0]).toMatchObject({ weightKg: 0.3, reps: 8, durationS: null });
+    expect(typed.exercises[0].sets[1]).toBe(v.exercises[0].sets[1]);
+    const floor = withSetValues(typed, id, { reps: -3, durationS: Number.NaN });
+    expect(floor.exercises[0].sets[0]).toMatchObject({ weightKg: 0.3, reps: 0, durationS: null });
   });
 });

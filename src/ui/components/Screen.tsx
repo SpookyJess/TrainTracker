@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../theme';
+import { KeyboardScrollView } from './KeyboardScrollView';
 
 export interface ScreenProps {
   children: ReactNode;
@@ -16,7 +17,10 @@ export interface ScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
 }
 
-/** Safe-area aware container on the `bg` color. Default content padding: 16 horizontal, 12 gap. */
+/**
+ * Safe-area aware container on the `bg` color; the scrolling one keeps a focused field above
+ * the keyboard. Default content padding: 16 horizontal, 12 gap.
+ */
 export function Screen({
   children,
   scroll = true,
@@ -40,13 +44,12 @@ export function Screen({
     );
   }
   return (
-    <ScrollView
-      style={[styles.flex, { backgroundColor: colors.bg }]}
+    <KeyboardScrollView
+      style={{ backgroundColor: colors.bg }}
       contentContainerStyle={[content, contentStyle]}
-      keyboardShouldPersistTaps="handled"
     >
       {children}
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 

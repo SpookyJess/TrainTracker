@@ -19,14 +19,16 @@ import {
   moveExercise,
   removeExercise,
   setSetKind,
+  setSetValues,
   type AppSettings,
   type SetAdjustment,
   type SetKind,
+  type SetValues,
   type WorkoutView,
 } from '../../services';
 import { useDatabase } from '../AppDataProvider';
 import { t } from '../strings';
-import { withExerciseCompleted, withSetAdjusted } from '../workout/logic';
+import { withExerciseCompleted, withSetAdjusted, withSetValues } from '../workout/logic';
 import { enqueue } from './writeQueue';
 
 const report = (e: unknown) =>
@@ -139,6 +141,16 @@ export function useWorkout(sessionId: number | null = null) {
     [db, write],
   );
 
+  /** A value typed into a stepper: same queue and optimistic update as the −/+. */
+  const setValues = useCallback(
+    (setId: number, values: SetValues) =>
+      write(
+        () => setSetValues(db, setId, values),
+        (v) => withSetValues(v, setId, values),
+      ),
+    [db, write],
+  );
+
   const addSet = useCallback(
     (workoutExerciseId: number) => write(() => addSetLike(db, workoutExerciseId)),
     [db, write],
@@ -218,6 +230,7 @@ export function useWorkout(sessionId: number | null = null) {
     reload,
     completeExercise,
     adjust,
+    setValues,
     addSet,
     changeKind,
     removeSet,

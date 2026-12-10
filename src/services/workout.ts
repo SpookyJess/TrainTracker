@@ -472,6 +472,36 @@ export async function adjustSet(
   });
 }
 
+/** Absolute values typed into a set (tap the number of a stepper); undefined leaves it alone. */
+export interface SetValues {
+  weightKg?: number;
+  reps?: number;
+  durationS?: number;
+}
+
+function absolute(value: number | undefined, round: (n: number) => number): number | undefined {
+  if (value === undefined || !Number.isFinite(value)) return undefined;
+  return Math.max(0, round(value));
+}
+
+/**
+ * Writes typed values to a set: the same rules as `adjustSet` (weight rounded to 1e-9 kg so a
+ * weight typed in lb reads back as the same lb, whole reps and seconds, never below 0). Values
+ * that are not finite numbers are ignored.
+ */
+export async function setSetValues(
+  db: SqlDatabase,
+  setId: number,
+  values: SetValues,
+): Promise<void> {
+  await setContext(db, setId);
+  await updateSet(db, setId, {
+    weightKg: absolute(values.weightKg, roundKg),
+    reps: absolute(values.reps, Math.round),
+    durationS: absolute(values.durationS, Math.round),
+  });
+}
+
 /**
  * Re-links the drop sets of a workout exercise with `resolveDrops` (a drop hangs off the
  * nearest earlier normal set, or becomes normal). No transaction of its own.

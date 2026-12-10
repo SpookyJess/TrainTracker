@@ -6,6 +6,7 @@ import type {
   ExerciseType,
   PreviousSet,
   SetAdjustment,
+  SetValues,
   SetView,
   Suggestion,
   WeightUnit,
@@ -271,6 +272,23 @@ export function withSetAdjusted(
       weightKg: bump(s.weightKg, delta.weightDeltaKg, roundKg),
       reps: bump(s.reps, delta.repsDelta, Math.round),
       durationS: bump(s.durationS, delta.durationDeltaS, Math.round),
+    }),
+  );
+}
+
+const typed = (value: number | null, next: number | undefined, round: (n: number) => number) =>
+  next === undefined || !Number.isFinite(next) ? value : Math.max(0, round(next));
+
+/** Optimistic copy of the view after typing a value (same rules as the setSetValues service). */
+export function withSetValues(view: WorkoutView, setId: number, values: SetValues): WorkoutView {
+  return withSets(
+    view,
+    (_, s) => s.id === setId,
+    (s) => ({
+      ...s,
+      weightKg: typed(s.weightKg, values.weightKg, roundKg),
+      reps: typed(s.reps, values.reps, Math.round),
+      durationS: typed(s.durationS, values.durationS, Math.round),
     }),
   );
 }

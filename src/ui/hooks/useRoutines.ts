@@ -129,6 +129,11 @@ export function useRoutineEditor(routeId: string) {
       updateItem(index, (e) => ({
         targetSets: Math.min(MAX_SETS, Math.max(1, e.targetSets + delta)),
       })),
+    /** Sets typed by tapping the number: whole, clamped to 1..MAX_SETS. */
+    setSets: (index: number, sets: number) =>
+      updateItem(index, () => ({
+        targetSets: Math.min(MAX_SETS, Math.max(1, Math.round(sets))),
+      })),
     setTarget: (index: number, choice: TargetChoice) =>
       updateItem(index, () =>
         choice.kind === 'reps'
