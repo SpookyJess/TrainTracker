@@ -2,6 +2,7 @@
 export * from './bootstrap';
 export * from './exercises';
 export * from './history';
+export * from './plates';
 export * from './records';
 export * from './routines';
 export * from './settings';
