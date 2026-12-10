@@ -85,7 +85,6 @@ describe('workout service', () => {
         images: ['1-0', '1-1'],
         supersetGroup: null,
         targets: { sets: 3, repMin: 8, repMax: 12, durationS: null, restS: 150 },
-        restS: 150,
         suggestion: { reason: 'increase_weight', weightKg: 62.5, reps: 8, durationS: null },
       });
       expect(ex.sets.map((s) => [s.kind, s.weightKg, s.reps, s.completed])).toEqual([
@@ -482,7 +481,7 @@ describe('workout service', () => {
         durationS: null,
         restS: null,
       });
-      expect(v.exercises[0].restS).toBe(90);
+      expect(v.exercises[0]).not.toHaveProperty('restS');
       expect(v.exercises[1].sets).toHaveLength(3);
     });
 
@@ -571,6 +570,70 @@ describe('workout service', () => {
       disk.close();
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  describe('editing a finished workout', () => {
+    it('editing a past set changes the "previous" and suggestion of the next workout', async () => {
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [
+        { weightKg: 60, reps: 8 },
+      ]);
+      const id = await startEmptyWorkout(db, () => '2026-12-05T10:00:00.000Z');
+      await addExercisesToWorkout(db, id, [BENCH]);
+      expect((await view(db)).exercises[0].sets[0].previous).toMatchObject({
+        weightKg: 60,
+        reps: 8,
+      });
+
+      const pastSet = (await getWorkoutView(db, past))!.exercises[0].sets[0];
+      await adjustSet(db, pastSet.id, { weightDeltaKg: 5, repsDelta: -2 });
+      expect((await view(db)).exercises[0].sets[0].previous).toMatchObject({
+        weightKg: 65,
+        reps: 6,
+      });
+      await setSetKind(db, pastSet.id, 'warmup');
+      expect((await view(db)).exercises[0].sets[0].previous).toMatchObject({ kind: 'warmup' });
+    });
+
+    it('set and exercise writes work on a finished workout; a new set is already done', async () => {
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [
+        { weightKg: 60, reps: 8 },
+        { weightKg: 60, reps: 7 },
+      ]);
+      await db.run('UPDATE workouts SET finished_at = ? WHERE id = ?', [
+        '2026-12-01T11:00:00.000Z',
+        past,
+      ]);
+      const weId = (await getWorkoutView(db, past))!.exercises[0].workoutExerciseId;
+
+      const added = await addSetLike(db, weId);
+      let ex = (await getWorkoutView(db, past))!.exercises[0];
+      expect(ex.sets.map((s) => [s.id, s.weightKg, s.reps, s.completed])).toEqual([
+        [ex.sets[0].id, 60, 8, true],
+        [ex.sets[1].id, 60, 7, true],
+        [added, 60, 7, true],
+      ]);
+      expect(ex.sets[2].completedAt).toBe('2026-12-01T11:00:00.000Z');
+
+      await setSetKind(db, added, 'drop');
+      await deleteSet(db, ex.sets[0].id);
+      ex = (await getWorkoutView(db, past))!.exercises[0];
+      expect(ex.sets.map((s) => [s.position, s.kind, s.parentSetId])).toEqual([
+        [0, 'normal', null],
+        [1, 'drop', ex.sets[0].id],
+      ]);
+
+      await removeExercise(db, weId);
+      expect((await getWorkoutView(db, past))!.exercises).toEqual([]);
+      expect((await getWorkoutView(db, past))!.finishedAt).toBe('2026-12-01T11:00:00.000Z');
+    });
+
+    it('a set added to the workout in progress is still not done', async () => {
+      const id = await startEmptyWorkout(db);
+      const [we] = await addExercisesToWorkout(db, id, [BENCH]);
+      const added = await addSetLike(db, we);
+      const set = (await view(db)).exercises[0].sets.find((s) => s.id === added);
+      expect(set?.completed).toBe(false);
+    });
   });
 
   describe('pickActiveSet', () => {

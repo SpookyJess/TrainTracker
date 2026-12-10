@@ -77,8 +77,6 @@ export interface WorkoutExerciseView {
   /** Exercises sharing a non-null group form a superset. */
   supersetGroup: number | null;
   targets: WorkoutTargets;
-  /** Effective rest after a set: `targets.restS`, or the `defaultRestS` setting. */
-  restS: number;
   /** Progressive-overload suggestion from the finished history, or null. */
   suggestion: Suggestion | null;
   sets: SetView[];
@@ -313,7 +311,6 @@ async function exerciseView(
   we: WorkoutExerciseDetail,
   position: number,
   stepKg: number,
-  defaultRestS: number,
 ): Promise<WorkoutExerciseView> {
   const exercise = await requireExercise(db, we.exerciseId);
   // Only sessions started before this workout, so an old workout shows its own "previous".
@@ -339,7 +336,6 @@ async function exerciseView(
       durationS: we.targetDurationS,
       restS: we.restS,
     },
-    restS: we.restS ?? defaultRestS,
     suggestion: suggestionFor(exercise.type, history, we, stepKg),
     sets: we.sets.map((s: SetRow, i) => ({
       id: s.id,
@@ -361,16 +357,14 @@ async function exerciseView(
 export async function getWorkoutView(db: SqlDatabase, id: number): Promise<WorkoutView | null> {
   const w = await getWorkout(db, id);
   if (!w) return null;
-  const { weightStepKg, defaultRestS } = await getAppSettings(db);
+  const { weightStepKg } = await getAppSettings(db);
   const routine =
     w.routineId === null
       ? null
       : await db.get<{ name: string }>('SELECT name FROM routines WHERE id = ?', [w.routineId]);
   const exercises: WorkoutExerciseView[] = [];
   for (let i = 0; i < w.exercises.length; i++) {
-    exercises.push(
-      await exerciseView(db, w.id, w.startedAt, w.exercises[i], i, weightStepKg, defaultRestS),
-    );
+    exercises.push(await exerciseView(db, w.id, w.startedAt, w.exercises[i], i, weightStepKg));
   }
   const sets = exercises.flatMap((e) => e.sets);
   return {
@@ -516,8 +510,18 @@ export async function setSetKind(db: SqlDatabase, setId: number, kind: SetKind):
   });
 }
 
-/** Appends a copy of the exercise's last set (not completed; a drop keeps its parent); returns its id. */
+/**
+ * Appends a copy of the exercise's last set (a drop keeps its parent); returns its id. In the
+ * workout in progress the copy is not completed. In a finished workout (editing a past
+ * session) it is added already completed, at the workout's finish time, so it counts.
+ */
 export async function addSetLike(db: SqlDatabase, workoutExerciseId: number): Promise<number> {
+  const workout = await db.get<{ finished_at: string | null }>(
+    `SELECT w.finished_at FROM workouts w
+     JOIN workout_exercises we ON we.workout_id = w.id WHERE we.id = ?`,
+    [workoutExerciseId],
+  );
+  const finishedAt = workout?.finished_at ?? null;
   const last = await db.get<{
     kind: SetKind;
     parent_set_id: number | null;
@@ -530,20 +534,23 @@ export async function addSetLike(db: SqlDatabase, workoutExerciseId: number): Pr
      WHERE workout_exercise_id = ? ORDER BY position DESC, id DESC LIMIT 1`,
     [workoutExerciseId],
   );
-  return addSet(
-    db,
-    workoutExerciseId,
-    last
-      ? {
-          kind: last.kind,
-          parentSetId: last.parent_set_id,
-          weightKg: last.weight_kg,
-          reps: last.reps,
-          durationS: last.duration_s,
-          distanceM: last.distance_m,
-        }
-      : {},
-  );
+  const input = last
+    ? {
+        kind: last.kind,
+        parentSetId: last.parent_set_id,
+        weightKg: last.weight_kg,
+        reps: last.reps,
+        durationS: last.duration_s,
+        distanceM: last.distance_m,
+      }
+    : {};
+  if (finishedAt === null) return addSet(db, workoutExerciseId, input);
+  let id = 0;
+  await db.transaction(async () => {
+    id = await addSet(db, workoutExerciseId, input);
+    await completeSet(db, id, () => finishedAt);
+  });
+  return id;
 }
 
 /**
@@ -560,7 +567,7 @@ export async function deleteSet(db: SqlDatabase, setId: number): Promise<void> {
 
 /**
  * Appends exercises to a workout, each prefilled from its last session (or AD_HOC_SETS empty
- * sets). Targets are null (rest falls back to the setting). Returns the workout_exercise ids.
+ * sets). Targets are null. Returns the workout_exercise ids.
  * Throws if the workout does not exist or is already finished.
  */
 export async function addExercisesToWorkout(

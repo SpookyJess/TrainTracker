@@ -52,7 +52,6 @@ function ex(
     images: [],
     supersetGroup: null,
     targets: { sets: 3, repMin: 8, repMax: 12, durationS: null, restS: null },
-    restS: 90,
     suggestion: null,
     sets: sets.map((s, i) => ({ ...s, position: i })),
     ...extra,
