@@ -7,6 +7,7 @@ export {
   type EditableNumberProps,
   type NumberEntry,
 } from './EditableNumber';
+export { ExerciseIcon, type ExerciseIconProps } from './ExerciseIcon';
 export { ExerciseImage, type ExerciseImageProps } from './ExerciseImage';
 export { Icon, type IconName, type IconProps } from './Icon';
 export { KeyboardScrollView } from './KeyboardScrollView';

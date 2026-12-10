@@ -11,7 +11,7 @@ export interface ListRowProps {
   onPress?: () => void;
   /** Replaces the chevron (e.g. a play button or check). Pass null for nothing. */
   trailing?: ReactNode;
-  /** Content before the text (e.g. an ExerciseImage). */
+  /** Content before the text (e.g. an ExerciseIcon). */
   leading?: ReactNode;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
