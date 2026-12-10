@@ -24,7 +24,7 @@ export function RecordsScreen() {
   const [search, setSearch] = useState('');
   const all = records.data;
   const shown = useMemo(
-    () => (all ? filterBySearch(all, search, (r) => `${r.name} ${r.nameEn}`) : undefined),
+    () => (all ? filterBySearch(all, search, (r) => `${r.name} ${r.nameEn ?? ''}`) : undefined),
     [all, search],
   );
 

@@ -7,9 +7,12 @@ import {
   backupFailureCode,
   backupFileName,
   BackupFileError,
-  exportBackupFile,
+  assertCanShare,
+  exportBackupJson,
   pickBackupFile,
   restoreBackup,
+  shareBackupFile,
+  writeBackupFile,
 } from '../backupFiles';
 
 // In-memory stand-ins for the three Expo modules.
@@ -17,16 +20,13 @@ const mockFiles = new Map<string, string>();
 const mockFailRead = { value: false };
 
 jest.mock('expo-file-system', () => {
-  class Directory {
-    readonly uri: string;
-    constructor(uri: string) {
-      this.uri = uri;
-    }
-  }
   class File {
     readonly uri: string;
     constructor(...parts: (string | { uri: string })[]) {
       this.uri = parts.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
+    }
+    get name() {
+      return this.uri.slice(this.uri.lastIndexOf('/') + 1);
     }
     create(options?: { overwrite?: boolean }) {
       if (mockFiles.has(this.uri) && !options?.overwrite) throw new Error('exists');
@@ -40,6 +40,21 @@ jest.mock('expo-file-system', () => {
       const content = mockFiles.get(this.uri);
       if (content === undefined) throw new Error('missing');
       return content;
+    }
+    delete() {
+      if (!mockFiles.delete(this.uri)) throw new Error('missing');
+    }
+  }
+  class Directory {
+    readonly uri: string;
+    constructor(uri: string) {
+      this.uri = uri;
+    }
+    /** Files directly inside this directory. */
+    list() {
+      return [...mockFiles.keys()]
+        .filter((u) => u.startsWith(`${this.uri}/`) && !u.slice(this.uri.length + 1).includes('/'))
+        .map((u) => new File(u));
     }
   }
   return { File, Directory, Paths: { cache: new Directory('file:///cache') } };
@@ -102,35 +117,53 @@ describe('backupFileName', () => {
   });
 });
 
-describe('exportBackupFile', () => {
-  it('writes the backup to the cache directory and opens the share sheet', async () => {
+const DEC_10 = new Date(2026, 11, 10, 9, 0);
+const DEC_10_URI = 'file:///cache/traintracker-2026-12-10.json';
+
+describe('export steps', () => {
+  it('writes the backup to the cache directory and shares it as JSON', async () => {
     const db = await seeded();
-    const name = await exportBackupFile(db, () => new Date(2026, 11, 10, 9, 0));
-    expect(name).toBe('traintracker-2026-12-10.json');
-    const uri = 'file:///cache/traintracker-2026-12-10.json';
+    const json = await exportBackupJson(db, DEC_10);
+    const uri = await writeBackupFile(json, DEC_10);
+    expect(uri).toBe(DEC_10_URI);
+    const parsed = JSON.parse(mockFiles.get(uri) ?? '');
+    expect(parsed.app).toBe('gym-app');
+    expect(parsed.exportedAt).toBe(DEC_10.toISOString());
+    expect(parsed.tables.routines).toHaveLength(1);
+
+    await shareBackupFile(uri);
     expect(Sharing.shareAsync).toHaveBeenCalledWith(
       uri,
       expect.objectContaining({ mimeType: 'application/json' }),
     );
-    const parsed = JSON.parse(mockFiles.get(uri) ?? '');
-    expect(parsed.app).toBe('gym-app');
-    expect(parsed.tables.routines).toHaveLength(1);
   });
 
-  it('replaces an earlier export of the same day', async () => {
-    const db = await seeded();
-    const uri = 'file:///cache/traintracker-2026-12-10.json';
-    mockFiles.set(uri, 'old');
-    await exportBackupFile(db, () => new Date(2026, 11, 10, 9, 0));
-    expect(mockFiles.get(uri)).not.toBe('old');
+  it('deletes earlier exports from the cache and keeps other files', async () => {
+    mockFiles.set('file:///cache/traintracker-2026-12-01.json', 'old');
+    mockFiles.set(DEC_10_URI, 'old same day');
+    mockFiles.set('file:///cache/other.json', 'keep');
+    mockFiles.set('file:///cache/traintracker-notes.txt', 'keep');
+    mockFiles.set('file:///cache/sub/traintracker-2026-12-02.json', 'keep');
+    await writeBackupFile('{"new":true}', DEC_10);
+    expect([...mockFiles.keys()].sort()).toEqual([
+      'file:///cache/other.json',
+      'file:///cache/sub/traintracker-2026-12-02.json',
+      'file:///cache/traintracker-2026-12-10.json',
+      'file:///cache/traintracker-notes.txt',
+    ]);
+    expect(mockFiles.get(DEC_10_URI)).toBe('{"new":true}');
   });
 
-  it('fails with share_unavailable before writing anything', async () => {
-    const db = await seeded();
+  it('fails with share_unavailable when the device cannot share', async () => {
     Sharing.isAvailableAsync.mockResolvedValue(false);
-    expect(await codeOf(exportBackupFile(db))).toBe('share_unavailable');
-    expect(mockFiles.size).toBe(0);
-    expect(Sharing.shareAsync).not.toHaveBeenCalled();
+    expect(await codeOf(assertCanShare())).toBe('share_unavailable');
+    Sharing.isAvailableAsync.mockResolvedValue(true);
+    await expect(assertCanShare()).resolves.toBeUndefined();
+  });
+
+  it('reports a share sheet failure as unknown', async () => {
+    Sharing.shareAsync.mockRejectedValueOnce(new Error('boom'));
+    expect(await codeOf(shareBackupFile(DEC_10_URI))).toBe('unknown');
   });
 });
 
@@ -147,12 +180,15 @@ describe('pickBackupFile', () => {
       assets: [{ uri: 'file:///cache/picked/b.json', name: 'b.json' }],
     });
     expect(await pickBackupFile()).toEqual({ name: 'b.json', text: '{"x":1}' });
+    // The picker's cache copy is deleted once read.
+    expect(mockFiles.has('file:///cache/picked/b.json')).toBe(false);
     expect(DocumentPicker.getDocumentAsync).toHaveBeenCalledWith(
       expect.objectContaining({ copyToCacheDirectory: true, multiple: false }),
     );
   });
 
-  it('fails with read_failed when the file cannot be read', async () => {
+  it('fails with read_failed when the file cannot be read, still deleting the copy', async () => {
+    mockFiles.set('file:///cache/picked/b.json', '{}');
     mockFailRead.value = true;
     DocumentPicker.getDocumentAsync.mockResolvedValue({
       canceled: false,
@@ -161,14 +197,14 @@ describe('pickBackupFile', () => {
     const error = await pickBackupFile().catch((e: unknown) => e);
     expect(error).toBeInstanceOf(BackupFileError);
     expect(backupFailureCode(error)).toBe('read_failed');
+    expect(mockFiles.has('file:///cache/picked/b.json')).toBe(false);
   });
 });
 
 describe('restoreBackup', () => {
   it('replaces the data with an exported backup', async () => {
     const source = await seeded();
-    await exportBackupFile(source, () => new Date(2026, 11, 10, 9, 0));
-    const text = mockFiles.get('file:///cache/traintracker-2026-12-10.json') ?? '';
+    const text = await exportBackupJson(source, DEC_10);
 
     const target = await libraryDb();
     await createRoutine(target, 'Otra', () => '2026-11-01T10:00:00.000Z');
@@ -200,8 +236,7 @@ describe('restoreBackup', () => {
 
   it('rolls back a backup that fails midway (a dangling routine reference)', async () => {
     const source = await seeded();
-    await exportBackupFile(source, () => new Date(2026, 11, 10, 9, 0));
-    const file = JSON.parse(mockFiles.get('file:///cache/traintracker-2026-12-10.json') ?? '');
+    const file = JSON.parse(await exportBackupJson(source, DEC_10));
     // Valid shape, but the routine exercise points at a routine that does not exist: the
     // foreign key fails only after the old data was deleted inside the transaction.
     file.tables.routine_exercises = [

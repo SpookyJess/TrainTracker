@@ -4,15 +4,30 @@ import { Alert } from 'react-native';
 import { getActiveWorkoutId } from '../../services';
 // Not in the services index: it loads the file, sharing and picker native modules.
 import {
+  assertCanShare,
   backupFailureCode,
-  exportBackupFile,
+  exportBackupJson,
   pickBackupFile,
   restoreBackup,
+  shareBackupFile,
+  writeBackupFile,
 } from '../../services/backupFiles';
 import { useDatabase } from '../AppDataProvider';
 import { backupErrorMessage, importConfirmBody } from '../profile/logic';
 import { t } from '../strings';
 import { enqueue } from './writeQueue';
+
+/**
+ * How long the export keeps the buttons busy once the share sheet was asked for. The sheet's
+ * promise may resolve only when it closes (or, on some devices, never), so the busy flag does
+ * not wait for it: this only absorbs a double tap while the sheet is opening.
+ */
+const SHARE_BUSY_MS = 1000;
+
+const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+const showExportError = (e: unknown) =>
+  Alert.alert(t('backup.exportError'), backupErrorMessage(backupFailureCode(e)));
 
 function confirmImport(workoutInProgress: boolean): Promise<boolean> {
   return new Promise((resolve) => {
@@ -30,7 +45,8 @@ function confirmImport(workoutInProgress: boolean): Promise<boolean> {
 
 /**
  * Export (share sheet) and import (file picker → confirmation → import) of a backup. One action
- * at a time; database work goes through the shared write queue. After a successful import
+ * at a time; only the database work goes through the shared write queue (not the file write,
+ * the picker or the share sheet). After a successful import
  * `onImported` runs so the screen reloads; other screens refetch when they gain focus.
  */
 export function useBackup(onImported: () => void) {
@@ -54,9 +70,18 @@ export function useBackup(onImported: () => void) {
     () =>
       run('export', async () => {
         try {
-          await enqueue(() => exportBackupFile(db));
+          await assertCanShare();
+          const now = new Date();
+          // Only the database read runs in the write queue; an open share sheet must never
+          // hold up the writes queued behind it.
+          const json = await enqueue(() => exportBackupJson(db, now));
+          const uri = await writeBackupFile(json, now);
+          const sharing = shareBackupFile(uri);
+          sharing.catch(showExportError);
+          // Released when the sheet closes or after SHARE_BUSY_MS, whichever comes first.
+          await Promise.race([sharing.catch(() => undefined), delay(SHARE_BUSY_MS)]);
         } catch (e) {
-          Alert.alert(t('backup.exportError'), backupErrorMessage(backupFailureCode(e)));
+          showExportError(e);
         }
       }),
     [db, run],

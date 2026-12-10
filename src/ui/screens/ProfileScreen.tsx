@@ -36,10 +36,13 @@ import {
   weightStepLabel,
   weightStepOptions,
 } from '../profile/logic';
-import { t } from '../strings';
+import { t, type StringKey } from '../strings';
 import { useTheme } from '../theme';
 
-const UNITS: WeightUnit[] = ['kg', 'lb'];
+const UNITS: { value: WeightUnit; label: StringKey }[] = [
+  { value: 'kg', label: 'profile.unitKg' },
+  { value: 'lb', label: 'profile.unitLb' },
+];
 
 type Sheet = 'step' | 'language' | null;
 
@@ -140,7 +143,7 @@ export function ProfileScreen() {
             <Text>{t('profile.units')}</Text>
             <Segmented
               accessibilityLabel={t('profile.units')}
-              options={UNITS.map((u) => ({ value: u, label: u }))}
+              options={UNITS.map((u) => ({ value: u.value, label: t(u.label) }))}
               value={settings.unit}
               onChange={changeUnit}
             />

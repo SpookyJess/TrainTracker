@@ -314,6 +314,8 @@ export const es = {
   'profile.records': 'Récords',
   'profile.settings': 'Ajustes',
   'profile.units': 'Unidades',
+  'profile.unitKg': 'kg',
+  'profile.unitLb': 'lb',
   'profile.weightStep': 'Salto de peso',
   'profile.weightStepSheet': 'Salto de los botones − y +',
   'profile.language': 'Idioma',

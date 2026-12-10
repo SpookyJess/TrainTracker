@@ -41,30 +41,64 @@ export function backupFileName(now: Date): string {
 }
 
 const JSON_MIME = 'application/json';
+const BACKUP_FILE_PATTERN = /^traintracker-\d{4}-\d{2}-\d{2}\.json$/;
+
+/** Throws BackupFileError('share_unavailable') when the device has no share sheet. */
+export async function assertCanShare(): Promise<void> {
+  if (!(await Sharing.isAvailableAsync())) throw new BackupFileError('share_unavailable');
+}
 
 /**
- * Writes every user data table to `traintracker-YYYY-MM-DD.json` in the cache directory
- * (replacing a file of the same name) and opens the system share sheet with it. Resolves once
- * the sheet is closed. Returns the file name.
+ * Exporting is split in three steps so that only the database read has to run in the UI's
+ * write queue: the file write and the share sheet (which may stay open for a long time) run
+ * outside it.
+ *
+ * Step 1, the database read: every user data table as JSON.
  */
-export async function exportBackupFile(
-  db: SqlDatabase,
-  now: () => Date = () => new Date(),
-): Promise<string> {
-  if (!(await Sharing.isAvailableAsync())) throw new BackupFileError('share_unavailable');
-  const date = now();
-  const json = await exportBackup(db, () => date.toISOString());
-  const name = backupFileName(date);
-  let file: File;
+export function exportBackupJson(db: SqlDatabase, now: Date): Promise<string> {
+  return exportBackup(db, () => now.toISOString());
+}
+
+/** Deletes earlier backup exports left in the cache directory. Best effort: never throws. */
+function deleteOldExports(): void {
   try {
-    file = new File(Paths.cache, name);
+    for (const entry of Paths.cache.list()) {
+      if (entry instanceof File && BACKUP_FILE_PATTERN.test(entry.name)) {
+        try {
+          entry.delete();
+        } catch {
+          // A file that cannot be deleted is left for the system to clear.
+        }
+      }
+    }
+  } catch {
+    // Listing failed: nothing to clean up.
+  }
+}
+
+/**
+ * Step 2: deletes older `traintracker-*.json` exports from the cache directory, then writes
+ * `json` to `traintracker-YYYY-MM-DD.json` there. Returns the file's URI.
+ */
+export async function writeBackupFile(json: string, now: Date): Promise<string> {
+  deleteOldExports();
+  try {
+    const file = new File(Paths.cache, backupFileName(now));
     file.create({ overwrite: true });
     await file.write(json);
+    return file.uri;
   } catch (e) {
     throw new BackupFileError('unknown', e instanceof Error ? e.message : String(e));
   }
-  await Sharing.shareAsync(file.uri, { mimeType: JSON_MIME, UTI: 'public.json' });
-  return name;
+}
+
+/** Step 3: opens the system share sheet with the file. Resolves when the sheet closes. */
+export async function shareBackupFile(uri: string): Promise<void> {
+  try {
+    await Sharing.shareAsync(uri, { mimeType: JSON_MIME, UTI: 'public.json' });
+  } catch (e) {
+    throw new BackupFileError('unknown', e instanceof Error ? e.message : String(e));
+  }
 }
 
 /** A backup file the user picked, already read; not yet validated. */
@@ -75,7 +109,8 @@ export interface PickedBackup {
 
 /**
  * Opens the system file picker for a JSON file and reads it. Null when the user cancels.
- * Throws BackupFileError('read_failed') when the file cannot be read. Nothing is imported yet.
+ * Throws BackupFileError('read_failed') when the file cannot be read. The picker's cache copy is
+ * deleted once read. Nothing is imported yet.
  */
 export async function pickBackupFile(): Promise<PickedBackup | null> {
   const result = await DocumentPicker.getDocumentAsync({
@@ -86,11 +121,19 @@ export async function pickBackupFile(): Promise<PickedBackup | null> {
   });
   if (result.canceled || result.assets.length === 0) return null;
   const asset = result.assets[0];
+  const file = new File(asset.uri);
   try {
-    const text = await new File(asset.uri).text();
+    const text = await file.text();
     return { name: asset.name, text };
   } catch (e) {
     throw new BackupFileError('read_failed', e instanceof Error ? e.message : String(e));
+  } finally {
+    // The picker copied the file into the cache (copyToCacheDirectory); the text is all we need.
+    try {
+      file.delete();
+    } catch {
+      // Left for the system to clear.
+    }
   }
 }
 
