@@ -20,6 +20,7 @@ import {
   exportBackup,
   importBackup,
 } from '../backup';
+import { getAppSettings, updateAppSettings } from '../../services/settings';
 
 async function freshDb(): Promise<SqlDatabase> {
   const db = createTestDatabase();
@@ -386,5 +387,22 @@ describe('backup', () => {
     };
     f.tables.exercises[0].id = 2 ** 40;
     await expectCode(importBackup(await freshDb(), JSON.stringify(f)), 'invalid_data');
+  });
+
+  it('round-trips the gym settings (plates and bar per unit)', async () => {
+    const src = await freshDb();
+    await populate(src);
+    const gym = {
+      platesKg: [20, 10, 5, 2.5],
+      platesLb: [45, 25, 10],
+      barWeightKg: 15,
+      barWeightLb: 35,
+    };
+    await updateAppSettings(src, gym);
+
+    const dst = await freshDb();
+    await importBackup(dst, await exportBackup(src));
+    expect(await getAppSettings(dst)).toMatchObject(gym);
+    expect(await getAppSettings(dst)).toEqual(await getAppSettings(src));
   });
 });

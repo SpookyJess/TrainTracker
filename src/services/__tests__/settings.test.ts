@@ -16,6 +16,10 @@ const DEFAULTS = {
   bodyWeightKg: null,
   heightCm: null,
   language: 'system',
+  platesKg: [25, 20, 15, 10, 5, 2.5, 1.25],
+  platesLb: [45, 35, 25, 10, 5, 2.5],
+  barWeightKg: 20,
+  barWeightLb: 45,
 };
 
 describe('settings service', () => {
@@ -102,6 +106,63 @@ describe('settings service', () => {
     await updateAppSettings(db, { weightStepKg: LB_STEP_KG });
     expect(await updateAppSettings(db, { unit: 'kg' })).toMatchObject({
       weightStepKg: LB_STEP_KG,
+    });
+  });
+
+  describe('gym settings (plates and bar)', () => {
+    it('stores each unit separately and reads them back largest first, deduplicated', async () => {
+      const s = await updateAppSettings(db, {
+        platesKg: [1.25, 20, 5, 20, 10],
+        barWeightKg: 15,
+      });
+      expect(s).toMatchObject({
+        platesKg: [20, 10, 5, 1.25],
+        barWeightKg: 15,
+        platesLb: DEFAULTS.platesLb,
+        barWeightLb: 45,
+      });
+      const t = await updateAppSettings(db, { platesLb: [25, 45], barWeightLb: 35 });
+      expect(t).toMatchObject({ platesKg: [20, 10, 5, 1.25], platesLb: [45, 25], barWeightLb: 35 });
+      expect(await getAppSettings(db)).toEqual(t);
+    });
+
+    it('switching the unit keeps both choices', async () => {
+      await updateAppSettings(db, { platesKg: [20, 10], platesLb: [45, 10] });
+      await updateAppSettings(db, { unit: 'lb' });
+      await updateAppSettings(db, { unit: 'kg' });
+      expect(await getAppSettings(db)).toMatchObject({ platesKg: [20, 10], platesLb: [45, 10] });
+    });
+
+    it('an empty plate set is allowed (bar only)', async () => {
+      expect(await updateAppSettings(db, { platesKg: [] })).toMatchObject({ platesKg: [] });
+    });
+
+    it('rejects invalid plates or bars and stores nothing', async () => {
+      await expect(updateAppSettings(db, { platesKg: [20, 0] })).rejects.toThrow(RangeError);
+      await expect(updateAppSettings(db, { platesLb: [45, Number.NaN] })).rejects.toThrow(
+        RangeError,
+      );
+      await expect(updateAppSettings(db, { platesKg: 20 as unknown as number[] })).rejects.toThrow(
+        RangeError,
+      );
+      await expect(updateAppSettings(db, { barWeightKg: 0 })).rejects.toThrow(RangeError);
+      await expect(updateAppSettings(db, { barWeightLb: -45 })).rejects.toThrow(RangeError);
+      expect(await getAppSettings(db)).toEqual(DEFAULTS);
+    });
+
+    it('invalid stored values fall back to the defaults', async () => {
+      await setSetting(db, 'plates_kg', [20, 'x']);
+      await setSetting(db, 'plates_lb', 'all');
+      await setSetting(db, 'bar_weight_kg', 0);
+      await setSetting(db, 'bar_weight_lb', null);
+      expect(await getAppSettings(db)).toEqual(DEFAULTS);
+    });
+
+    it('the returned plate arrays are copies (the defaults cannot be mutated)', async () => {
+      const s = await getAppSettings(db);
+      s.platesKg.push(99);
+      expect(DEFAULT_APP_SETTINGS.platesKg).toEqual(DEFAULTS.platesKg);
+      expect((await getAppSettings(db)).platesKg).toEqual(DEFAULTS.platesKg);
     });
   });
 });
