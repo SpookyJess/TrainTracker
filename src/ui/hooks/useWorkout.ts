@@ -11,6 +11,7 @@ import {
   deleteSet,
   deleteWorkoutSession,
   discardActiveWorkout,
+  exerciseRecordAfter,
   finishActiveWorkout,
   getActiveWorkoutView,
   getAppSettings,
@@ -201,6 +202,15 @@ export function useWorkout(sessionId: number | null = null) {
     }
   }, [db]);
 
+  /**
+   * Whether the best set of `workoutExerciseId` beats every earlier session (see
+   * exerciseRecordAfter). Queued after every pending write, so it sees them. Throws on failure.
+   */
+  const recordAfter = useCallback(
+    (workoutExerciseId: number) => enqueue(() => exerciseRecordAfter(db, workoutExerciseId)),
+    [db],
+  );
+
   return {
     view,
     settings,
@@ -217,5 +227,6 @@ export function useWorkout(sessionId: number | null = null) {
     finish,
     discard,
     deleteSession,
+    recordAfter,
   };
 }

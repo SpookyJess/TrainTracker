@@ -83,3 +83,30 @@ export function targetLabel(
   if (item.repMin === null || item.repMax === null) return t('editor.setsOnly');
   return t('editor.reps', { min: item.repMin, max: item.repMax });
 }
+
+/**
+ * Spanish number: at most `decimals` decimals, comma, and '.' between thousands (as in the
+ * mockups): 62.5 -> "62,5", 2010 -> "2.010", -6.14 -> "-6,1" with 1 decimal.
+ */
+export function formatDecimal(n: number, decimals = 2): string {
+  const f = 10 ** decimals;
+  const rounded = Math.round(Math.abs(n) * f) / f;
+  const [int, frac] = String(rounded).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const sign = n < 0 && rounded !== 0 ? '-' : '';
+  return `${sign}${grouped}${frac ? `,${frac}` : ''}`;
+}
+
+/**
+ * A weight as a bare number in the display unit ("62,5"). Every weight on the statistics
+ * screen and in the record toast goes through here (and `weightText`), so the unit setting
+ * only has to be applied in one place.
+ */
+export function weightNumber(kg: number, decimals = 2): string {
+  return formatDecimal(kg, decimals);
+}
+
+/** A weight with its unit: "62,5 kg". */
+export function weightText(kg: number, decimals = 2): string {
+  return t('unit.kg', { n: weightNumber(kg, decimals) });
+}

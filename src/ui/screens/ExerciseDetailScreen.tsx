@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import type { ExerciseDetail } from '../../services';
-import { Chip, ExerciseImage, Icon, Screen, SectionLabel, Text } from '../components';
+import { Button, Chip, ExerciseImage, Icon, Screen, SectionLabel, Text } from '../components';
 import { useExerciseDetail } from '../hooks/useExercises';
 import { muscleGroupLabel, muscleLabel, t, type StringKey } from '../strings';
 import { useTheme } from '../theme';
@@ -53,7 +53,14 @@ export function ExerciseDetailScreen({ id }: { id: number }) {
       ) : exercise === null ? (
         <Text muted>{t('detail.notFound')}</Text>
       ) : exercise ? (
-        <DetailBody exercise={exercise} />
+        <>
+          <DetailBody exercise={exercise} />
+          <Button
+            label={t('detail.stats')}
+            variant="ghost"
+            onPress={() => router.push(`/estadisticas/${exercise.id}`)}
+          />
+        </>
       ) : null}
     </Screen>
   );

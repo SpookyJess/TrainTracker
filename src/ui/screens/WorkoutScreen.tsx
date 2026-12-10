@@ -13,15 +13,17 @@ import {
   OptionSheet,
   Screen,
   SectionLabel,
+  showToast,
   Text,
   type SheetOption,
 } from '../components';
 import { LoadingScreen } from '../components/StatusScreen';
 import { longDate } from '../format';
-import { tickHaptic } from '../haptics';
+import { recordHaptic, tickHaptic } from '../haptics';
 import { useSecondsSince } from '../hooks/useClock';
 import { useWorkout } from '../hooks/useWorkout';
 import { newPickerRequest, takePickedExercises } from '../pickerSelection';
+import { recordToastText } from '../stats/logic';
 import { t } from '../strings';
 import { useTheme } from '../theme';
 import { ExerciseCard } from '../workout/ExerciseCard';
@@ -135,14 +137,36 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
   const lastPending = current ? isLastPending(view.exercises, current.workoutExerciseId) : false;
   const others = view.exercises.filter((e) => e.workoutExerciseId !== currentId);
 
+  /**
+   * Active mode only: once the exercise's sets are saved, checks whether its best set beats
+   * every earlier session and, if so, shows "Nuevo récord: 85 kg × 6" with a light tick. Never
+   * awaited by the caller, so it delays neither the next exercise nor leaving on Terminar
+   * (the toast lives above the navigator, so after Terminar it shows on Inicio).
+   */
+  const notifyRecord = (exercise: WorkoutExerciseView, saved: Promise<boolean>) => {
+    if (edit) return;
+    saved
+      .then((ok) => (ok ? workout.recordAfter(exercise.workoutExerciseId) : null))
+      .then(
+        (check) => {
+          if (!check?.isNew) return;
+          showToast(recordToastText(exercise.type, check.best));
+          recordHaptic();
+        },
+        // A failed check only means no toast; the sets themselves are already saved.
+        () => undefined,
+      );
+  };
+
   /** "Siguiente ejercicio": every set of the exercise done, then the next one with sets left. */
   const goNext = (exercise: WorkoutExerciseView) => {
     // A quick double tap would otherwise complete the next exercise unseen.
     const now = Date.now();
     if (now - lastNextAt.current < 400) return;
     lastNextAt.current = now;
-    const { view: after } = workout.completeExercise(exercise.workoutExerciseId);
+    const { view: after, saved } = workout.completeExercise(exercise.workoutExerciseId);
     tickHaptic();
+    notifyRecord(exercise, saved);
     setEditingSet(null);
     if (after) setChosen(exerciseAfterNext(after.exercises, exercise.workoutExerciseId));
   };
@@ -181,7 +205,8 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
   const startFinish = () => {
     if (finishing.current) return;
     finishing.current = true;
-    const currentWeId = current?.workoutExerciseId ?? null;
+    const currentExercise = current;
+    const currentWeId = currentExercise?.workoutExerciseId ?? null;
     const { done, total, canDiscard } = finishSummary(view, currentWeId);
     const buttons: AlertButton[] = [
       { text: t('common.cancel'), style: 'cancel', onPress: release },
@@ -195,7 +220,17 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
     }
     buttons.push({
       text: t('workout.finish'),
-      onPress: () => closeWorkout(() => workout.finish(currentWeId)),
+      onPress: () =>
+        closeWorkout(async () => {
+          const finished = workout.finish(currentWeId);
+          // Not awaited by closeWorkout: the check runs after finishing, behind the navigation.
+          if (currentExercise)
+            notifyRecord(
+              currentExercise,
+              finished.then(() => true),
+            );
+          await finished;
+        }),
     });
     Alert.alert(t('workout.finishTitle'), t('workout.finishBody', { done, total }), buttons, {
       cancelable: true,
