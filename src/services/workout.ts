@@ -12,7 +12,6 @@ import {
   insertWorkout,
   listWorkoutDates,
   reorderWorkoutExercises,
-  uncompleteSet as uncompleteSetRow,
   updateSet,
   writeWorkoutExerciseOrder,
   type SetRow,
@@ -22,7 +21,7 @@ import { suggestNext, type Suggestion, type SuggestionReason } from '../domain/o
 import { prefillSets } from '../domain/prefill';
 import type { ExerciseType, LoggedSet, SessionLog, SetKind } from '../domain/types';
 import { exerciseImages } from './exercises';
-import { getAppSettings, setRestEndsAt } from './settings';
+import { getAppSettings } from './settings';
 
 export type { Suggestion, SuggestionReason };
 
@@ -421,45 +420,25 @@ async function setContext(db: SqlDatabase, setId: number): Promise<SetContext> {
 }
 
 /**
- * Rest rule (ruling): rest is null only while a later member of the superset still has
- * incomplete sets.
- *
- * Marks a set done and returns the rest to start. `restS` is null inside a superset while a
- * later exercise of the same group still has sets to do (A → B with no rest); otherwise it is
- * the exercise's rest or the `defaultRestS` setting.
+ * "Siguiente ejercicio": marks every set of one workout exercise as done, in one transaction.
+ * Sets already done keep their completion time. In a superset only that member is touched.
  */
-export async function completeSetAndGetRest(
+export async function completeExerciseSets(
   db: SqlDatabase,
-  setId: number,
+  workoutExerciseId: number,
   now: () => string = defaultNow,
-): Promise<{ restS: number | null }> {
-  const ctx = await setContext(db, setId);
-  await completeSet(db, setId, now);
-  if (ctx.superset_group !== null) {
-    const pending = await db.get<{ id: number }>(
-      `SELECT we.id FROM workout_exercises we
-       WHERE we.workout_id = ? AND we.superset_group = ? AND we.id <> ?
-         AND (we.position > ? OR (we.position = ? AND we.id > ?))
-         AND EXISTS (SELECT 1 FROM sets s WHERE s.workout_exercise_id = we.id AND s.completed = 0)
-       LIMIT 1`,
-      [
-        ctx.workout_id,
-        ctx.superset_group,
-        ctx.workout_exercise_id,
-        ctx.position,
-        ctx.position,
-        ctx.workout_exercise_id,
-      ],
+): Promise<void> {
+  await db.transaction(async () => {
+    const we = await db.get<{ id: number }>('SELECT id FROM workout_exercises WHERE id = ?', [
+      workoutExerciseId,
+    ]);
+    if (!we) throw new Error(`Workout exercise ${workoutExerciseId} not found`);
+    const pending = await db.all<{ id: number }>(
+      'SELECT id FROM sets WHERE workout_exercise_id = ? AND completed = 0 ORDER BY position',
+      [workoutExerciseId],
     );
-    if (pending) return { restS: null };
-  }
-  if (ctx.rest_s !== null) return { restS: ctx.rest_s };
-  return { restS: (await getAppSettings(db)).defaultRestS };
-}
-
-/** Marks a set as not done. */
-export async function uncompleteSet(db: SqlDatabase, setId: number): Promise<void> {
-  await uncompleteSetRow(db, setId);
+    for (const { id } of pending) await completeSet(db, id, now);
+  });
 }
 
 /** Deltas for the −/+ steppers; null values count as 0 and results never go below 0. */
@@ -645,7 +624,7 @@ export async function moveExercise(
 }
 
 /**
- * Finishes the workout in progress and clears the rest timer. Idempotent: with no workout in
+ * Finishes the workout in progress. Idempotent: with no workout in
  * progress it does nothing and returns null; otherwise returns the finished workout's id.
  */
 export async function finishActiveWorkout(
@@ -656,17 +635,15 @@ export async function finishActiveWorkout(
   if (id === null) return null;
   await db.transaction(async () => {
     await finishWorkout(db, id, now);
-    await setRestEndsAt(db, null);
   });
   return id;
 }
 
-/** Deletes the workout in progress with all its sets and clears the rest timer. */
+/** Deletes the workout in progress with all its sets. */
 export async function discardActiveWorkout(db: SqlDatabase): Promise<void> {
   const id = await getActiveWorkoutId(db);
   await db.transaction(async () => {
     if (id !== null) await deleteWorkout(db, id);
-    await setRestEndsAt(db, null);
   });
 }
 

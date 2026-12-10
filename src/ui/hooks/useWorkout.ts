@@ -6,7 +6,7 @@ import {
   addExercisesToWorkout,
   addSetLike,
   adjustSet,
-  completeSetAndGetRest,
+  completeExerciseSets,
   DEFAULT_APP_SETTINGS,
   deleteSet,
   discardActiveWorkout,
@@ -16,7 +16,6 @@ import {
   moveExercise,
   removeExercise,
   setSetKind,
-  uncompleteSet,
   type AppSettings,
   type SetAdjustment,
   type SetKind,
@@ -24,7 +23,7 @@ import {
 } from '../../services';
 import { useDatabase } from '../AppDataProvider';
 import { t } from '../strings';
-import { withSetAdjusted, withSetCompleted } from '../workout/logic';
+import { withExerciseCompleted, withSetAdjusted } from '../workout/logic';
 import { enqueue } from './writeQueue';
 
 const report = (e: unknown) =>
@@ -32,7 +31,7 @@ const report = (e: unknown) =>
 
 /**
  * The workout in progress. Every change is written to SQLite at once through the services
- * (one queue, in tap order), so closing the app loses nothing. ✓ and −/+ update the screen
+ * (one queue, in tap order), so closing the app loses nothing. "Siguiente" and −/+ update the screen
  * optimistically first; the view is reloaded from the database once no write is pending, and
  * after a failed write, so the screen always ends up showing what is stored.
  */
@@ -97,26 +96,25 @@ export function useWorkout() {
   );
 
   /**
-   * ✓ on a set not done yet: marks it done (optimistically) and resolves with the rest to
-   * start (null inside a superset before its last member; undefined if the write failed).
-   * The returned view is the optimistic one, for choosing the next exercise.
+   * "Siguiente ejercicio": marks every set of the exercise done (optimistically first). Returns
+   * the optimistic view, for choosing the next exercise, and the write (resolves to false if
+   * it failed; the failure is already reported).
    */
-  const completeSet = useCallback(
-    (setId: number) => {
+  const completeExercise = useCallback(
+    (workoutExerciseId: number) => {
       const before = latest.current;
-      const after = before ? withSetCompleted(before, setId, true, new Date().toISOString()) : null;
-      const rest = write(() => completeSetAndGetRest(db, setId), after ? () => after : undefined);
-      return { view: after, rest };
+      const after = before
+        ? withExerciseCompleted(before, workoutExerciseId, new Date().toISOString())
+        : null;
+      const saved = write(
+        async () => {
+          await completeExerciseSets(db, workoutExerciseId);
+          return true;
+        },
+        after ? () => after : undefined,
+      ).then((ok) => ok === true);
+      return { view: after, saved };
     },
-    [db, write],
-  );
-
-  const uncomplete = useCallback(
-    (setId: number) =>
-      write(
-        () => uncompleteSet(db, setId),
-        (v) => withSetCompleted(v, setId, false, new Date().toISOString()),
-      ),
     [db, write],
   );
 
@@ -160,8 +158,18 @@ export function useWorkout() {
     [db, write],
   );
 
-  /** Finishes the workout (after every queued write). Throws on failure. */
-  const finish = useCallback(() => enqueue(() => finishActiveWorkout(db)), [db]);
+  /**
+   * Terminar, once confirmed: marks every set of `workoutExerciseId` done (when given), then
+   * finishes the workout, after every queued write. Throws on failure.
+   */
+  const finish = useCallback(
+    (workoutExerciseId: number | null) =>
+      enqueue(async () => {
+        if (workoutExerciseId !== null) await completeExerciseSets(db, workoutExerciseId);
+        return finishActiveWorkout(db);
+      }),
+    [db],
+  );
   /** Deletes the workout in progress. Throws on failure. */
   const discard = useCallback(() => enqueue(() => discardActiveWorkout(db)), [db]);
 
@@ -170,8 +178,7 @@ export function useWorkout() {
     settings,
     error,
     reload,
-    completeSet,
-    uncomplete,
+    completeExercise,
     adjust,
     addSet,
     changeKind,

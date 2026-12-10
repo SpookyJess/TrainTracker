@@ -1,7 +1,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Alert, Pressable, ScrollView, View, type AlertButton } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { SetAdjustment, SetKind, SetView, WorkoutExerciseView } from '../../services';
@@ -17,9 +17,8 @@ import {
   type SheetOption,
 } from '../components';
 import { LoadingScreen } from '../components/StatusScreen';
-import { selectionHaptic, tickHaptic } from '../haptics';
+import { tickHaptic } from '../haptics';
 import { useSecondsSince } from '../hooks/useClock';
-import { useRestTimer } from '../hooks/useRestTimer';
 import { useWorkout } from '../hooks/useWorkout';
 import { newPickerRequest, takePickedExercises } from '../pickerSelection';
 import { t } from '../strings';
@@ -27,15 +26,13 @@ import { useTheme } from '../theme';
 import { ExerciseCard } from '../workout/ExerciseCard';
 import {
   currentExerciseId,
-  exerciseAfterComplete,
-  firstPendingSet,
+  editingSetId,
+  exerciseAfterNext,
+  finishSummary,
   formatClock,
+  isLastPending,
   nextSubtitle,
 } from '../workout/logic';
-import { RestBar } from '../workout/RestBar';
-
-/** "+15 s" button. */
-const REST_EXTEND_S = 15;
 
 type Sheet =
   | { kind: 'set'; set: SetView; index: number }
@@ -44,9 +41,9 @@ type Sheet =
 
 /**
  * Workout in progress (mockup "A · Grafito y lima"): header with the running time and
- * Terminar, rest bar, the current exercise card and the "Siguiente" list. No keyboard: values
- * change with −/+ and a prefilled set is completed with one tap on ✓. The screen stays awake
- * while it is open.
+ * Terminar, the current exercise card and the "Siguiente" list. No keyboard: sets come
+ * prefilled, a tapped row is edited with −/+, and "Siguiente ejercicio" marks every set of the
+ * exercise done and moves on. The screen stays awake while it is open.
  */
 export function WorkoutScreen() {
   useKeepAwake();
@@ -54,15 +51,17 @@ export function WorkoutScreen() {
   const { colors, space } = useTheme();
   const insets = useSafeAreaInsets();
   const workout = useWorkout();
-  const rest = useRestTimer();
   const { view, addExercises } = workout;
   /** Exercise the user picked (or the app advanced to); null follows the active set. */
   const [chosen, setChosen] = useState<number | null>(null);
-  /** Row the user tapped for the steppers; null means the first set still to do. */
+  /** Row the user tapped for the steppers; null means the default row (see editingSetId). */
   const [editingSet, setEditingSet] = useState<number | null>(null);
   const [request] = useState(newPickerRequest);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [closing, setClosing] = useState(false);
+  /** Terminar is running (completing, confirming or closing): a second tap does nothing. */
+  const finishing = useRef(false);
+  const lastNextAt = useRef(0);
 
   // Exercises chosen in the picker arrive when this screen regains focus.
   useFocusEffect(
@@ -99,29 +98,21 @@ export function WorkoutScreen() {
 
   const currentId = currentExerciseId(view, chosen);
   const current = view.exercises.find((e) => e.workoutExerciseId === currentId) ?? null;
-  const editingId =
-    current && editingSet !== null && current.sets.some((s) => s.id === editingSet)
-      ? editingSet
-      : ((current && firstPendingSet(current)?.id) ?? null);
+  const editingId = current ? editingSetId(current, editingSet) : null;
+  const lastPending = current ? isLastPending(view.exercises, current.workoutExerciseId) : false;
   const others = view.exercises.filter((e) => e.workoutExerciseId !== currentId);
 
-  const toggleSet = (exercise: WorkoutExerciseView, set: SetView) => {
-    if (set.completed) {
-      workout.uncomplete(set.id);
-      return;
-    }
-    const { view: after, rest: restResult } = workout.completeSet(set.id);
+  /** "Siguiente ejercicio": every set of the exercise done, then the next one with sets left. */
+  const goNext = (exercise: WorkoutExerciseView) => {
+    // A quick double tap would otherwise complete the next exercise unseen.
+    const now = Date.now();
+    if (now - lastNextAt.current < 400) return;
+    lastNextAt.current = now;
+    const { view: after } = workout.completeExercise(exercise.workoutExerciseId);
     tickHaptic();
     setEditingSet(null);
-    if (after) setChosen(exerciseAfterComplete(after.exercises, exercise.workoutExerciseId));
-    restResult.then((r) => {
-      if (r === undefined) return; // The write failed (already reported).
-      // No rest between superset members: whatever was running is over too.
-      if (r.restS !== null && r.restS > 0) rest.start(r.restS);
-      else rest.clear();
-    });
+    if (after) setChosen(exerciseAfterNext(after.exercises, exercise.workoutExerciseId));
   };
-
   const adjust = (set: SetView, delta: SetAdjustment) => {
     setEditingSet(set.id);
     workout.adjust(set.id, delta);
@@ -132,38 +123,51 @@ export function WorkoutScreen() {
     setEditingSet(null);
   };
 
+  const release = () => {
+    finishing.current = false;
+  };
+
   const closeWorkout = async (action: () => Promise<unknown>) => {
     setClosing(true);
-    rest.clear();
     try {
       await action();
       goHome();
     } catch (e) {
       Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
       setClosing(false);
+      release();
     }
   };
 
-  const confirmFinish = () => {
-    if (view.completedSets === 0) {
-      Alert.alert(t('workout.discardTitle'), t('workout.discardBody'), [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('workout.discard'),
-          style: 'destructive',
-          onPress: () => closeWorkout(workout.discard),
-        },
-      ]);
-      return;
+  /**
+   * Terminar (header, or "Terminar entreno" on the last exercise). Nothing is written until the
+   * user picks an option: Terminar completes the current exercise's sets and finishes,
+   * Descartar entreno deletes the workout, Cancelar changes nothing. Guarded so it cannot run
+   * twice.
+   */
+  const startFinish = () => {
+    if (finishing.current) return;
+    finishing.current = true;
+    const currentWeId = current?.workoutExerciseId ?? null;
+    const { done, total, canDiscard } = finishSummary(view, currentWeId);
+    const buttons: AlertButton[] = [
+      { text: t('common.cancel'), style: 'cancel', onPress: release },
+    ];
+    if (canDiscard) {
+      buttons.push({
+        text: t('workout.discardWorkout'),
+        style: 'destructive',
+        onPress: () => closeWorkout(workout.discard),
+      });
     }
-    Alert.alert(
-      t('workout.finishTitle'),
-      t('workout.finishBody', { done: view.completedSets, total: view.totalSets }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('workout.finish'), onPress: () => closeWorkout(workout.finish) },
-      ],
-    );
+    buttons.push({
+      text: t('workout.finish'),
+      onPress: () => closeWorkout(() => workout.finish(currentWeId)),
+    });
+    Alert.alert(t('workout.finishTitle'), t('workout.finishBody', { done, total }), buttons, {
+      cancelable: true,
+      onDismiss: release,
+    });
   };
 
   const confirmRemove = (exercise: WorkoutExerciseView) => {
@@ -189,10 +193,7 @@ export function WorkoutScreen() {
         label,
         selected: set.kind === k,
         disabled,
-        onPress: () => {
-          selectionHaptic();
-          workout.changeKind(set.id, k);
-        },
+        onPress: () => workout.changeKind(set.id, k),
       });
       return [
         kind('normal', t('workout.kindNormal')),
@@ -243,16 +244,8 @@ export function WorkoutScreen() {
         startedAt={view.startedAt}
         topInset={insets.top}
         disabled={closing}
-        onFinish={confirmFinish}
+        onFinish={startFinish}
       />
-      {rest.timer ? (
-        <RestBar
-          timer={rest.timer}
-          onAdd={() => rest.extend(REST_EXTEND_S)}
-          onEnded={rest.ended}
-          onSkip={rest.clear}
-        />
-      ) : null}
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: insets.bottom + space.xl, gap: space.lg }}
@@ -262,7 +255,9 @@ export function WorkoutScreen() {
             exercise={current}
             editingSetId={editingId}
             weightStepKg={workout.settings.weightStepKg}
-            onToggleSet={(set) => toggleSet(current, set)}
+            nextLabel={t(lastPending ? 'workout.finishWorkout' : 'workout.nextExercise')}
+            nextDisabled={closing}
+            onNext={() => (lastPending ? startFinish() : goNext(current))}
             onSelectSet={(set) => setEditingSet(set.id)}
             onSetMenu={(set) => setSheet({ kind: 'set', set, index: current.sets.indexOf(set) })}
             onAdjust={adjust}

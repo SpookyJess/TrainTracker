@@ -1,11 +1,11 @@
 import { Pressable, View } from 'react-native';
 
-import { Icon, Text } from '../components';
+import { Text } from '../components';
 import { t } from '../strings';
 import { useTheme } from '../theme';
 
-/** Column widths of the set table (mockup grid: 44 | 1fr | 64 | 52 | 44, gap 6). */
-export const SET_COLUMNS = { label: 44, kg: 64, reps: 52, check: 44, gap: 6 } as const;
+/** Column widths of the set table (grid: 44 | 1fr | 64 | 52, gap 6). */
+export const SET_COLUMNS = { label: 44, kg: 64, reps: 52, gap: 6 } as const;
 /** Width of the single value column of timed and cardio exercises (kg + gap + reps). */
 export const SINGLE_VALUE_WIDTH = SET_COLUMNS.kg + SET_COLUMNS.gap + SET_COLUMNS.reps;
 
@@ -19,14 +19,13 @@ export interface SetRowProps {
   completed: boolean;
   /** The set the steppers edit: lime outline. */
   editing: boolean;
-  onToggle: () => void;
   onSelect: () => void;
   onLongPress: () => void;
 }
 
 /**
- * One set: Serie | Anterior | kg | Reps | ✓. Done rows have the tint background and a lime
- * check; the edited row has a lime outline. One tap on ✓ completes (or uncompletes) the set.
+ * One set: Serie | Anterior | kg | Reps. Tapping the row selects it for the steppers (lime
+ * outline); long-pressing it opens the set-kind sheet. Done rows have the tint background.
  */
 export function SetRow({
   label,
@@ -35,11 +34,10 @@ export function SetRow({
   values,
   completed,
   editing,
-  onToggle,
   onSelect,
   onLongPress,
 }: SetRowProps) {
-  const { colors, radius, font, minTouch } = useTheme();
+  const { colors, radius, font } = useTheme();
   const valueStyle = {
     textAlign: 'center' as const,
     fontSize: 18,
@@ -106,29 +104,6 @@ export function SetRow({
             </Text>
           </>
         )}
-      </Pressable>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityLabel={
-          completed ? t('workout.setDone', { label }) : t('workout.markSet', { label })
-        }
-        accessibilityState={{ checked: completed }}
-        onPress={onToggle}
-        hitSlop={4}
-        style={({ pressed }) => ({
-          width: minTouch,
-          height: minTouch,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: radius.button,
-          borderCurve: 'continuous',
-          borderWidth: 2,
-          borderColor: completed ? colors.accent : colors.border,
-          backgroundColor: completed ? colors.accent : pressed ? colors.surface2 : 'transparent',
-          transform: [{ scale: pressed ? 0.96 : 1 }],
-        })}
-      >
-        <Icon name="check" color={completed ? colors.onAccent : colors.muted} size={20} />
       </Pressable>
     </View>
   );

@@ -1,19 +1,20 @@
 import type { SetView, WorkoutExerciseView, WorkoutView } from '../../services';
 import {
   currentExerciseId,
+  editingSetId,
   elapsedSeconds,
-  exerciseAfterComplete,
+  exerciseAfterNext,
   exerciseSubtitle,
+  finishSummary,
   formatClock,
   formatWeight,
   nextSubtitle,
   previousLabel,
-  remainingSeconds,
-  restFraction,
   setLabels,
   suggestionText,
+  isLastPending,
+  withExerciseCompleted,
   withSetAdjusted,
-  withSetCompleted,
 } from '../workout/logic';
 
 let nextSetId = 1;
@@ -81,20 +82,9 @@ describe('workout screen logic', () => {
     expect(formatClock(-3)).toBe('0:00');
   });
 
-  it('computes elapsed and remaining time from timestamps, not ticks', () => {
+  it('computes elapsed time from timestamps, not ticks', () => {
     const start = Date.parse('2026-12-10T10:00:00.000Z');
     expect(elapsedSeconds('2026-12-10T10:00:00.000Z', start + 1453_400)).toBe(1453);
-    expect(remainingSeconds('2026-12-10T10:01:30.000Z', start)).toBe(90);
-    expect(remainingSeconds('2026-12-10T10:01:30.000Z', start + 89_100)).toBe(1);
-    expect(remainingSeconds('2026-12-10T10:01:30.000Z', start + 90_000)).toBe(0);
-    expect(remainingSeconds('2026-12-10T10:01:30.000Z', start + 500_000)).toBe(0);
-  });
-
-  it('computes the rest bar fraction', () => {
-    expect(restFraction(45, 90)).toBe(0.5);
-    expect(restFraction(0, 90)).toBe(0);
-    expect(restFraction(30, null)).toBe(1);
-    expect(restFraction(100, 90)).toBe(1);
   });
 
   it('formats weights with a decimal comma and dashes for missing values', () => {
@@ -159,54 +149,81 @@ describe('workout screen logic', () => {
     expect(currentExerciseId(view([]), null)).toBeNull();
   });
 
-  describe('exerciseAfterComplete', () => {
+  describe('exerciseAfterNext', () => {
     it('stays on an exercise with sets left', () => {
-      expect(exerciseAfterComplete([ex(1, [set(true), set()]), ex(2, [set()])], 1)).toBe(1);
+      expect(exerciseAfterNext([ex(1, [set(true), set()]), ex(2, [set()])], 1)).toBe(1);
     });
 
     it('moves to the next pending exercise when one is finished', () => {
       const list = [ex(1, [set(true)]), ex(2, [set(true)]), ex(3, [set()])];
-      expect(exerciseAfterComplete(list, 1)).toBe(3);
+      expect(exerciseAfterNext(list, 1)).toBe(3);
     });
 
     it('wraps round to an earlier skipped exercise', () => {
       const list = [ex(1, [set()]), ex(2, [set(true)]), ex(3, [set(true)])];
-      expect(exerciseAfterComplete(list, 3)).toBe(1);
+      expect(exerciseAfterNext(list, 3)).toBe(1);
     });
 
     it('alternates inside a superset: A then B then A', () => {
       const a = ex(1, [set(true), set()], { supersetGroup: 1 });
       const b = ex(2, [set(), set()], { supersetGroup: 1 });
       const c = ex(3, [set()]);
-      expect(exerciseAfterComplete([a, b, c], 1)).toBe(2);
+      expect(exerciseAfterNext([a, b, c], 1)).toBe(2);
       const b1 = ex(2, [set(true), set()], { supersetGroup: 1 });
-      expect(exerciseAfterComplete([a, b1, c], 2)).toBe(1);
+      expect(exerciseAfterNext([a, b1, c], 2)).toBe(1);
     });
 
     it('leaves a finished superset for the next exercise', () => {
       const a = ex(1, [set(true)], { supersetGroup: 1 });
       const b = ex(2, [set(true)], { supersetGroup: 1 });
-      expect(exerciseAfterComplete([a, b, ex(3, [set()])], 2)).toBe(3);
+      expect(exerciseAfterNext([a, b, ex(3, [set()])], 2)).toBe(3);
     });
 
     it('stays put when everything is done', () => {
-      expect(exerciseAfterComplete([ex(1, [set(true)]), ex(2, [set(true)])], 2)).toBe(2);
+      expect(exerciseAfterNext([ex(1, [set(true)]), ex(2, [set(true)])], 2)).toBe(2);
     });
   });
 
-  it('applies optimistic completion and recomputes counts and the active set', () => {
-    const v = view([ex(1, [set(), set()])]);
-    const id = v.exercises[0].sets[0].id;
-    const done = withSetCompleted(v, id, true, '2026-12-10T10:05:00.000Z');
-    expect(done.exercises[0].sets[0]).toMatchObject({
-      completed: true,
-      completedAt: '2026-12-10T10:05:00.000Z',
-    });
-    expect(done.completedSets).toBe(1);
-    expect(done.active?.setId).toBe(v.exercises[0].sets[1].id);
-    expect(v.exercises[0].sets[0].completed).toBe(false);
-    const undone = withSetCompleted(done, id, false, '2026-12-10T10:06:00.000Z');
-    expect(undone.exercises[0].sets[0]).toMatchObject({ completed: false, completedAt: null });
+  it('picks the row the steppers edit', () => {
+    const e = ex(1, [set(true), set(), set()]);
+    expect(editingSetId(e, null)).toBe(e.sets[1].id);
+    expect(editingSetId(e, e.sets[0].id)).toBe(e.sets[0].id);
+    expect(editingSetId(e, 999)).toBe(e.sets[1].id);
+    const reopened = ex(2, [set(true), set(true)]);
+    expect(editingSetId(reopened, null)).toBe(reopened.sets[0].id);
+    expect(editingSetId(ex(3, []), null)).toBeNull();
+  });
+
+  it('knows when the current exercise is the last one with sets left', () => {
+    const list = [ex(1, [set(true)]), ex(2, [set()]), ex(3, [set(true), set()])];
+    expect(isLastPending(list, 2)).toBe(false);
+    expect(isLastPending([list[0], list[1]], 2)).toBe(true);
+    // a reopened, finished exercise while everything else is done
+    expect(isLastPending([list[0], ex(2, [set(true)])], 1)).toBe(true);
+  });
+
+  it('summarises Terminar as if the current exercise were done', () => {
+    const v = view([ex(1, [set(true), set()]), ex(2, [set(), set()]), ex(3, [set()])]);
+    v.completedSets = 1;
+    expect(finishSummary(v, 2)).toEqual({ done: 3, total: 5, canDiscard: false });
+    expect(finishSummary(v, 1)).toEqual({ done: 2, total: 5, canDiscard: true });
+    expect(finishSummary(v, null)).toEqual({ done: 1, total: 5, canDiscard: false });
+    const fresh = view([ex(1, [set()]), ex(2, [set()])]);
+    expect(finishSummary(fresh, 1)).toEqual({ done: 1, total: 2, canDiscard: true });
+  });
+
+  it('applies optimistic "Siguiente ejercicio": only that exercise, keeping earlier times', () => {
+    const v = view([ex(1, [set(true), set(), set()]), ex(2, [set()])]);
+    const done = withExerciseCompleted(v, 1, '2026-12-10T10:05:00.000Z');
+    expect(done.exercises[0].sets.map((s) => s.completedAt)).toEqual([
+      '2026-12-10T10:00:00.000Z',
+      '2026-12-10T10:05:00.000Z',
+      '2026-12-10T10:05:00.000Z',
+    ]);
+    expect(done.exercises[1].sets[0].completed).toBe(false);
+    expect(done.completedSets).toBe(3);
+    expect(done.active?.workoutExerciseId).toBe(2);
+    expect(v.exercises[0].sets[1].completed).toBe(false);
   });
 
   it('applies optimistic −/+ like the service: null counts as 0, floor at 0', () => {

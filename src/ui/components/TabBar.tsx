@@ -12,8 +12,8 @@ const TAB_ICONS: Record<string, IconName> = {
 };
 
 /**
- * Bottom tab bar from the mockups: surface background with a top border; the active tab gets
- * a lime pill behind its icon and a bold label.
+ * Bottom tab bar: surface background with a top border. The active tab has text-coloured icon
+ * and bold label with a small lime dot under the label; the others are muted.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const { colors, radius, space, font } = useTheme();
@@ -56,22 +56,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             accessibilityLabel={label}
             onPress={onPress}
             onLongPress={onLongPress}
-            style={[styles.item, { gap: space.xs }]}
+            style={[styles.item, { gap: 3 }]}
           >
-            <View
-              style={[
-                styles.pill,
-                {
-                  borderRadius: radius.pill,
-                  backgroundColor: focused ? colors.accent : 'transparent',
-                },
-              ]}
-            >
-              <Icon
-                name={TAB_ICONS[route.name] ?? 'home'}
-                color={focused ? colors.onAccent : tint}
-              />
-            </View>
+            <Icon name={TAB_ICONS[route.name] ?? 'home'} color={tint} />
             <Text
               numberOfLines={1}
               style={{
@@ -82,6 +69,15 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             >
               {label}
             </Text>
+            <View
+              style={[
+                styles.dot,
+                {
+                  borderRadius: radius.pill,
+                  backgroundColor: focused ? colors.accent : 'transparent',
+                },
+              ]}
+            />
           </Pressable>
         );
       })}
@@ -100,8 +96,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pill: {
-    paddingVertical: 3,
-    paddingHorizontal: 14,
+  dot: {
+    width: 5,
+    height: 5,
   },
 });
