@@ -142,15 +142,23 @@ describe('records service', () => {
       return we;
     }
 
-    it('the first time is a record', async () => {
+    it('the first time is not a record (nothing earlier to beat)', async () => {
       const we = await liveSets([
         { weightKg: 60, reps: 8 },
         { weightKg: 62.5, reps: 6 },
       ]);
       expect(await exerciseRecordAfter(db, we)).toEqual({
-        isNew: true,
+        isNew: false,
         best: { weightKg: 62.5, reps: 6, durationS: null, distanceM: null },
       });
+    });
+
+    it('earlier warmups do not count as an earlier record', async () => {
+      await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [
+        { kind: 'warmup', weightKg: 40, reps: 10 },
+      ]);
+      const we = await liveSets([{ weightKg: 60, reps: 8 }]);
+      expect(await exerciseRecordAfter(db, we)).toMatchObject({ isNew: false });
     });
 
     it('matching the record is not new; beating it is', async () => {
@@ -166,6 +174,7 @@ describe('records service', () => {
     });
 
     it('only compares with earlier sessions', async () => {
+      await logSession(db, BENCH, '2026-11-20T10:00:00.000Z', [{ weightKg: 60, reps: 5 }]);
       const old = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [
         { weightKg: 70, reps: 5 },
       ]);
@@ -185,7 +194,8 @@ describe('records service', () => {
       const second = await addWorkoutExercise(db, id, BENCH);
       await addSet(db, second, { weightKg: 80, reps: 8 });
       await completeExerciseSets(db, second);
-      expect(await exerciseRecordAfter(db, first)).toMatchObject({ isNew: true });
+      // The first entry has nothing earlier; the second only ties it.
+      expect(await exerciseRecordAfter(db, first)).toMatchObject({ isNew: false });
       expect(await exerciseRecordAfter(db, second)).toMatchObject({ isNew: false });
       await addSet(db, second, { weightKg: 80, reps: 9 });
       await completeExerciseSets(db, second);

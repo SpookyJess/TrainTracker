@@ -30,7 +30,10 @@ export interface RecordRow {
 }
 
 export interface RecordCheck {
-  /** True when the exercise's best set in this workout beats every earlier session. */
+  /**
+   * True when the exercise's best set in this workout beats every earlier session. False when
+   * there is no earlier counting set (first time).
+   */
   isNew: boolean;
   best: RecordBest;
 }
@@ -118,7 +121,8 @@ function toLogged(s: SetFields): LoggedSet {
 /**
  * Record check for "Siguiente ejercicio" / "Terminar": the best set of this workout exercise
  * against the completed sets of the same exercise in every finished workout started before
- * this one, and in earlier entries of the same exercise within this workout.
+ * this one, and in earlier entries of the same exercise within this workout. `isNew` needs an
+ * earlier counting set to beat: the first session of an exercise is never a new record.
  * Null when the workout exercise does not exist or has no counting set.
  */
 export async function exerciseRecordAfter(
@@ -158,7 +162,8 @@ export async function exerciseRecordAfter(
     ...sameWorkout.map(toLogged),
   ]);
   return {
-    isNew: isBetterSet(exercise.type, current, previous),
+    // The first time an exercise is done there is nothing to beat: not a record.
+    isNew: previous !== null && isBetterSet(exercise.type, current, previous),
     best: toRecordBest(exercise.type, current),
   };
 }

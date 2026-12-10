@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import type { ExerciseStatsView } from '../../services';
 import { Icon, Screen, SectionLabel, Text } from '../components';
@@ -74,7 +74,13 @@ export function ExerciseStatsScreen({ id }: { id: number }) {
         ) : (
           <StatsBody view={data.view} now={data.now} />
         )
-      ) : null}
+      ) : (
+        <ActivityIndicator
+          accessibilityLabel={t('app.loading')}
+          color={colors.muted}
+          style={{ paddingVertical: 48 }}
+        />
+      )}
     </Screen>
   );
 }

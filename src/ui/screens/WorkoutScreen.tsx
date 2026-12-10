@@ -88,6 +88,8 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
   /** Terminar is running (completing, confirming or closing): a second tap does nothing. */
   const finishing = useRef(false);
   const lastNextAt = useRef(0);
+  /** Workout exercises already checked for a record: each is announced at most once. */
+  const announced = useRef(new Set<number>());
 
   // Exercises chosen in the picker arrive when this screen regains focus.
   useFocusEffect(
@@ -144,12 +146,13 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
    * (the toast lives above the navigator, so after Terminar it shows on Inicio).
    */
   const notifyRecord = (exercise: WorkoutExerciseView, saved: Promise<boolean>) => {
-    if (edit) return;
+    if (edit || announced.current.has(exercise.workoutExerciseId)) return;
     saved
       .then((ok) => (ok ? workout.recordAfter(exercise.workoutExerciseId) : null))
       .then(
         (check) => {
-          if (!check?.isNew) return;
+          if (!check?.isNew || announced.current.has(exercise.workoutExerciseId)) return;
+          announced.current.add(exercise.workoutExerciseId);
           showToast(recordToastText(exercise.type, check.best));
           recordHaptic();
         },

@@ -1,9 +1,11 @@
+import { useSegments } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
+import { TAB_BAR_HEIGHT } from './TabBar';
 import { Text } from './Text';
 
 /** How long a toast stays on screen, fade-out included. */
@@ -12,8 +14,6 @@ const ENTER_MS = 200;
 const EXIT_MS = 150;
 /** Strong ease-out for UI entrances (expo-animation skill). */
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
-/** Clears the tab bar on Inicio, where a toast fired on Terminar ends up. */
-const BOTTOM_OFFSET = 76;
 
 interface ToastState {
   id: number;
@@ -57,15 +57,17 @@ const getSnapshot = () => current;
  */
 export function ToastHost() {
   const toast = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  // Over a tab screen (Inicio after Terminar) it sits above the tab bar.
+  const overTabs = useSegments()[0] === '(tabs)';
   if (!toast) return null;
-  return <ToastView key={toast.id} id={toast.id} message={toast.message} />;
+  return <ToastView key={toast.id} id={toast.id} message={toast.message} overTabs={overTabs} />;
 }
 
 /**
  * A short, non-blocking notice. Enters with a 200 ms fade and an 8 px rise (opacity only with
  * reduce motion on), fades out after 3 s. Announced to screen readers.
  */
-function ToastView({ id, message }: { id: number; message: string }) {
+function ToastView({ id, message, overTabs }: { id: number; message: string; overTabs: boolean }) {
   const { colors, radius, font, space } = useTheme();
   const insets = useSafeAreaInsets();
   const [opacity] = useState(() => new Animated.Value(0));
@@ -73,26 +75,32 @@ function ToastView({ id, message }: { id: number; message: string }) {
 
   useEffect(() => {
     let cancelled = false;
+    let running: Animated.CompositeAnimation | null = null;
     AccessibilityInfo.announceForAccessibility(message);
     const enter = (reduced: boolean) => {
       if (cancelled) return;
-      const timing = { duration: ENTER_MS, easing: EASE_OUT, useNativeDriver: true };
+      const timing = { toValue: 0, duration: ENTER_MS, easing: EASE_OUT, useNativeDriver: true };
+      const fade = Animated.timing(opacity, { ...timing, toValue: 1 });
       if (reduced) rise.setValue(0);
-      else Animated.timing(rise, { toValue: 0, ...timing }).start();
-      Animated.timing(opacity, { toValue: 1, ...timing }).start();
+      running = reduced ? fade : Animated.parallel([fade, Animated.timing(rise, timing)]);
+      running.start();
     };
     AccessibilityInfo.isReduceMotionEnabled().then(enter, () => enter(true));
     const hide = setTimeout(() => {
-      Animated.timing(opacity, {
+      running = Animated.timing(opacity, {
         toValue: 0,
         duration: EXIT_MS,
         easing: EASE_OUT,
         useNativeDriver: true,
-      }).start(() => dismissToast(id));
+      });
+      running.start(({ finished }) => {
+        if (finished) dismissToast(id);
+      });
     }, TOAST_MS - EXIT_MS);
     return () => {
       cancelled = true;
       clearTimeout(hide);
+      running?.stop();
     };
   }, [id, message, opacity, rise]);
 
@@ -103,7 +111,9 @@ function ToastView({ id, message }: { id: number; message: string }) {
         position: 'absolute',
         left: space.lg,
         right: space.lg,
-        bottom: insets.bottom + BOTTOM_OFFSET,
+        // Tab screens: above the tab bar. Elsewhere (the workout screen, which has no fixed
+        // bottom button: its buttons scroll with the content) just above the bottom inset.
+        bottom: insets.bottom + (overTabs ? TAB_BAR_HEIGHT : 0) + space.lg,
         alignItems: 'center',
       }}
     >
