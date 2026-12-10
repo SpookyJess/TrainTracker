@@ -10,7 +10,7 @@ import {
   getExerciseHistory,
   getWorkout,
   insertWorkout,
-  listWorkoutDates,
+  listWorkoutDayGroups,
   reorderWorkoutExercises,
   updateSet,
   writeWorkoutExerciseOrder,
@@ -18,6 +18,7 @@ import {
   type SetRow,
   type WorkoutExerciseDetail,
 } from '../db/workoutRepo';
+import { routineFamily, type MovementFamily } from '../domain/families';
 import { suggestNext, type Suggestion, type SuggestionReason } from '../domain/overload';
 import { prefillSets } from '../domain/prefill';
 import { hasAnyValue } from '../domain/stats';
@@ -85,7 +86,7 @@ export interface WorkoutExerciseView {
   sets: SetView[];
 }
 
-/** Which set the screen should highlight (lime outline) and attach the steppers to. */
+/** Which set the screen should highlight (the notebook line marked "Ahora") and attach the steppers to. */
 export interface ActiveSet {
   workoutExerciseId: number;
   setId: number;
@@ -720,11 +721,20 @@ export async function discardActiveWorkout(db: SqlDatabase): Promise<void> {
   });
 }
 
-/** Local days (YYYY-MM-DD) with a finished workout started within [fromIso, toIso]. */
+/** A local day with a finished workout, and the movement family of what was trained. */
+export interface TrainedDay {
+  /** Local YYYY-MM-DD. */
+  day: string;
+  /** The family most of the day's exercises belong to; null when it had none. */
+  family: MovementFamily | null;
+}
+
+/** Local days with a finished workout started within [fromIso, toIso], ascending. */
 export async function listTrainedDays(
   db: SqlDatabase,
   fromIso: string,
   toIso: string,
-): Promise<string[]> {
-  return listWorkoutDates(db, fromIso, toIso);
+): Promise<TrainedDay[]> {
+  const days = await listWorkoutDayGroups(db, fromIso, toIso);
+  return days.map(({ day, muscleGroups }) => ({ day, family: routineFamily(muscleGroups) }));
 }

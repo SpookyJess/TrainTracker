@@ -1,4 +1,5 @@
 import type { SqlDatabase } from '../db/SqlDatabase';
+import { routineFamily, type MovementFamily } from '../domain/families';
 import { deleteWorkout, listFinishedWorkouts } from '../db/workoutRepo';
 
 /** One finished session in the history list. */
@@ -11,11 +12,18 @@ export interface SessionSummary {
   /** Whole minutes from start to finish; null if the times cannot be read. */
   durationMin: number | null;
   exerciseCount: number;
+  /** The movement family most of its exercises belong to; null with no exercises. */
+  family: MovementFamily | null;
 }
 
 export interface MonthWorkouts {
   /** Local days of the month (1-31) with at least one finished session, ascending. */
   days: number[];
+  /**
+   * Family of what was trained each day (all of the day's sessions together, in start order).
+   * Days whose sessions have no exercises are left out.
+   */
+  dayFamilies: Partial<Record<number, MovementFamily>>;
   /** Finished sessions started in the month (local time), newest first. */
   sessions: SessionSummary[];
 }
@@ -45,21 +53,31 @@ export async function listMonthWorkouts(
   const to = new Date(new Date(year, month, 1).getTime() + DAY_MS).toISOString();
   const rows = await listFinishedWorkouts(db, from, to);
   const days = new Set<number>();
+  const dayGroups = new Map<number, string[]>();
   const sessions: SessionSummary[] = [];
   for (const r of rows) {
     const local = new Date(r.startedAt);
     if (Number.isNaN(local.getTime())) continue;
     if (local.getFullYear() !== year || local.getMonth() !== month - 1) continue;
-    days.add(local.getDate());
+    const day = local.getDate();
+    days.add(day);
+    // Rows run newest first: prepend, so each day's groups end up in start order.
+    dayGroups.set(day, [...r.muscleGroups, ...(dayGroups.get(day) ?? [])]);
     sessions.push({
       id: r.id,
       name: r.routineName,
       startedAt: r.startedAt,
       durationMin: durationMin(r.startedAt, r.finishedAt),
       exerciseCount: r.exerciseCount,
+      family: routineFamily(r.muscleGroups),
     });
   }
-  return { days: [...days].sort((a, b) => a - b), sessions };
+  const dayFamilies: Partial<Record<number, MovementFamily>> = {};
+  for (const [day, groups] of dayGroups) {
+    const family = routineFamily(groups);
+    if (family) dayFamilies[day] = family;
+  }
+  return { days: [...days].sort((a, b) => a - b), dayFamilies, sessions };
 }
 
 /**

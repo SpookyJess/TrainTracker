@@ -460,6 +460,56 @@ export interface WorkoutSummaryRow {
   startedAt: string;
   finishedAt: string;
   exerciseCount: number;
+  /** Muscle group of each exercise, in workout order (one entry per exercise). */
+  muscleGroups: string[];
+}
+
+/** Muscle groups of each finished workout started within [fromIso, toIso], in workout order. */
+async function workoutGroups(
+  db: SqlDatabase,
+  fromIso: string,
+  toIso: string,
+): Promise<Map<number, string[]>> {
+  const rows = await db.all<{ workout_id: number; muscle_group: string }>(
+    `SELECT we.workout_id, e.muscle_group FROM workout_exercises we
+     JOIN workouts w ON w.id = we.workout_id
+     JOIN exercises e ON e.id = we.exercise_id
+     WHERE w.finished_at IS NOT NULL AND w.started_at >= ? AND w.started_at <= ?
+     ORDER BY we.workout_id, we.position, we.id`,
+    [fromIso, toIso],
+  );
+  const byWorkout = new Map<number, string[]>();
+  for (const r of rows) {
+    const list = byWorkout.get(r.workout_id) ?? [];
+    list.push(r.muscle_group);
+    byWorkout.set(r.workout_id, list);
+  }
+  return byWorkout;
+}
+
+/**
+ * Local days (YYYY-MM-DD) with a finished workout started within [fromIso, toIso] (inclusive),
+ * ascending, each with the muscle groups of that day's exercises: workouts in start order, then
+ * exercise order.
+ */
+export async function listWorkoutDayGroups(
+  db: SqlDatabase,
+  fromIso: string,
+  toIso: string,
+): Promise<{ day: string; muscleGroups: string[] }[]> {
+  const workouts = await db.all<{ id: number; started_at: string }>(
+    `SELECT id, started_at FROM workouts
+     WHERE finished_at IS NOT NULL AND started_at >= ? AND started_at <= ?
+     ORDER BY started_at, id`,
+    [fromIso, toIso],
+  );
+  const groups = await workoutGroups(db, fromIso, toIso);
+  const byDay = new Map<string, string[]>();
+  for (const w of workouts) {
+    const day = localDay(w.started_at);
+    byDay.set(day, [...(byDay.get(day) ?? []), ...(groups.get(w.id) ?? [])]);
+  }
+  return [...byDay.keys()].sort().map((day) => ({ day, muscleGroups: byDay.get(day) ?? [] }));
 }
 
 /**
@@ -485,12 +535,14 @@ export async function listFinishedWorkouts(
      ORDER BY w.started_at DESC, w.id DESC`,
     [fromIso, toIso],
   );
+  const groups = await workoutGroups(db, fromIso, toIso);
   return rows.map((r) => ({
     id: r.id,
     routineName: r.routine_name,
     startedAt: r.started_at,
     finishedAt: r.finished_at,
     exerciseCount: r.exercise_count,
+    muscleGroups: groups.get(r.id) ?? [],
   }));
 }
 

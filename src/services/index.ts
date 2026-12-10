@@ -10,3 +10,9 @@ export * from './stats';
 export * from './workout';
 export { MUSCLE_GROUPS, type MuscleGroup } from '../library/types';
 export type { ExerciseType, SetKind, WeightUnit } from '../domain/types';
+export {
+  groupFamily,
+  MOVEMENT_FAMILIES,
+  routineFamily,
+  type MovementFamily,
+} from '../domain/families';

@@ -9,6 +9,7 @@ import {
   type RoutineExerciseInput,
 } from '../db/routineRepo';
 import type { SqlDatabase } from '../db/SqlDatabase';
+import { routineFamily, type MovementFamily } from '../domain/families';
 import type { ExerciseType } from '../domain/types';
 
 /** One routine as listed on Inicio and Rutinas. */
@@ -19,9 +20,24 @@ export interface RoutineSummary {
   exerciseCount: number;
   /** Distinct muscle groups of its exercises, in routine order (keys such as 'chest'). */
   muscleGroups: string[];
+  /** The movement family most of its exercises belong to (ties: the first's); null if empty. */
+  family: MovementFamily | null;
+  /** Its first exercises (up to PREVIEW_EXERCISES), for their pictograms on Inicio. */
+  preview: RoutinePreviewExercise[];
   /** `started_at` of the last finished workout of this routine, or null if never done. */
   lastDoneAt: string | null;
 }
+
+/** What a pictogram needs of an exercise (see src/ui/icons). */
+export interface RoutinePreviewExercise {
+  id: number;
+  muscleGroup: string;
+  type: ExerciseType;
+  equipment: string | null;
+}
+
+/** How many exercises a routine summary previews. */
+export const PREVIEW_EXERCISES = 3;
 
 /** One exercise in the routine editor, with what the editor needs to draw it. */
 export interface RoutineEditorItem {
@@ -294,16 +310,29 @@ export async function listRoutineSummaries(db: SqlDatabase): Promise<RoutineSumm
          WHERE w.routine_id = r.id AND w.finished_at IS NOT NULL) AS last_done_at
      FROM routines r`,
   );
-  const groups = await db.all<{ routine_id: number; muscle_group: string }>(
-    `SELECT re.routine_id, e.muscle_group FROM routine_exercises re
+  const groups = await db.all<{
+    routine_id: number;
+    id: number;
+    muscle_group: string;
+    type: ExerciseType;
+    equipment: string | null;
+  }>(
+    `SELECT re.routine_id, e.id, e.muscle_group, e.type, e.equipment FROM routine_exercises re
      JOIN exercises e ON e.id = re.exercise_id
      ORDER BY re.routine_id, re.position, re.id`,
   );
+  /** Every exercise's group, in routine order (for the family). */
   const byRoutine = new Map<number, string[]>();
+  const previews = new Map<number, RoutinePreviewExercise[]>();
   for (const g of groups) {
     const list = byRoutine.get(g.routine_id) ?? [];
-    if (!list.includes(g.muscle_group)) list.push(g.muscle_group);
+    list.push(g.muscle_group);
     byRoutine.set(g.routine_id, list);
+    const preview = previews.get(g.routine_id) ?? [];
+    if (preview.length < PREVIEW_EXERCISES) {
+      preview.push({ id: g.id, muscleGroup: g.muscle_group, type: g.type, equipment: g.equipment });
+    }
+    previews.set(g.routine_id, preview);
   }
   const summaries = rows.map((r) => ({
     key: spanishSortKey(r.name),
@@ -312,7 +341,9 @@ export async function listRoutineSummaries(db: SqlDatabase): Promise<RoutineSumm
       name: r.name,
       createdAt: r.created_at,
       exerciseCount: r.exercise_count,
-      muscleGroups: byRoutine.get(r.id) ?? [],
+      muscleGroups: [...new Set(byRoutine.get(r.id) ?? [])],
+      family: routineFamily(byRoutine.get(r.id) ?? []),
+      preview: previews.get(r.id) ?? [],
       lastDoneAt: r.last_done_at,
     },
   }));

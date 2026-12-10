@@ -591,13 +591,19 @@ describe('workout service', () => {
       await expect(discardActiveWorkout(db)).resolves.toBeUndefined();
     });
 
-    it('listTrainedDays lists local days with a finished workout', async () => {
+    it('listTrainedDays lists local days with a finished workout and their family', async () => {
+      const legs = (await db.get<{ id: number }>(
+        "SELECT id FROM exercises WHERE muscle_group = 'legs' ORDER BY id LIMIT 1",
+      ))!.id;
       await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [{ weightKg: 50, reps: 5 }]);
-      await logSession(db, BENCH, '2026-12-03T23:30:00.000Z', [{ weightKg: 50, reps: 5 }]);
+      await logSession(db, legs, '2026-12-03T23:30:00.000Z', [{ weightKg: 50, reps: 5 }]);
       await startEmptyWorkout(db, () => '2026-12-05T10:00:00.000Z');
       expect(
         await listTrainedDays(db, '2026-11-30T00:00:00.000Z', '2026-12-07T00:00:00.000Z'),
-      ).toEqual(['2026-12-01', '2026-12-04']); // Europe/Madrid: 23:30Z is the next day
+      ).toEqual([
+        { day: '2026-12-01', family: 'push' },
+        { day: '2026-12-04', family: 'legs' }, // Europe/Madrid: 23:30Z is the next day
+      ]);
     });
   });
 

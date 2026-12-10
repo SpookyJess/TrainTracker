@@ -122,11 +122,25 @@ describe('routines service', () => {
     ]);
     const list = await listRoutineSummaries(db);
     expect(list.map((r) => r.name)).toEqual(['A rutina', 'B rutina']);
-    expect(list[0]).toMatchObject({ id: b, exerciseCount: 0, muscleGroups: [], lastDoneAt: null });
+    expect(list[0]).toMatchObject({
+      id: b,
+      exerciseCount: 0,
+      muscleGroups: [],
+      family: null,
+      preview: [],
+      lastDoneAt: null,
+    });
     expect(list[1]).toMatchObject({
       id: a,
       exerciseCount: 3,
       muscleGroups: ['chest', 'legs'],
+      // Two chest exercises and one legs: push.
+      family: 'push',
+      preview: [
+        { id: 1, muscleGroup: 'chest', type: 'weight_reps', equipment: 'barbell' },
+        { id: legs, muscleGroup: 'legs' },
+        { id: 2, muscleGroup: 'chest' },
+      ],
       lastDoneAt: '2026-12-03T10:00:00.000Z',
     });
   });

@@ -47,6 +47,7 @@ describe('history service', () => {
           startedAt: '2026-12-15T18:00:00.000Z',
           durationMin: 0,
           exerciseCount: 1,
+          family: 'push',
         },
         {
           id: c,
@@ -54,6 +55,7 @@ describe('history service', () => {
           startedAt: '2026-12-15T08:00:00.000Z',
           durationMin: 0,
           exerciseCount: 1,
+          family: 'push',
         },
         {
           id: a,
@@ -61,6 +63,7 @@ describe('history service', () => {
           startedAt: '2026-12-03T10:00:00.000Z',
           durationMin: 65,
           exerciseCount: 2,
+          family: 'push',
         },
       ]);
     });
@@ -87,9 +90,44 @@ describe('history service', () => {
 
     it('returns empty lists for a month without workouts and rejects a bad month', async () => {
       await logSession(db, 1, '2026-12-03T10:00:00.000Z', SET);
-      expect(await listMonthWorkouts(db, 2026, 10)).toEqual({ days: [], sessions: [] });
+      expect(await listMonthWorkouts(db, 2026, 10)).toEqual({
+        days: [],
+        dayFamilies: {},
+        sessions: [],
+      });
       await expect(listMonthWorkouts(db, 2026, 13)).rejects.toThrow(RangeError);
       await expect(listMonthWorkouts(db, 2026, 0)).rejects.toThrow(RangeError);
+    });
+
+    it('gives each session and each day the family most of its exercises belong to', async () => {
+      const groupId = async (g: string) =>
+        (await db.get<{ id: number }>(
+          'SELECT id FROM exercises WHERE muscle_group = ? ORDER BY id LIMIT 1',
+          [g],
+        ))!.id;
+      const back = await groupId('back');
+      const legs = await groupId('legs');
+      // Dec 3: one pull session. Dec 5: a legs session, then a push one (1 legs + 2 push).
+      await logSession(db, back, '2026-12-03T10:00:00.000Z', SET);
+      const squat = await logSession(db, legs, '2026-12-05T09:00:00.000Z', SET);
+      const press = await logSession(db, 1, '2026-12-05T18:00:00.000Z', SET);
+      await addWorkoutExercise(db, press, 2);
+      // Dec 7: a session with no exercises has no family.
+      await logSession(db, 1, '2026-12-07T10:00:00.000Z', []);
+      await db.run(
+        `DELETE FROM workout_exercises WHERE workout_id =
+           (SELECT id FROM workouts WHERE started_at = '2026-12-07T10:00:00.000Z')`,
+      );
+
+      const month = await listMonthWorkouts(db, 2026, 12);
+      expect(month.days).toEqual([3, 5, 7]);
+      expect(month.dayFamilies).toEqual({ 3: 'pull', 5: 'push' });
+      expect(month.sessions.map((s) => [s.id, s.family])).toEqual([
+        [expect.any(Number), null],
+        [press, 'push'],
+        [squat, 'legs'],
+        [expect.any(Number), 'pull'],
+      ]);
     });
 
     it('a session whose routine was deleted shows as a free workout', async () => {
