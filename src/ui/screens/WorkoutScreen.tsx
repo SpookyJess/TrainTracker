@@ -1,13 +1,14 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, View, type AlertButton } from 'react-native';
+import { Alert, Pressable, View, type AlertButton } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   exerciseName,
   type SetAdjustment,
   type SetKind,
+  type SetValues,
   type SetView,
   type WorkoutExerciseView,
 } from '../../services';
@@ -15,6 +16,7 @@ import {
   Button,
   Card,
   Icon,
+  KeyboardScrollView,
   ListRow,
   OptionSheet,
   Screen,
@@ -62,8 +64,9 @@ export interface WorkoutScreenProps {
 
 /**
  * Workout in progress (mockup "A · Grafito y lima"): header with the running time and
- * Terminar, the current exercise card and the "Siguiente" list. No keyboard: sets come
- * prefilled, a tapped row is edited with −/+, and "Siguiente ejercicio" marks every set of the
+ * Terminar, the current exercise card and the "Siguiente" list. Sets come prefilled, a tapped
+ * row is edited with −/+ (or by tapping its number to type it), and "Siguiente ejercicio"
+ * marks every set of the
  * exercise done and moves on. The screen stays awake while it is open.
  *
  * In edit mode the same screen corrects a past session (see WorkoutScreenProps). Changes are
@@ -184,6 +187,11 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
   const adjust = (set: SetView, delta: SetAdjustment) => {
     setEditingSet(set.id);
     workout.adjust(set.id, delta);
+  };
+  /** A value typed into a stepper: the same path as −/+, with absolute values. */
+  const setValues = (set: SetView, values: SetValues) => {
+    setEditingSet(set.id);
+    workout.setValues(set.id, values);
   };
 
   const choose = (weId: number) => {
@@ -384,8 +392,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
           onFinish={startFinish}
         />
       )}
-      <ScrollView
-        style={{ flex: 1 }}
+      <KeyboardScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + space.xl, gap: space.lg }}
       >
         {current ? (
@@ -404,6 +411,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
             onSelectSet={(set) => setEditingSet(set.id)}
             onSetMenu={(set) => setSheet({ kind: 'set', set, index: current.sets.indexOf(set) })}
             onAdjust={adjust}
+            onSetValues={setValues}
             onAddSet={() => workout.addSet(current.workoutExerciseId)}
             onMenu={() =>
               setSheet({
@@ -463,7 +471,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
             </Pressable>
           )}
         </View>
-      </ScrollView>
+      </KeyboardScrollView>
 
       <OptionSheet
         visible={sheet !== null}

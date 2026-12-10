@@ -4,12 +4,14 @@ import Svg, { Path } from 'react-native-svg';
 import {
   exerciseName,
   type SetAdjustment,
+  type SetValues,
   type SetView,
   type WeightUnit,
   type WorkoutExerciseView,
 } from '../../services';
-import { Button, Card, Icon, Stepper, Text } from '../components';
+import { Button, Card, Icon, Stepper, Text, type NumberEntry } from '../components';
 import { unitLabel, weightText } from '../format';
+import { typedWeightToKg, weightInputRules, weightInputValue } from '../numberInput';
 import { useLocale } from '../LocaleProvider';
 import { t } from '../strings';
 import { useTheme } from '../theme';
@@ -28,6 +30,10 @@ import { SET_COLUMNS, SetRow, SINGLE_VALUE_WIDTH } from './SetRow';
 /** Steps of the time steppers: 5 s for timed exercises, 1 min for cardio. */
 export const TIME_STEP_S = 5;
 export const CARDIO_STEP_S = 60;
+/** Highest values that can be typed: reps, seconds (timed) and minutes (cardio). */
+export const MAX_TYPED_REPS = 999;
+export const MAX_TYPED_SECONDS = 3600;
+export const MAX_TYPED_MINUTES = 600;
 
 export interface ExerciseCardProps {
   exercise: WorkoutExerciseView;
@@ -46,6 +52,8 @@ export interface ExerciseCardProps {
   onSelectSet: (set: SetView) => void;
   onSetMenu: (set: SetView) => void;
   onAdjust: (set: SetView, delta: SetAdjustment) => void;
+  /** A value typed by tapping a stepper's number (absolute; weight already in kg). */
+  onSetValues: (set: SetView, values: SetValues) => void;
   onAddSet: () => void;
   onMenu: () => void;
 }
@@ -70,6 +78,7 @@ export function ExerciseCard({
   onSelectSet,
   onSetMenu,
   onAdjust,
+  onSetValues,
   onAddSet,
   onMenu,
 }: ExerciseCardProps) {
@@ -84,6 +93,7 @@ export function ExerciseCard({
       ? suggestionText(exercise.suggestion, exercise.type, unit)
       : null;
   const headerStyle = { textAlign: 'center' as const };
+  const cardio = exercise.type === 'cardio';
 
   return (
     <Card style={{ marginHorizontal: space.lg }}>
@@ -161,10 +171,20 @@ export function ExerciseCard({
       </View>
 
       {editing ? (
+        // Tap a value to type it; no unit after the field here (the column headers say it, and
+        // two steppers share the row).
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           {timed ? (
             <EditStepper
+              key={`${editing.id}-time`}
               value={formatDuration(editing.durationS ?? 0, exercise.type)}
+              entry={{
+                value: editing.durationS === null ? null : editing.durationS / (cardio ? 60 : 1),
+                min: 0,
+                max: cardio ? MAX_TYPED_MINUTES : MAX_TYPED_SECONDS,
+                decimals: 0,
+                onSubmit: (n) => onSetValues(editing, { durationS: cardio ? n * 60 : n }),
+              }}
               valueLabel={t('workout.timeLabel')}
               lessLabel={t('workout.lessTime')}
               moreLabel={t('workout.moreTime')}
@@ -183,7 +203,13 @@ export function ExerciseCard({
           ) : (
             <>
               <EditStepper
+                key={`${editing.id}-weight`}
                 value={weightText(editing.weightKg ?? 0, unit)}
+                entry={{
+                  ...weightInputRules(unit),
+                  value: weightInputValue(editing.weightKg, unit),
+                  onSubmit: (n) => onSetValues(editing, { weightKg: typedWeightToKg(n, unit) }),
+                }}
                 valueLabel={t('workout.weightLabel')}
                 lessLabel={t('workout.lessWeight')}
                 moreLabel={t('workout.moreWeight')}
@@ -192,7 +218,15 @@ export function ExerciseCard({
                 onMore={() => onAdjust(editing, { weightDeltaKg: weightStepKg })}
               />
               <EditStepper
+                key={`${editing.id}-reps`}
                 value={t('workout.reps', { n: editing.reps ?? 0 })}
+                entry={{
+                  value: editing.reps,
+                  min: 0,
+                  max: MAX_TYPED_REPS,
+                  decimals: 0,
+                  onSubmit: (n) => onSetValues(editing, { reps: n }),
+                }}
                 valueLabel={t('workout.repsLabel')}
                 lessLabel={t('workout.lessReps')}
                 moreLabel={t('workout.moreReps')}
@@ -234,6 +268,7 @@ export function ExerciseCard({
 
 function EditStepper(props: {
   value: string;
+  entry: NumberEntry;
   valueLabel: string;
   lessLabel: string;
   moreLabel: string;
@@ -245,6 +280,7 @@ function EditStepper(props: {
     <Stepper
       value={props.value}
       valueLabel={props.valueLabel}
+      entry={props.entry}
       decrementLabel={props.lessLabel}
       incrementLabel={props.moreLabel}
       decrementDisabled={props.lessDisabled}

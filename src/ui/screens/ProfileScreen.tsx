@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import {
@@ -10,6 +10,7 @@ import {
 } from '../../services';
 import {
   Card,
+  EditableNumber,
   Icon,
   OptionSheet,
   Screen,
@@ -17,26 +18,33 @@ import {
   Segmented,
   Stepper,
   Text,
+  type EditableNumberHandle,
+  type NumberEntry,
   type SheetOption,
 } from '../components';
+import { unitLabel } from '../format';
 import { selectionHaptic } from '../haptics';
 import { useBackup } from '../hooks/useBackup';
 import { useSettings } from '../hooks/useSettings';
 import {
   BODY_WEIGHT_KG,
   bmiText,
+  bodyWeightInputRules,
   bodyWeightText,
   HEIGHT_CM,
+  HEIGHT_INPUT_RULES,
   heightText,
   languageLabel,
   LANGUAGES,
   sameStep,
   stepBodyWeight,
   stepHeight,
+  typedBodyWeight,
   weightStepLabel,
   weightStepOptions,
 } from '../profile/logic';
 import { useLocale } from '../LocaleProvider';
+import { weightInputValue } from '../numberInput';
 import { t, type StringKey } from '../strings';
 import { useTheme } from '../theme';
 
@@ -49,7 +57,7 @@ type Sheet = 'step' | 'language' | null;
 
 /**
  * Perfil: body data with the BMI, a link to the records, the settings (unit, weight step,
- * language) and the backup. No keyboard: body data is set with − and +.
+ * language) and the backup. Body data is set with − and +, or by tapping the value to type it.
  */
 export function ProfileScreen() {
   // Re-render in a new language or unit at once (see i18n.ts).
@@ -123,6 +131,13 @@ export function ProfileScreen() {
               onStep={(dir) =>
                 update((s) => ({ bodyWeightKg: stepBodyWeight(s.bodyWeightKg, dir, s.unit) }))
               }
+              entry={{
+                ...bodyWeightInputRules(settings.unit),
+                value: weightInputValue(settings.bodyWeightKg, settings.unit),
+                suffix: unitLabel(settings.unit),
+                // Read in the unit shown when typing started (the field keeps this callback).
+                onSubmit: (n) => update({ bodyWeightKg: typedBodyWeight(n, settings.unit) }),
+              }}
             />
             <BodyRow
               label={t('profile.height')}
@@ -132,6 +147,12 @@ export function ProfileScreen() {
               decrementDisabled={settings.heightCm !== null && settings.heightCm <= HEIGHT_CM.min}
               incrementDisabled={settings.heightCm !== null && settings.heightCm >= HEIGHT_CM.max}
               onStep={(dir) => update((s) => ({ heightCm: stepHeight(s.heightCm, dir) }))}
+              entry={{
+                ...HEIGHT_INPUT_RULES,
+                value: settings.heightCm,
+                suffix: t('profile.cm', { n: '' }).trim(),
+                onSubmit: (n) => update({ heightCm: n }),
+              }}
             />
             <Text selectable muted={settings.bodyWeightKg === null || settings.heightCm === null}>
               {bmiText(settings.bodyWeightKg, settings.heightCm)}
@@ -191,6 +212,7 @@ export function ProfileScreen() {
 function BodyRow({
   label,
   value,
+  entry,
   decrementLabel,
   incrementLabel,
   decrementDisabled,
@@ -199,26 +221,39 @@ function BodyRow({
 }: {
   label: string;
   value: string;
+  /** Tap the value to type it. */
+  entry: NumberEntry;
   decrementLabel: string;
   incrementLabel: string;
   decrementDisabled: boolean;
   incrementDisabled: boolean;
   onStep: (dir: 1 | -1) => void;
 }) {
-  const { font, space } = useTheme();
+  const { space } = useTheme();
+  const field = useRef<EditableNumberHandle>(null);
+  // − and + save a value being typed first, then step from it.
+  const step = (dir: 1 | -1) => {
+    field.current?.commit();
+    onStep(dir);
+  };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-      <View
-        accessible
-        accessibilityLabel={t('profile.rowValue', { title: label, value })}
-        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md }}
-      >
-        <Text muted style={{ width: 56 }}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Text
+          muted
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+          style={{ width: 56 }}
+        >
           {label}
         </Text>
-        <Text tabular style={{ fontSize: font.size.bodyLarge, fontFamily: font.family.bold }}>
-          {value}
-        </Text>
+        <EditableNumber
+          ref={field}
+          text={value}
+          accessibilityLabel={t('profile.rowValue', { title: label, value })}
+          entry={entry}
+          style={{ marginLeft: -space.xs }}
+        />
       </View>
       <Stepper
         style={{ gap: space.xs }}
@@ -226,8 +261,8 @@ function BodyRow({
         incrementLabel={incrementLabel}
         decrementDisabled={decrementDisabled}
         incrementDisabled={incrementDisabled}
-        onDecrement={() => onStep(-1)}
-        onIncrement={() => onStep(1)}
+        onDecrement={() => step(-1)}
+        onIncrement={() => step(1)}
       />
     </View>
   );

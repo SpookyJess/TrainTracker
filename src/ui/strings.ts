@@ -13,6 +13,7 @@ export const es = {
   'common.back': 'Volver',
   'common.error': 'Algo ha fallado',
   'common.more': 'Más opciones',
+  'common.tapToType': 'Toca para escribir',
 
   // Dates. {day} = 9, {month} = "diciembre".
   'date.long': '{weekday}, {day} de {month}',
@@ -369,6 +370,7 @@ export const en: Record<StringKey, string> = {
   'common.back': 'Back',
   'common.error': 'Something went wrong',
   'common.more': 'More options',
+  'common.tapToType': 'Tap to type',
 
   // Dates. {day} = 9, {month} = "December".
   'date.long': '{weekday}, {month} {day}',
