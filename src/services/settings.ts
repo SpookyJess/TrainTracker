@@ -2,7 +2,11 @@ import { getSetting, setSetting } from '../db/settingsRepo';
 import type { SqlDatabase } from '../db/SqlDatabase';
 import type { WeightUnit } from '../domain/types';
 
-export type LanguageSetting = 'system' | 'es' | 'en';
+/** A language the app is shown in. */
+export type Language = 'es' | 'en';
+
+/** The stored language choice: 'system' follows the device. */
+export type LanguageSetting = 'system' | Language;
 
 /** User preferences the screens need. Weights are always stored in kg; `unit` is display only. */
 export interface AppSettings {

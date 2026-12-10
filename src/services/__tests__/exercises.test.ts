@@ -1,7 +1,13 @@
 /** @jest-environment node */
 import type { TestDatabase } from '../../db/testing/testDb';
 import { createCustomExercise } from '../../db/exerciseRepo';
-import { getExerciseDetail, listExercisesBy } from '../exercises';
+import {
+  exerciseName,
+  exerciseSteps,
+  getExerciseDetail,
+  listExercisesBy,
+  sortByName,
+} from '../exercises';
 import { libraryDb } from '../testing/fixtures';
 
 describe('exercises service', () => {
@@ -38,5 +44,38 @@ describe('exercises service', () => {
     const d = await getExerciseDetail(db, id);
     expect(d).toMatchObject({ stepsEs: null, stepsEn: [], images: [], isCustom: true });
     expect(await getExerciseDetail(db, 999_999)).toBeNull();
+  });
+
+  it('names the exercise and gives its steps by language', async () => {
+    const d = await getExerciseDetail(db, 1);
+    if (!d) throw new Error('missing');
+    expect(exerciseName(d, 'es')).toBe('Press de banca');
+    expect(exerciseName(d, 'en')).toBe(d.nameEn);
+    expect(d.nameEn).not.toBe(d.nameEs);
+    expect(exerciseSteps(d, 'es')).toEqual({ steps: d.stepsEs, untranslated: false });
+    expect(exerciseSteps(d, 'en')).toEqual({ steps: d.stepsEn, untranslated: false });
+    // Spanish falls back to the English steps when they are not translated.
+    expect(exerciseSteps({ stepsEs: null, stepsEn: ['Lie down.'] }, 'es')).toEqual({
+      steps: ['Lie down.'],
+      untranslated: true,
+    });
+  });
+
+  it('keeps the single user-given name of a custom exercise in both languages', async () => {
+    const id = await createCustomExercise(db, {
+      name: 'Mi press',
+      type: 'weight_reps',
+      muscleGroup: 'chest',
+    });
+    const d = await getExerciseDetail(db, id);
+    if (!d) throw new Error('missing');
+    expect(exerciseName(d, 'es')).toBe('Mi press');
+    expect(exerciseName(d, 'en')).toBe('Mi press');
+    expect(exerciseSteps(d, 'en')).toEqual({ steps: [], untranslated: false });
+  });
+
+  it('sorts by a name ignoring accents and case, ties in their original order', () => {
+    const items = ['bench', 'Ábs', 'curl', 'abs'];
+    expect(sortByName(items, (s) => s)).toEqual(['Ábs', 'abs', 'bench', 'curl']);
   });
 });
