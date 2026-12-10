@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MUSCLE_GROUPS, type Exercise } from '../../services';
+import { exerciseName, MUSCLE_GROUPS, sortByName, type Exercise } from '../../services';
 import { Button, ExerciseImage, Icon, Text } from '../components';
 import { useExerciseList } from '../hooks/useExercises';
+import { useLocale } from '../LocaleProvider';
 import { deliverPickedExercises } from '../pickerSelection';
 import { equipmentLabel, muscleGroupLabel, t } from '../strings';
 import { useTheme } from '../theme';
@@ -22,6 +23,15 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<number[]>([]);
   const list = useExerciseList(group, search);
+  const { language } = useLocale();
+  // The service lists them in Spanish order; in English they are re-sorted by English name.
+  const exercises = useMemo(
+    () =>
+      list.data && language === 'en'
+        ? sortByName(list.data, (e) => exerciseName(e, 'en'))
+        : list.data,
+    [list.data, language],
+  );
 
   const toggle = (id: number) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -135,11 +145,12 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
   const renderRow = ({ item }: { item: Exercise }) => {
     const on = selected.includes(item.id);
     const sub = equipmentLabel(item.equipment) ?? muscleGroupLabel(item.muscleGroup);
+    const name = exerciseName(item, language);
     return (
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: on }}
-        accessibilityLabel={`${item.nameEs}, ${sub}`}
+        accessibilityLabel={`${name}, ${sub}`}
         onPress={() => toggle(item.id)}
         onLongPress={() => router.push(`/ejercicio/${item.id}`)}
         style={({ pressed }) => ({
@@ -157,7 +168,7 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
         <ExerciseImage imageKey={item.imageStart} size={52} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: font.family.semibold }} numberOfLines={2}>
-            {item.nameEs}
+            {name}
           </Text>
           <Text variant="small" muted numberOfLines={1}>
             {sub}
@@ -184,7 +195,8 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <FlatList
-        data={list.data ?? []}
+        data={exercises ?? []}
+        extraData={language}
         keyExtractor={(e) => String(e.id)}
         renderItem={renderRow}
         ListHeaderComponent={header}

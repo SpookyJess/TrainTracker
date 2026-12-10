@@ -42,7 +42,7 @@ export interface RoutineEditorItem {
   repMax: number | null;
   /** Target seconds per set for timed exercises. */
   targetDurationS: number | null;
-  /** Rest after a set; null = the `defaultRestS` setting. */
+  /** Rest after a set (kept in the database; unused since there is no rest timer). */
   restS: number | null;
 }
 

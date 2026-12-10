@@ -4,7 +4,13 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, View, type AlertButton } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { SetAdjustment, SetKind, SetView, WorkoutExerciseView } from '../../services';
+import {
+  exerciseName,
+  type SetAdjustment,
+  type SetKind,
+  type SetView,
+  type WorkoutExerciseView,
+} from '../../services';
 import {
   Button,
   Card,
@@ -13,14 +19,18 @@ import {
   OptionSheet,
   Screen,
   SectionLabel,
+  showToast,
   Text,
   type SheetOption,
 } from '../components';
 import { LoadingScreen } from '../components/StatusScreen';
-import { tickHaptic } from '../haptics';
+import { longDate } from '../format';
+import { recordHaptic, tickHaptic } from '../haptics';
 import { useSecondsSince } from '../hooks/useClock';
 import { useWorkout } from '../hooks/useWorkout';
+import { useLocale } from '../LocaleProvider';
 import { newPickerRequest, takePickedExercises } from '../pickerSelection';
+import { recordToastText } from '../stats/logic';
 import { t } from '../strings';
 import { useTheme } from '../theme';
 import { ExerciseCard } from '../workout/ExerciseCard';
@@ -37,20 +47,44 @@ import {
 type Sheet =
   | { kind: 'set'; set: SetView; index: number }
   | { kind: 'exercise'; exercise: WorkoutExerciseView; index: number }
+  | { kind: 'session' }
   | null;
+
+export interface WorkoutScreenProps {
+  /**
+   * 'active' (default): the workout in progress. 'edit': the finished session `workoutId`,
+   * opened from Historial to correct it: its date instead of the clock, no Siguiente or
+   * Terminar, no keep-awake, no adding exercises, and "Borrar sesión" in the ⋯ menu.
+   */
+  mode?: 'active' | 'edit';
+  workoutId?: number;
+}
 
 /**
  * Workout in progress (mockup "A · Grafito y lima"): header with the running time and
  * Terminar, the current exercise card and the "Siguiente" list. No keyboard: sets come
  * prefilled, a tapped row is edited with −/+, and "Siguiente ejercicio" marks every set of the
  * exercise done and moves on. The screen stays awake while it is open.
+ *
+ * In edit mode the same screen corrects a past session (see WorkoutScreenProps). Changes are
+ * saved at once, as in the workout in progress.
  */
-export function WorkoutScreen() {
-  useKeepAwake();
+export function WorkoutScreen({ mode = 'active', workoutId }: WorkoutScreenProps) {
+  if (mode === 'edit') return <WorkoutBody edit workoutId={workoutId} />;
+  return (
+    <>
+      <KeepAwake />
+      <WorkoutBody edit={false} />
+    </>
+  );
+}
+
+function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number }) {
   const router = useRouter();
   const { colors, space } = useTheme();
   const insets = useSafeAreaInsets();
-  const workout = useWorkout();
+  const { language, unit } = useLocale();
+  const workout = useWorkout(edit ? (workoutId ?? Number.NaN) : null);
   const { view, addExercises } = workout;
   /** Exercise the user picked (or the app advanced to); null follows the active set. */
   const [chosen, setChosen] = useState<number | null>(null);
@@ -62,19 +96,26 @@ export function WorkoutScreen() {
   /** Terminar is running (completing, confirming or closing): a second tap does nothing. */
   const finishing = useRef(false);
   const lastNextAt = useRef(0);
+  /** Workout exercises already checked for a record: each is announced at most once. */
+  const announced = useRef(new Set<number>());
 
   // Exercises chosen in the picker arrive when this screen regains focus.
   useFocusEffect(
     useCallback(() => {
+      if (edit) return;
       const ids = takePickedExercises(request);
       if (ids) addExercises(ids);
-    }, [request, addExercises]),
+    }, [edit, request, addExercises]),
   );
 
+  /** Active: back to Inicio. Edit: back to Historial. */
   const goHome = useCallback(() => {
-    if (router.canDismiss()) router.dismissTo('/');
+    if (edit) {
+      if (router.canGoBack()) router.back();
+      else router.replace('/historial');
+    } else if (router.canDismiss()) router.dismissTo('/');
     else router.replace('/');
-  }, [router]);
+  }, [edit, router]);
 
   if (workout.error && view === undefined) {
     return (
@@ -90,17 +131,43 @@ export function WorkoutScreen() {
   if (view === null) {
     return (
       <Screen padBottom>
-        <Text muted>{t('workout.none')}</Text>
+        <Text muted>{t(edit ? 'session.notFound' : 'workout.none')}</Text>
         <Button label={t('common.back')} variant="ghost" onPress={goHome} />
       </Screen>
     );
   }
 
-  const currentId = currentExerciseId(view, chosen);
+  // A past session opens on its first exercise; the workout in progress follows the active set.
+  const currentId = edit
+    ? ((view.exercises.find((e) => e.workoutExerciseId === chosen) ?? view.exercises[0])
+        ?.workoutExerciseId ?? null)
+    : currentExerciseId(view, chosen);
   const current = view.exercises.find((e) => e.workoutExerciseId === currentId) ?? null;
   const editingId = current ? editingSetId(current, editingSet) : null;
   const lastPending = current ? isLastPending(view.exercises, current.workoutExerciseId) : false;
   const others = view.exercises.filter((e) => e.workoutExerciseId !== currentId);
+
+  /**
+   * Active mode only: once the exercise's sets are saved, checks whether its best set beats
+   * every earlier session and, if so, shows "Nuevo récord: 85 kg × 6" with a light tick. Never
+   * awaited by the caller, so it delays neither the next exercise nor leaving on Terminar
+   * (the toast lives above the navigator, so after Terminar it shows on Inicio).
+   */
+  const notifyRecord = (exercise: WorkoutExerciseView, saved: Promise<boolean>) => {
+    if (edit || announced.current.has(exercise.workoutExerciseId)) return;
+    saved
+      .then((ok) => (ok ? workout.recordAfter(exercise.workoutExerciseId) : null))
+      .then(
+        (check) => {
+          if (!check?.isNew || announced.current.has(exercise.workoutExerciseId)) return;
+          announced.current.add(exercise.workoutExerciseId);
+          showToast(recordToastText(exercise.type, check.best, unit));
+          recordHaptic();
+        },
+        // A failed check only means no toast; the sets themselves are already saved.
+        () => undefined,
+      );
+  };
 
   /** "Siguiente ejercicio": every set of the exercise done, then the next one with sets left. */
   const goNext = (exercise: WorkoutExerciseView) => {
@@ -108,8 +175,9 @@ export function WorkoutScreen() {
     const now = Date.now();
     if (now - lastNextAt.current < 400) return;
     lastNextAt.current = now;
-    const { view: after } = workout.completeExercise(exercise.workoutExerciseId);
+    const { view: after, saved } = workout.completeExercise(exercise.workoutExerciseId);
     tickHaptic();
+    notifyRecord(exercise, saved);
     setEditingSet(null);
     if (after) setChosen(exerciseAfterNext(after.exercises, exercise.workoutExerciseId));
   };
@@ -148,7 +216,8 @@ export function WorkoutScreen() {
   const startFinish = () => {
     if (finishing.current) return;
     finishing.current = true;
-    const currentWeId = current?.workoutExerciseId ?? null;
+    const currentExercise = current;
+    const currentWeId = currentExercise?.workoutExerciseId ?? null;
     const { done, total, canDiscard } = finishSummary(view, currentWeId);
     const buttons: AlertButton[] = [
       { text: t('common.cancel'), style: 'cancel', onPress: release },
@@ -162,7 +231,17 @@ export function WorkoutScreen() {
     }
     buttons.push({
       text: t('workout.finish'),
-      onPress: () => closeWorkout(() => workout.finish(currentWeId)),
+      onPress: () =>
+        closeWorkout(async () => {
+          const finished = workout.finish(currentWeId);
+          // Not awaited by closeWorkout: the check runs after finishing, behind the navigation.
+          if (currentExercise)
+            notifyRecord(
+              currentExercise,
+              finished.then(() => true),
+            );
+          await finished;
+        }),
     });
     Alert.alert(t('workout.finishTitle'), t('workout.finishBody', { done, total }), buttons, {
       cancelable: true,
@@ -179,14 +258,47 @@ export function WorkoutScreen() {
       remove();
       return;
     }
-    Alert.alert(t('workout.removeTitle', { name: exercise.nameEs }), t('workout.removeBody'), [
+    Alert.alert(
+      t('workout.removeTitle', { name: exerciseName(exercise, language) }),
+      t('workout.removeBody'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('workout.removeConfirm'), style: 'destructive', onPress: remove },
+      ],
+    );
+  };
+
+  /** Edit mode, ⋯ → Borrar sesión: native confirm, then delete and go back. */
+  const confirmDeleteSession = () => {
+    const remove = async () => {
+      setClosing(true);
+      try {
+        // False for a second tap while the first delete runs (guarded in useWorkout).
+        if (!(await workout.deleteSession())) return;
+        goHome();
+      } catch (e) {
+        Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
+        setClosing(false);
+      }
+    };
+    Alert.alert(t('session.deleteTitle'), t('session.deleteBody'), [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('workout.removeConfirm'), style: 'destructive', onPress: remove },
+      { text: t('session.deleteConfirm'), style: 'destructive', onPress: remove },
     ]);
   };
 
   const sheetOptions = (): SheetOption[] => {
     if (!sheet) return [];
+    if (sheet.kind === 'session') {
+      return [
+        {
+          label: t('session.delete'),
+          // The confirmation dialog must not open over the closing sheet (iOS drops it).
+          afterClose: true,
+          onPress: () => confirmDeleteSession(),
+        },
+      ];
+    }
     if (sheet.kind === 'set') {
       const { set, index } = sheet;
       const kind = (k: SetKind, label: string, disabled = false): SheetOption => ({
@@ -210,7 +322,20 @@ export function WorkoutScreen() {
       ];
     }
     const { exercise, index } = sheet;
+    // Edit mode: an exercise skipped in the past session can be marked done afterwards.
+    const markDone: SheetOption[] =
+      edit && exercise.sets.some((s) => !s.completed)
+        ? [
+            {
+              label: t('session.markDone'),
+              onPress: () => {
+                workout.completeExercise(exercise.workoutExerciseId);
+              },
+            },
+          ]
+        : [];
     return [
+      ...markDone,
       {
         label: t('workout.menuUp'),
         disabled: index === 0,
@@ -227,7 +352,7 @@ export function WorkoutScreen() {
         onPress: () => router.push(`/ejercicio/${exercise.exerciseId}`),
       },
       {
-        label: t('workout.menuRemove'),
+        label: t(edit ? 'session.menuRemove' : 'workout.menuRemove'),
         // The confirmation dialog must not open over the closing sheet (iOS drops it).
         afterClose: true,
         onPress: () => confirmRemove(exercise),
@@ -237,15 +362,28 @@ export function WorkoutScreen() {
 
   const openPicker = () => router.push({ pathname: '/elegir-ejercicios', params: { request } });
 
+  const name = view.routineName ?? t('workout.free');
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Header
-        name={view.routineName ?? t('workout.free')}
-        startedAt={view.startedAt}
-        topInset={insets.top}
-        disabled={closing}
-        onFinish={startFinish}
-      />
+      {edit ? (
+        <EditHeader
+          name={name}
+          startedAt={view.startedAt}
+          topInset={insets.top}
+          disabled={closing}
+          onBack={goHome}
+          onMenu={() => setSheet({ kind: 'session' })}
+        />
+      ) : (
+        <Header
+          name={name}
+          startedAt={view.startedAt}
+          topInset={insets.top}
+          disabled={closing}
+          onFinish={startFinish}
+        />
+      )}
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: insets.bottom + space.xl, gap: space.lg }}
@@ -255,9 +393,14 @@ export function WorkoutScreen() {
             exercise={current}
             editingSetId={editingId}
             weightStepKg={workout.settings.weightStepKg}
-            nextLabel={t(lastPending ? 'workout.finishWorkout' : 'workout.nextExercise')}
-            nextDisabled={closing}
-            onNext={() => (lastPending ? startFinish() : goNext(current))}
+            showSuggestion={!edit}
+            {...(edit
+              ? {}
+              : {
+                  nextLabel: t(lastPending ? 'workout.finishWorkout' : 'workout.nextExercise'),
+                  nextDisabled: closing,
+                  onNext: () => (lastPending ? startFinish() : goNext(current)),
+                })}
             onSelectSet={(set) => setEditingSet(set.id)}
             onSetMenu={(set) => setSheet({ kind: 'set', set, index: current.sets.indexOf(set) })}
             onAdjust={adjust}
@@ -272,18 +415,21 @@ export function WorkoutScreen() {
           />
         ) : (
           <Card style={{ marginHorizontal: space.lg }}>
-            <Text muted>{t('workout.empty')}</Text>
+            <Text muted>{t(edit ? 'session.empty' : 'workout.empty')}</Text>
           </Card>
         )}
 
         <View style={{ marginHorizontal: space.lg, gap: space.sm }}>
-          {others.length > 0 ? <SectionLabel>{t('workout.next')}</SectionLabel> : null}
+          {others.length > 0 ? (
+            <SectionLabel>{t(edit ? 'workout.otherExercises' : 'workout.next')}</SectionLabel>
+          ) : null}
           {others.map((e) => {
-            const done = e.sets.length > 0 && e.sets.every((s) => s.completed);
+            // In a past session every exercise is done: the chevron says more than a check.
+            const done = !edit && e.sets.length > 0 && e.sets.every((s) => s.completed);
             return (
               <ListRow
                 key={e.workoutExerciseId}
-                title={e.nameEs}
+                title={exerciseName(e, language)}
                 subtitle={nextSubtitle(e)}
                 onPress={() => choose(e.workoutExerciseId)}
                 trailing={
@@ -292,28 +438,30 @@ export function WorkoutScreen() {
               />
             );
           })}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('workout.addExercise')}
-            onPress={openPicker}
-            style={({ pressed }) => ({
-              minHeight: 48,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: space.sm,
-              borderRadius: 12,
-              borderWidth: 1,
-              borderStyle: 'dashed',
-              borderColor: colors.border,
-              backgroundColor: pressed ? colors.surface2 : 'transparent',
-            })}
-          >
-            <Icon name="plus" color={colors.muted} size={18} />
-            <Text muted style={{ fontSize: 14 }}>
-              {t('workout.addExercise')}
-            </Text>
-          </Pressable>
+          {edit ? null : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('workout.addExercise')}
+              onPress={openPicker}
+              style={({ pressed }) => ({
+                minHeight: 48,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: space.sm,
+                borderRadius: 12,
+                borderWidth: 1,
+                borderStyle: 'dashed',
+                borderColor: colors.border,
+                backgroundColor: pressed ? colors.surface2 : 'transparent',
+              })}
+            >
+              <Icon name="plus" color={colors.muted} size={18} />
+              <Text muted style={{ fontSize: 14 }}>
+                {t('workout.addExercise')}
+              </Text>
+            </Pressable>
+          )}
         </View>
       </ScrollView>
 
@@ -323,8 +471,10 @@ export function WorkoutScreen() {
           sheet?.kind === 'set'
             ? t('workout.setKindTitle')
             : sheet?.kind === 'exercise'
-              ? sheet.exercise.nameEs
-              : undefined
+              ? exerciseName(sheet.exercise, language)
+              : sheet?.kind === 'session'
+                ? name
+                : undefined
         }
         options={sheetOptions()}
         onClose={() => setSheet(null)}
@@ -397,6 +547,88 @@ function Header({
           {t('workout.finish')}
         </Text>
       </Pressable>
+    </View>
+  );
+}
+
+/** Keeps the screen awake while mounted (the workout in progress only). */
+function KeepAwake() {
+  useKeepAwake();
+  return null;
+}
+
+/** Edit mode: back, the session's date and name, and the ⋯ menu (Borrar sesión). */
+function EditHeader({
+  name,
+  startedAt,
+  topInset,
+  disabled,
+  onBack,
+  onMenu,
+}: {
+  name: string;
+  startedAt: string;
+  topInset: number;
+  disabled: boolean;
+  onBack: () => void;
+  onMenu: () => void;
+}) {
+  const { colors, radius, font, space, minTouch } = useTheme();
+  const started = new Date(startedAt);
+  const date =
+    started.getFullYear() === new Date().getFullYear()
+      ? longDate(started)
+      : t('session.dateWithYear', { date: longDate(started), year: started.getFullYear() });
+  const iconButton = (
+    label: string,
+    icon: 'back' | 'more',
+    onPress: () => void,
+    isDisabled: boolean,
+  ) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: isDisabled }}
+      disabled={isDisabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: minTouch,
+        height: minTouch,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: radius.button,
+        backgroundColor: pressed ? colors.surface2 : 'transparent',
+        opacity: isDisabled ? 0.5 : 1,
+      })}
+    >
+      <Icon name={icon} color={icon === 'more' ? colors.muted : colors.text} size={22} />
+    </Pressable>
+  );
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.xs,
+        paddingTop: topInset + space.md,
+        paddingHorizontal: space.sm,
+        paddingBottom: space.md,
+      }}
+    >
+      {iconButton(t('common.back'), 'back', onBack, false)}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="label" numberOfLines={1}>
+          {date}
+        </Text>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={2}
+          style={{ fontSize: 26, lineHeight: 30, fontFamily: font.family.bold }}
+        >
+          {name}
+        </Text>
+      </View>
+      {iconButton(t('session.menu'), 'more', onMenu, disabled)}
     </View>
   );
 }

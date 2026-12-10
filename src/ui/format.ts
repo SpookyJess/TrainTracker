@@ -1,8 +1,10 @@
 // Display helpers shared by the screens (pure; text comes from strings.ts).
-import type { RoutineEditorItem } from '../services';
+import { kgToLb } from '../domain/units';
+import type { RoutineEditorItem, WeightUnit } from '../services';
+import { getLanguage, type Language } from './i18n';
 import { muscleGroupLabel, t, type StringKey } from './strings';
 
-/** "Miércoles, 9 de diciembre". */
+/** "Miércoles, 9 de diciembre" / "Wednesday, December 9". */
 export function longDate(d: Date): string {
   return t('date.long', {
     weekday: t(`date.weekday.${d.getDay()}` as StringKey),
@@ -82,4 +84,53 @@ export function targetLabel(
   }
   if (item.repMin === null || item.repMax === null) return t('editor.setsOnly');
   return t('editor.reps', { min: item.repMin, max: item.repMax });
+}
+
+/**
+ * A number with at most `decimals` decimals and no trailing zeros, in the language's style:
+ * Spanish "62,5" and "2.010" (as in the mockups), English "62.5" and "2,010". -6.14 with 1
+ * decimal is "-6,1" / "-6.1".
+ */
+export function formatDecimal(n: number, decimals = 2, language: Language = getLanguage()): string {
+  const f = 10 ** decimals;
+  const rounded = Math.round(Math.abs(n) * f) / f;
+  const [int, frac] = String(rounded).split('.');
+  const [thousands, decimal] = language === 'en' ? [',', '.'] : ['.', ','];
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+  const sign = n < 0 && rounded !== 0 ? '-' : '';
+  return `${sign}${grouped}${frac ? `${decimal}${frac}` : ''}`;
+}
+
+/** Like `formatDecimal` but always with exactly `decimals` decimals: 25 -> "25,0" / "25.0". */
+export function formatFixed(
+  n: number,
+  decimals: number,
+  language: Language = getLanguage(),
+): string {
+  const text = formatDecimal(n, decimals, language);
+  const decimal = language === 'en' ? '.' : ',';
+  const [int, frac = ''] = text.split(decimal);
+  return decimals > 0 ? `${int}${decimal}${frac.padEnd(decimals, '0')}` : int;
+}
+
+/** "kg" or "lb" (column headers). */
+export function unitLabel(unit: WeightUnit): string {
+  return t(unit === 'lb' ? 'profile.unitLb' : 'profile.unitKg');
+}
+
+/**
+ * A weight stored in kg as a bare number in `unit` ("62,5"; "135" in lb). Kg keep up to
+ * `decimals` decimals; lb show one at most ("137,8", never "135,0"). Every weight on screen
+ * (set rows, "Anterior", suggestion, records, statistics, toast, Perfil) goes through here or
+ * `weightText`.
+ */
+export function weightNumber(kg: number, unit: WeightUnit, decimals = 2): string {
+  return unit === 'lb'
+    ? formatDecimal(kgToLb(kg), Math.min(decimals, 1))
+    : formatDecimal(kg, decimals);
+}
+
+/** A weight with its unit: "62,5 kg", "135 lb". */
+export function weightText(kg: number, unit: WeightUnit, decimals = 2): string {
+  return t(unit === 'lb' ? 'unit.lb' : 'unit.kg', { n: weightNumber(kg, unit, decimals) });
 }

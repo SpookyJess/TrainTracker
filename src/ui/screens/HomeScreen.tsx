@@ -8,11 +8,14 @@ import { dayKey, lastDoneInline, longDate, weekOf } from '../format';
 import { useActiveWorkout, useStartWorkout } from '../hooks/useActiveWorkout';
 import { useRoutines } from '../hooks/useRoutines';
 import { useTrainedDays } from '../hooks/useTrainedDays';
+import { useLocale } from '../LocaleProvider';
 import { t, tCount, type StringKey } from '../strings';
 import { useTheme } from '../theme';
 
 export function HomeScreen() {
   const router = useRouter();
+  // Re-render in a new language at once (see i18n.ts).
+  useLocale();
   const now = new Date();
   const todayKey = dayKey(now);
   const routines = useRoutines();

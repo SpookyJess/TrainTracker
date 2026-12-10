@@ -1,16 +1,19 @@
 // Pure helpers for the workout-in-progress screen: display text, which exercise
 // comes next and the optimistic copies of the view the screen shows before the
 // database answers. No React here, so it is unit tested.
+import { roundKg } from '../../domain/units';
 import type {
   ExerciseType,
   PreviousSet,
   SetAdjustment,
   SetView,
   Suggestion,
+  WeightUnit,
   WorkoutExerciseView,
   WorkoutView,
 } from '../../services';
 import { pickActiveSet } from '../../services/workout';
+import { formatDecimal, weightNumber, weightText } from '../format';
 import { equipmentLabel, muscleGroupLabel, t } from '../strings';
 
 /** "m:ss", or "h:mm:ss" from one hour. Negative values count as 0. */
@@ -27,14 +30,9 @@ export function elapsedSeconds(startedAt: string, nowMs: number): number {
   return Math.max(0, Math.floor((nowMs - Date.parse(startedAt)) / 1000));
 }
 
-/** Spanish decimal: 62.5 -> "62,5"; at most two decimals. */
-export function formatNumber(n: number): string {
-  return String(Math.round(n * 100) / 100).replace('.', ',');
-}
-
-/** A weight for the set rows ("62,5"), or "–" when there is none yet. */
-export function formatWeight(kg: number | null): string {
-  return kg === null ? '–' : formatNumber(kg);
+/** A weight for the set rows in `unit` ("62,5"; "135" in lb), or "–" when there is none yet. */
+export function formatWeight(kg: number | null, unit: WeightUnit): string {
+  return kg === null ? '–' : weightNumber(kg, unit);
 }
 
 /** Reps ("8") or "–". */
@@ -45,17 +43,21 @@ export function formatReps(reps: number | null): string {
 /** Duration of a set: seconds for timed exercises ("45 s"), minutes for cardio ("20 min"). */
 export function formatDuration(durationS: number | null, type: ExerciseType): string {
   if (durationS === null) return '–';
-  if (type === 'cardio') return t('workout.minutes', { n: formatNumber(durationS / 60) });
+  if (type === 'cardio') return t('workout.minutes', { n: formatDecimal(durationS / 60) });
   return t('workout.seconds', { n: durationS });
 }
 
-/** The "Anterior" column: "60 × 12", "12", "45 s", "20 min" or "–". */
-export function previousLabel(prev: PreviousSet | null, type: ExerciseType): string {
+/** The "Anterior" column: "60 × 12", "12", "45 s", "20 min" or "–"; weights in `unit`. */
+export function previousLabel(
+  prev: PreviousSet | null,
+  type: ExerciseType,
+  unit: WeightUnit,
+): string {
   if (!prev) return '–';
   if (type === 'time' || type === 'cardio') return formatDuration(prev.durationS, type);
   if (prev.reps === null && prev.weightKg === null) return '–';
   if (type === 'bodyweight' && !prev.weightKg) return formatReps(prev.reps);
-  return `${formatWeight(prev.weightKg)} × ${formatReps(prev.reps)}`;
+  return `${formatWeight(prev.weightKg, unit)} × ${formatReps(prev.reps)}`;
 }
 
 /**
@@ -122,6 +124,7 @@ export type SuggestionDirection = 'up' | 'down' | 'same';
 export function suggestionText(
   s: Suggestion,
   type: ExerciseType,
+  unit: WeightUnit,
 ): { text: string; direction: SuggestionDirection } {
   const direction: SuggestionDirection =
     s.reason === 'deload' ? 'down' : s.reason === 'repeat' ? 'same' : 'up';
@@ -130,7 +133,7 @@ export function suggestionText(
     what = formatDuration(s.durationS, type);
   } else if (s.weightKg !== null && s.weightKg > 0) {
     what = t('workout.weightTimesReps', {
-      kg: formatNumber(s.weightKg),
+      weight: weightText(s.weightKg, unit),
       reps: formatReps(s.reps),
     });
   } else {
@@ -265,7 +268,7 @@ export function withSetAdjusted(
     (_, s) => s.id === setId,
     (s) => ({
       ...s,
-      weightKg: bump(s.weightKg, delta.weightDeltaKg, (n) => Math.round(n * 100) / 100),
+      weightKg: bump(s.weightKg, delta.weightDeltaKg, roundKg),
       reps: bump(s.reps, delta.repsDelta, Math.round),
       durationS: bump(s.durationS, delta.durationDeltaS, Math.round),
     }),

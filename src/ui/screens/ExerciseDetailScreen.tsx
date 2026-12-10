@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 
-import type { ExerciseDetail } from '../../services';
-import { Chip, ExerciseImage, Icon, Screen, SectionLabel, Text } from '../components';
+import { exerciseName, exerciseSteps, type ExerciseDetail } from '../../services';
+import { Button, Chip, ExerciseImage, Icon, Screen, SectionLabel, Text } from '../components';
 import { useExerciseDetail } from '../hooks/useExercises';
+import { useLocale } from '../LocaleProvider';
 import { muscleGroupLabel, muscleLabel, t, type StringKey } from '../strings';
 import { useTheme } from '../theme';
 
@@ -17,6 +18,7 @@ const RANGES: [StringKey, StringKey][] = [
 export function ExerciseDetailScreen({ id }: { id: number }) {
   const router = useRouter();
   const { colors, font } = useTheme();
+  const { language } = useLocale();
   const detail = useExerciseDetail(id);
   const exercise = detail.data;
 
@@ -41,7 +43,7 @@ export function ExerciseDetailScreen({ id }: { id: number }) {
             fontSize: font.size.bodyLarge + 1,
           }}
         >
-          {exercise?.nameEs ?? ''}
+          {exercise ? exerciseName(exercise, language) : ''}
         </Text>
         <View style={{ width: 44 }} />
       </View>
@@ -53,7 +55,14 @@ export function ExerciseDetailScreen({ id }: { id: number }) {
       ) : exercise === null ? (
         <Text muted>{t('detail.notFound')}</Text>
       ) : exercise ? (
-        <DetailBody exercise={exercise} />
+        <>
+          <DetailBody exercise={exercise} />
+          <Button
+            label={t('detail.stats')}
+            variant="ghost"
+            onPress={() => router.push(`/estadisticas/${exercise.id}`)}
+          />
+        </>
       ) : null}
     </Screen>
   );
@@ -61,10 +70,11 @@ export function ExerciseDetailScreen({ id }: { id: number }) {
 
 function DetailBody({ exercise }: { exercise: ExerciseDetail }) {
   const { colors, radius, font, space } = useTheme();
+  const { language } = useLocale();
+  const name = exerciseName(exercise, language);
   const { width } = useWindowDimensions();
   const photo = Math.floor((width - space.lg * 2 - space.sm) / 2);
-  const steps = exercise.stepsEs ?? exercise.stepsEn;
-  const english = exercise.stepsEs === null && exercise.stepsEn.length > 0;
+  const { steps, untranslated: english } = exerciseSteps(exercise, language);
   const primary =
     exercise.primaryMuscles.length > 0 ? exercise.primaryMuscles : [exercise.muscleGroup];
   const primaryLabel = (k: string) =>
@@ -79,7 +89,7 @@ function DetailBody({ exercise }: { exercise: ExerciseDetail }) {
               imageKey={exercise.images[i]}
               size={photo}
               radius={radius.card}
-              accessibilityLabel={`${t(key)}: ${exercise.nameEs}`}
+              accessibilityLabel={`${t(key)}: ${name}`}
             />
             <Text variant="small" muted>
               {t(key)}

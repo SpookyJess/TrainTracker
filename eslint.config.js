@@ -100,6 +100,29 @@ module.exports = [
     },
   },
   {
+    // Backup files on the device: the only module allowed to import these three Expo packages.
+    files: ['src/services/backupFiles.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                ...baseRestricted,
+                ...expoAdapter,
+                '!expo-file-system',
+                '!expo-sharing',
+                '!expo-document-picker',
+              ],
+              message: servicesMessage,
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: uiFiles,
     rules: {
       'no-restricted-imports': [

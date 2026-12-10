@@ -9,10 +9,13 @@ import {
   completeExerciseSets,
   DEFAULT_APP_SETTINGS,
   deleteSet,
+  deleteWorkoutSession,
   discardActiveWorkout,
+  exerciseRecordAfter,
   finishActiveWorkout,
   getActiveWorkoutView,
   getAppSettings,
+  getWorkoutView,
   moveExercise,
   removeExercise,
   setSetKind,
@@ -30,12 +33,13 @@ const report = (e: unknown) =>
   Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
 
 /**
- * The workout in progress. Every change is written to SQLite at once through the services
+ * The workout in progress, or with `sessionId` a finished session opened from Historial to
+ * correct it (edit mode; view null when it no longer exists). Every change is written to SQLite at once through the services
  * (one queue, in tap order), so closing the app loses nothing. "Siguiente" and −/+ update the screen
  * optimistically first; the view is reloaded from the database once no write is pending, and
  * after a failed write, so the screen always ends up showing what is stored.
  */
-export function useWorkout() {
+export function useWorkout(sessionId: number | null = null) {
   const db = useDatabase();
   /** undefined while loading, null when there is no workout in progress. */
   const [view, setViewState] = useState<WorkoutView | null | undefined>(undefined);
@@ -45,6 +49,10 @@ export function useWorkout() {
   const latest = useRef<WorkoutView | null | undefined>(undefined);
   const pending = useRef(0);
   const live = useRef(false);
+  /** Edit mode: the session was deleted; no reload may show "session not found" before leaving. */
+  const deleted = useRef(false);
+  /** Edit mode: a delete is running, so a second "Borrar" does nothing. */
+  const deleting = useRef(false);
 
   const setView = useCallback((next: WorkoutView | null | undefined) => {
     latest.current = next;
@@ -52,9 +60,13 @@ export function useWorkout() {
   }, []);
 
   const reload = useCallback(() => {
-    enqueue(async () => ({ v: await getActiveWorkoutView(db), s: await getAppSettings(db) })).then(
+    if (deleted.current) return;
+    enqueue(async () => ({
+      v: sessionId === null ? await getActiveWorkoutView(db) : await getWorkoutView(db, sessionId),
+      s: await getAppSettings(db),
+    })).then(
       ({ v, s }) => {
-        if (!live.current) return;
+        if (!live.current || deleted.current) return;
         setSettings(s);
         setError(null);
         // A write queued after this read will reload again; showing this now would flash
@@ -65,7 +77,7 @@ export function useWorkout() {
         if (live.current) setError(e instanceof Error ? e : new Error(String(e)));
       },
     );
-  }, [db, setView]);
+  }, [db, sessionId, setView]);
 
   useFocusEffect(
     useCallback(() => {
@@ -89,7 +101,7 @@ export function useWorkout() {
         return undefined;
       } finally {
         pending.current -= 1;
-        if (pending.current === 0) reload();
+        if (pending.current === 0 && !deleted.current) reload();
       }
     },
     [reload, setView],
@@ -172,6 +184,32 @@ export function useWorkout() {
   );
   /** Deletes the workout in progress. Throws on failure. */
   const discard = useCallback(() => enqueue(() => discardActiveWorkout(db)), [db]);
+  /**
+   * Edit mode: deletes the session with its sets, after every queued write. Resolves false
+   * (doing nothing) while a delete is already running. Throws on failure.
+   */
+  const deleteSession = useCallback(async (): Promise<boolean> => {
+    const id = latest.current?.id;
+    if (id === undefined || deleting.current) return false;
+    deleting.current = true;
+    try {
+      await enqueue(() => deleteWorkoutSession(db, id));
+      deleted.current = true;
+      return true;
+    } catch (e) {
+      deleting.current = false;
+      throw e;
+    }
+  }, [db]);
+
+  /**
+   * Whether the best set of `workoutExerciseId` beats every earlier session (see
+   * exerciseRecordAfter). Queued after every pending write, so it sees them. Throws on failure.
+   */
+  const recordAfter = useCallback(
+    (workoutExerciseId: number) => enqueue(() => exerciseRecordAfter(db, workoutExerciseId)),
+    [db],
+  );
 
   return {
     view,
@@ -188,5 +226,7 @@ export function useWorkout() {
     move,
     finish,
     discard,
+    deleteSession,
+    recordAfter,
   };
 }

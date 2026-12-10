@@ -4,7 +4,8 @@ import { useTheme } from '../theme';
 import { Text } from './Text';
 
 export interface StepperProps {
-  value: number | string;
+  /** The value between the buttons; omit it to show only − and + (value shown elsewhere). */
+  value?: number | string;
   onDecrement: () => void;
   onIncrement: () => void;
   /** Accessibility labels, e.g. "Menos series". */
@@ -18,7 +19,7 @@ export interface StepperProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** − value + on a surface2 track; 44 px buttons and a tabular value. */
+/** − value + on a surface2 track; 44 px buttons and a tabular value (optional). */
 export function Stepper({
   value,
   onDecrement,
@@ -64,18 +65,20 @@ export function Stepper({
       ]}
     >
       {button('−', decrementLabel, onDecrement, decrementDisabled)}
-      <Text
-        tabular
-        accessibilityLabel={valueLabel ? `${valueLabel}: ${value}` : String(value)}
-        style={{
-          minWidth: 40,
-          textAlign: 'center',
-          fontSize: font.size.bodyLarge,
-          fontFamily: font.family.bold,
-        }}
-      >
-        {value}
-      </Text>
+      {value === undefined ? null : (
+        <Text
+          tabular
+          accessibilityLabel={valueLabel ? `${valueLabel}: ${value}` : String(value)}
+          style={{
+            minWidth: 40,
+            textAlign: 'center',
+            fontSize: font.size.bodyLarge,
+            fontFamily: font.family.bold,
+          }}
+        >
+          {value}
+        </Text>
+      )}
       {button('+', incrementLabel, onIncrement, incrementDisabled)}
     </View>
   );

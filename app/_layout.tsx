@@ -10,13 +10,17 @@ import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
 import { AppDataProvider } from '../src/ui/AppDataProvider';
 import { LoadingScreen } from '../src/ui/components/StatusScreen';
+import { LocaleProvider } from '../src/ui/LocaleProvider';
+import { ToastHost } from '../src/ui/components/Toast';
 import { ThemeProvider, useTheme } from '../src/ui/theme';
 import { toNavigationTheme } from '../src/ui/theme/navigationTheme';
 
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <Root />
+      <LocaleProvider>
+        <Root />
+      </LocaleProvider>
     </ThemeProvider>
   );
 }
@@ -50,7 +54,12 @@ function Root() {
             <Stack.Screen name="elegir-ejercicios" options={{ presentation: 'modal' }} />
             <Stack.Screen name="ejercicio/[id]" />
             <Stack.Screen name="entreno" />
+            <Stack.Screen name="sesion/[id]" />
+            <Stack.Screen name="estadisticas/[id]" />
+            <Stack.Screen name="records" />
           </Stack>
+          {/* Above every screen, so a record found on Terminar still shows on Inicio. */}
+          <ToastHost />
         </AppDataProvider>
       )}
     </NavigationThemeProvider>

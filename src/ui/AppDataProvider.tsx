@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { getAppSettings } from '../services';
 import { openAppDatabase, type AppDatabase } from '../services/bootstrap';
 import { ErrorScreen, LoadingScreen } from './components/StatusScreen';
+import { useLocale } from './LocaleProvider';
 import { t } from './strings';
 
 const DatabaseContext = createContext<AppDatabase | null>(null);
@@ -11,27 +13,36 @@ type State =
   | { status: 'error'; message: string };
 
 /**
- * Opens and bootstraps the database (migrations + bundled library) before rendering the app.
- * Shows a spinner meanwhile and the error text if startup fails, without crashing.
+ * Opens and bootstraps the database (migrations + bundled library) and applies the stored
+ * language and unit before rendering the app, so the first screen already shows them. Shows a
+ * spinner meanwhile and the error text if startup fails, without crashing.
  */
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ status: 'loading' });
+  const { apply } = useLocale();
 
   useEffect(() => {
     let active = true;
-    openAppDatabase().then(
-      (db) => {
-        if (active) setState({ status: 'ready', db });
-      },
-      (e: unknown) => {
-        if (active)
-          setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
-      },
-    );
+    openAppDatabase()
+      .then(async (db) => {
+        const settings = await getAppSettings(db);
+        return { db, settings };
+      })
+      .then(
+        ({ db, settings }) => {
+          if (!active) return;
+          apply({ language: settings.language, unit: settings.unit });
+          setState({ status: 'ready', db });
+        },
+        (e: unknown) => {
+          if (active)
+            setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
+        },
+      );
     return () => {
       active = false;
     };
-  }, []);
+  }, [apply]);
 
   if (state.status === 'loading') return <LoadingScreen />;
   if (state.status === 'error') {

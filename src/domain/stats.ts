@@ -1,6 +1,11 @@
 import { estimate1RM } from './calc';
 import type { ExerciseType, LoggedSet, SessionLog } from './types';
 
+/** True when the set has at least one logged value (an all-null set means nothing was logged). */
+export function hasAnyValue(s: LoggedSet): boolean {
+  return s.weightKg !== null || s.reps !== null || s.durationS !== null || s.distanceM !== null;
+}
+
 /** Completed, non-warmup sets (drop sets and their sub-sets included). */
 export function workingSets(sets: LoggedSet[]): LoggedSet[] {
   return sets.filter((s) => s.completed && s.kind !== 'warmup');

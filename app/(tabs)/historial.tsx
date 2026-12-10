@@ -1,6 +1,5 @@
-import { PlaceholderScreen } from '../../src/ui/screens/PlaceholderScreen';
-import { t } from '../../src/ui/strings';
+import { HistoryScreen } from '../../src/ui/screens/HistoryScreen';
 
-export default function HistorialScreen() {
-  return <PlaceholderScreen title={t('tabs.history')} />;
+export default function HistorialRoute() {
+  return <HistoryScreen />;
 }

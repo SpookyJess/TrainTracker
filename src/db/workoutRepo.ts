@@ -414,12 +414,12 @@ export async function listWorkoutDates(
 
 /**
  * Finished sessions containing the exercise, oldest to newest; `limit` keeps the most recent
- * ones. With `before` (ISO instant), only sessions started strictly before it.
+ * ones (null: all of them). With `before` (ISO instant), only sessions started strictly before it.
  */
 export async function getExerciseHistory(
   db: SqlDatabase,
   exerciseId: number,
-  limit = 10,
+  limit: number | null = 10,
   options: { before?: string } = {},
 ): Promise<SessionLog[]> {
   const before = options.before !== undefined ? 'AND w.started_at < ?' : '';
@@ -428,7 +428,10 @@ export async function getExerciseHistory(
      WHERE w.finished_at IS NOT NULL ${before}
        AND EXISTS (SELECT 1 FROM workout_exercises we WHERE we.workout_id = w.id AND we.exercise_id = ?)
      ORDER BY w.started_at DESC, w.id DESC LIMIT ?`,
-    options.before !== undefined ? [options.before, exerciseId, limit] : [exerciseId, limit],
+    // LIMIT -1 means no limit in SQLite.
+    options.before !== undefined
+      ? [options.before, exerciseId, limit ?? -1]
+      : [exerciseId, limit ?? -1],
   );
   if (workouts.length === 0) return [];
   const ids = workouts.map((w) => w.id);
@@ -448,4 +451,92 @@ export async function getExerciseHistory(
   return workouts
     .reverse()
     .map((w) => ({ workoutId: w.id, date: w.started_at, sets: byWorkout.get(w.id) ?? [] }));
+}
+
+/** A finished workout as listed in the history. */
+export interface WorkoutSummaryRow {
+  id: number;
+  routineName: string | null;
+  startedAt: string;
+  finishedAt: string;
+  exerciseCount: number;
+}
+
+/**
+ * Finished workouts started within [fromIso, toIso) (ISO instants), newest first, with the
+ * name of their routine (null for a free workout or a deleted routine) and exercise count.
+ */
+export async function listFinishedWorkouts(
+  db: SqlDatabase,
+  fromIso: string,
+  toIso: string,
+): Promise<WorkoutSummaryRow[]> {
+  const rows = await db.all<{
+    id: number;
+    routine_name: string | null;
+    started_at: string;
+    finished_at: string;
+    exercise_count: number;
+  }>(
+    `SELECT w.id, r.name AS routine_name, w.started_at, w.finished_at,
+       (SELECT COUNT(*) FROM workout_exercises we WHERE we.workout_id = w.id) AS exercise_count
+     FROM workouts w LEFT JOIN routines r ON r.id = w.routine_id
+     WHERE w.finished_at IS NOT NULL AND w.started_at >= ? AND w.started_at < ?
+     ORDER BY w.started_at DESC, w.id DESC`,
+    [fromIso, toIso],
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    routineName: r.routine_name,
+    startedAt: r.started_at,
+    finishedAt: r.finished_at,
+    exerciseCount: r.exercise_count,
+  }));
+}
+
+/** One completed set of a finished workout, with where and when it was done. */
+export interface CompletedSetRow {
+  exerciseId: number;
+  workoutId: number;
+  workoutExerciseId: number;
+  startedAt: string;
+  set: LoggedSet;
+}
+
+/**
+ * Completed sets of finished workouts, oldest first (by workout start, then exercise and set
+ * position). Optional filters: one exercise, and only workouts started strictly before
+ * `before` (ISO instant).
+ */
+export async function listCompletedSets(
+  db: SqlDatabase,
+  options: { exerciseId?: number; before?: string } = {},
+): Promise<CompletedSetRow[]> {
+  const where = ['w.finished_at IS NOT NULL', 's.completed = 1'];
+  const params: unknown[] = [];
+  if (options.exerciseId !== undefined) {
+    where.push('we.exercise_id = ?');
+    params.push(options.exerciseId);
+  }
+  if (options.before !== undefined) {
+    where.push('w.started_at < ?');
+    params.push(options.before);
+  }
+  const rows = await db.all<
+    SetDbRow & { exercise_id: number; workout_id: number; started_at: string }
+  >(
+    `SELECT s.*, we.exercise_id, we.workout_id, w.started_at FROM sets s
+     JOIN workout_exercises we ON we.id = s.workout_exercise_id
+     JOIN workouts w ON w.id = we.workout_id
+     WHERE ${where.join(' AND ')}
+     ORDER BY w.started_at, w.id, we.position, we.id, s.position, s.id`,
+    params,
+  );
+  return rows.map((r) => ({
+    exerciseId: r.exercise_id,
+    workoutId: r.workout_id,
+    workoutExerciseId: r.workout_exercise_id,
+    startedAt: r.started_at,
+    set: toLoggedSet(r),
+  }));
 }

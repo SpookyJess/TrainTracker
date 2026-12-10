@@ -14,12 +14,15 @@ import {
   reorderWorkoutExercises,
   updateSet,
   writeWorkoutExerciseOrder,
+  type NewSet,
   type SetRow,
   type WorkoutExerciseDetail,
 } from '../db/workoutRepo';
 import { suggestNext, type Suggestion, type SuggestionReason } from '../domain/overload';
 import { prefillSets } from '../domain/prefill';
+import { hasAnyValue } from '../domain/stats';
 import type { ExerciseType, LoggedSet, SessionLog, SetKind } from '../domain/types';
+import { roundKg } from '../domain/units';
 import { exerciseImages } from './exercises';
 import { getAppSettings } from './settings';
 
@@ -77,8 +80,6 @@ export interface WorkoutExerciseView {
   /** Exercises sharing a non-null group form a superset. */
   supersetGroup: number | null;
   targets: WorkoutTargets;
-  /** Effective rest after a set: `targets.restS`, or the `defaultRestS` setting. */
-  restS: number;
   /** Progressive-overload suggestion from the finished history, or null. */
   suggestion: Suggestion | null;
   sets: SetView[];
@@ -154,11 +155,12 @@ async function plannedSets(
 
 /**
  * The most recent session with at least one completed set, keeping only its completed sets
- * (sets never marked done are not copied nor shown as "previous"). Null when there is none.
+ * (sets never marked done, or done with no values at all, are not copied nor shown as
+ * "previous"). Null when there is none.
  */
 function lastCompletedSession(history: SessionLog[]): SessionLog | null {
   for (let i = history.length - 1; i >= 0; i--) {
-    const sets = history[i].sets.filter((s) => s.completed);
+    const sets = history[i].sets.filter((s) => s.completed && hasAnyValue(s));
     if (sets.length > 0) return { ...history[i], sets };
   }
   return null;
@@ -313,7 +315,6 @@ async function exerciseView(
   we: WorkoutExerciseDetail,
   position: number,
   stepKg: number,
-  defaultRestS: number,
 ): Promise<WorkoutExerciseView> {
   const exercise = await requireExercise(db, we.exerciseId);
   // Only sessions started before this workout, so an old workout shows its own "previous".
@@ -339,7 +340,6 @@ async function exerciseView(
       durationS: we.targetDurationS,
       restS: we.restS,
     },
-    restS: we.restS ?? defaultRestS,
     suggestion: suggestionFor(exercise.type, history, we, stepKg),
     sets: we.sets.map((s: SetRow, i) => ({
       id: s.id,
@@ -361,16 +361,14 @@ async function exerciseView(
 export async function getWorkoutView(db: SqlDatabase, id: number): Promise<WorkoutView | null> {
   const w = await getWorkout(db, id);
   if (!w) return null;
-  const { weightStepKg, defaultRestS } = await getAppSettings(db);
+  const { weightStepKg } = await getAppSettings(db);
   const routine =
     w.routineId === null
       ? null
       : await db.get<{ name: string }>('SELECT name FROM routines WHERE id = ?', [w.routineId]);
   const exercises: WorkoutExerciseView[] = [];
   for (let i = 0; i < w.exercises.length; i++) {
-    exercises.push(
-      await exerciseView(db, w.id, w.startedAt, w.exercises[i], i, weightStepKg, defaultRestS),
-    );
+    exercises.push(await exerciseView(db, w.id, w.startedAt, w.exercises[i], i, weightStepKg));
   }
   const sets = exercises.flatMap((e) => e.sets);
   return {
@@ -451,14 +449,16 @@ export interface SetAdjustment {
 function bump(
   value: number | null,
   delta: number | undefined,
-  decimals: number,
+  round: (n: number) => number,
 ): number | undefined {
   if (delta === undefined) return undefined;
-  const f = 10 ** decimals;
-  return Math.max(0, Math.round(((value ?? 0) + delta) * f) / f);
+  return Math.max(0, round((value ?? 0) + delta));
 }
 
-/** Applies stepper deltas to a set (weight rounded to 0.01 kg, reps and seconds to integers). */
+/**
+ * Applies stepper deltas to a set. The weight is rounded to 1e-9 kg (`roundKg`), so lb steps
+ * stored in kg read back as exact lb values; reps and seconds are whole numbers.
+ */
 export async function adjustSet(
   db: SqlDatabase,
   setId: number,
@@ -466,9 +466,9 @@ export async function adjustSet(
 ): Promise<void> {
   const s = await setContext(db, setId);
   await updateSet(db, setId, {
-    weightKg: bump(s.weight_kg, delta.weightDeltaKg, 2),
-    reps: bump(s.reps, delta.repsDelta, 0),
-    durationS: bump(s.duration_s, delta.durationDeltaS, 0),
+    weightKg: bump(s.weight_kg, delta.weightDeltaKg, roundKg),
+    reps: bump(s.reps, delta.repsDelta, Math.round),
+    durationS: bump(s.duration_s, delta.durationDeltaS, Math.round),
   });
 }
 
@@ -516,8 +516,45 @@ export async function setSetKind(db: SqlDatabase, setId: number, kind: SetKind):
   });
 }
 
-/** Appends a copy of the exercise's last set (not completed; a drop keeps its parent); returns its id. */
+/**
+ * First set to add to an exercise with no sets in a finished workout: the first normal set
+ * (else the first set) of the exercise's last session started before that workout, as a
+ * normal set; null values when there is no such session.
+ */
+async function pastPrefill(
+  db: SqlDatabase,
+  exerciseId: number,
+  workoutId: number,
+  startedAt: string,
+): Promise<NewSet> {
+  const history = (
+    await getExerciseHistory(db, exerciseId, HISTORY_SESSIONS, { before: startedAt })
+  ).filter((h) => h.workoutId !== workoutId);
+  const sets = prefillSets(lastCompletedSession(history), null, 0);
+  const s = sets.find((x) => x.kind === 'normal') ?? sets[0];
+  if (!s) return {};
+  return { weightKg: s.weightKg, reps: s.reps, durationS: s.durationS, distanceM: s.distanceM };
+}
+
+/**
+ * Appends a copy of the exercise's last set (a drop keeps its parent); returns its id. In the
+ * workout in progress the copy is not completed. In a finished workout (editing a past
+ * session) it is added already completed, at the workout's finish time, so it counts (also
+ * when the copied set was never completed); with no set to copy it is prefilled from the
+ * exercise's previous session, or left empty.
+ */
 export async function addSetLike(db: SqlDatabase, workoutExerciseId: number): Promise<number> {
+  const workout = await db.get<{
+    id: number;
+    started_at: string;
+    finished_at: string | null;
+    exercise_id: number;
+  }>(
+    `SELECT w.id, w.started_at, w.finished_at, we.exercise_id FROM workouts w
+     JOIN workout_exercises we ON we.workout_id = w.id WHERE we.id = ?`,
+    [workoutExerciseId],
+  );
+  const finishedAt = workout?.finished_at ?? null;
   const last = await db.get<{
     kind: SetKind;
     parent_set_id: number | null;
@@ -530,20 +567,26 @@ export async function addSetLike(db: SqlDatabase, workoutExerciseId: number): Pr
      WHERE workout_exercise_id = ? ORDER BY position DESC, id DESC LIMIT 1`,
     [workoutExerciseId],
   );
-  return addSet(
-    db,
-    workoutExerciseId,
-    last
-      ? {
-          kind: last.kind,
-          parentSetId: last.parent_set_id,
-          weightKg: last.weight_kg,
-          reps: last.reps,
-          durationS: last.duration_s,
-          distanceM: last.distance_m,
-        }
-      : {},
-  );
+  const input: NewSet = last
+    ? {
+        kind: last.kind,
+        parentSetId: last.parent_set_id,
+        weightKg: last.weight_kg,
+        reps: last.reps,
+        durationS: last.duration_s,
+        distanceM: last.distance_m,
+      }
+    : {};
+  if (finishedAt === null || !workout) return addSet(db, workoutExerciseId, input);
+  const values = last
+    ? input
+    : await pastPrefill(db, workout.exercise_id, workout.id, workout.started_at);
+  let id = 0;
+  await db.transaction(async () => {
+    id = await addSet(db, workoutExerciseId, values);
+    await completeSet(db, id, () => finishedAt);
+  });
+  return id;
 }
 
 /**
@@ -560,7 +603,7 @@ export async function deleteSet(db: SqlDatabase, setId: number): Promise<void> {
 
 /**
  * Appends exercises to a workout, each prefilled from its last session (or AD_HOC_SETS empty
- * sets). Targets are null (rest falls back to the setting). Returns the workout_exercise ids.
+ * sets). Targets are null. Returns the workout_exercise ids.
  * Throws if the workout does not exist or is already finished.
  */
 export async function addExercisesToWorkout(

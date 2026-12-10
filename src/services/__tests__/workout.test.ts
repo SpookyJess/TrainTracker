@@ -28,7 +28,9 @@ import {
   startWorkoutFromRoutine,
   type WorkoutView,
 } from '../workout';
+import { kgToLb, lbToKg } from '../../domain/units';
 import { LIBRARY, LIBRARY_VERSION } from '../../library';
+import { LB_STEP_KG } from '../settings';
 import { clock, exerciseOfType, libraryDb, logSession } from '../testing/fixtures';
 import type { RoutineEditorItem } from '../routines';
 
@@ -85,7 +87,6 @@ describe('workout service', () => {
         images: ['1-0', '1-1'],
         supersetGroup: null,
         targets: { sets: 3, repMin: 8, repMax: 12, durationS: null, restS: 150 },
-        restS: 150,
         suggestion: { reason: 'increase_weight', weightKg: 62.5, reps: 8, durationS: null },
       });
       expect(ex.sets.map((s) => [s.kind, s.weightKg, s.reps, s.completed])).toEqual([
@@ -274,7 +275,15 @@ describe('workout service', () => {
       });
     });
 
-    it('adjustSet never goes below 0 and rounds weight to 2 decimals', async () => {
+    it('adjustSet steps exactly in lb: 45 lb plus 20 steps of 5 lb is 145 lb', async () => {
+      const id = (await startBench()).exercises[0].sets[0].id;
+      await adjustSet(db, id, { weightDeltaKg: lbToKg(45) });
+      for (let i = 0; i < 20; i += 1) await adjustSet(db, id, { weightDeltaKg: LB_STEP_KG });
+      const s = (await view(db)).exercises[0].sets[0];
+      expect(kgToLb(s.weightKg ?? 0)).toBeCloseTo(145, 6);
+    });
+
+    it('adjustSet never goes below 0 and drops float noise from the weight', async () => {
       const ex = (await startBench()).exercises[0];
       const id = ex.sets[0].id;
       await adjustSet(db, id, { weightDeltaKg: 1.1, repsDelta: 3 });
@@ -482,7 +491,7 @@ describe('workout service', () => {
         durationS: null,
         restS: null,
       });
-      expect(v.exercises[0].restS).toBe(90);
+      expect(v.exercises[0]).not.toHaveProperty('restS');
       expect(v.exercises[1].sets).toHaveLength(3);
     });
 
@@ -571,6 +580,125 @@ describe('workout service', () => {
       disk.close();
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  describe('editing a finished workout', () => {
+    it('editing a past set changes the "previous" and suggestion of the next workout', async () => {
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [
+        { weightKg: 60, reps: 8 },
+      ]);
+      const id = await startEmptyWorkout(db, () => '2026-12-05T10:00:00.000Z');
+      await addExercisesToWorkout(db, id, [BENCH]);
+      expect((await view(db)).exercises[0].sets[0].previous).toMatchObject({
+        weightKg: 60,
+        reps: 8,
+      });
+
+      const pastSet = (await getWorkoutView(db, past))!.exercises[0].sets[0];
+      await adjustSet(db, pastSet.id, { weightDeltaKg: 5, repsDelta: -2 });
+      expect((await view(db)).exercises[0].sets[0].previous).toMatchObject({
+        weightKg: 65,
+        reps: 6,
+      });
+      await setSetKind(db, pastSet.id, 'warmup');
+      expect((await view(db)).exercises[0].sets[0].previous).toMatchObject({ kind: 'warmup' });
+    });
+
+    it('set and exercise writes work on a finished workout; a new set is already done', async () => {
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [
+        { weightKg: 60, reps: 8 },
+        { weightKg: 60, reps: 7 },
+      ]);
+      await db.run('UPDATE workouts SET finished_at = ? WHERE id = ?', [
+        '2026-12-01T11:00:00.000Z',
+        past,
+      ]);
+      const weId = (await getWorkoutView(db, past))!.exercises[0].workoutExerciseId;
+
+      const added = await addSetLike(db, weId);
+      let ex = (await getWorkoutView(db, past))!.exercises[0];
+      expect(ex.sets.map((s) => [s.id, s.weightKg, s.reps, s.completed])).toEqual([
+        [ex.sets[0].id, 60, 8, true],
+        [ex.sets[1].id, 60, 7, true],
+        [added, 60, 7, true],
+      ]);
+      expect(ex.sets[2].completedAt).toBe('2026-12-01T11:00:00.000Z');
+
+      await setSetKind(db, added, 'drop');
+      await deleteSet(db, ex.sets[0].id);
+      ex = (await getWorkoutView(db, past))!.exercises[0];
+      expect(ex.sets.map((s) => [s.position, s.kind, s.parentSetId])).toEqual([
+        [0, 'normal', null],
+        [1, 'drop', ex.sets[0].id],
+      ]);
+
+      await removeExercise(db, weId);
+      expect((await getWorkoutView(db, past))!.exercises).toEqual([]);
+      expect((await getWorkoutView(db, past))!.finishedAt).toBe('2026-12-01T11:00:00.000Z');
+    });
+
+    it('a set added to the workout in progress is still not done', async () => {
+      const id = await startEmptyWorkout(db);
+      const [we] = await addExercisesToWorkout(db, id, [BENCH]);
+      const added = await addSetLike(db, we);
+      const set = (await view(db)).exercises[0].sets.find((s) => s.id === added);
+      expect(set?.completed).toBe(false);
+    });
+
+    it('addSetLike on an empty exercise of a past workout prefills from the session before it', async () => {
+      await logSession(db, BENCH, '2026-11-20T10:00:00.000Z', [
+        { kind: 'warmup', weightKg: 20, reps: 10 },
+        { weightKg: 55, reps: 9 },
+        { weightKg: 55, reps: 8 },
+      ]);
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', []);
+      await logSession(db, BENCH, '2026-12-03T10:00:00.000Z', [{ weightKg: 90, reps: 3 }]);
+      const weId = (await getWorkoutView(db, past))!.exercises[0].workoutExerciseId;
+      const added = await addSetLike(db, weId);
+      const [set] = (await getWorkoutView(db, past))!.exercises[0].sets;
+      expect(set).toMatchObject({
+        id: added,
+        kind: 'normal',
+        parentSetId: null,
+        weightKg: 55,
+        reps: 9,
+        completed: true,
+      });
+    });
+
+    it('addSetLike on an empty exercise with no earlier session adds an empty completed set', async () => {
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', []);
+      const weId = (await getWorkoutView(db, past))!.exercises[0].workoutExerciseId;
+      await addSetLike(db, weId);
+      expect((await getWorkoutView(db, past))!.exercises[0].sets).toEqual([
+        expect.objectContaining({ weightKg: null, reps: null, completed: true }),
+      ]);
+    });
+
+    it('addSetLike copies a never-completed set of a past workout as a completed one', async () => {
+      const past = await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [
+        { weightKg: 70, reps: 4, completed: false },
+      ]);
+      const weId = (await getWorkoutView(db, past))!.exercises[0].workoutExerciseId;
+      await addSetLike(db, weId);
+      const sets = (await getWorkoutView(db, past))!.exercises[0].sets;
+      expect(sets.map((s) => [s.weightKg, s.reps, s.completed])).toEqual([
+        [70, 4, false],
+        [70, 4, true],
+      ]);
+    });
+
+    it('a completed set with no values is ignored by "Anterior"', async () => {
+      await logSession(db, BENCH, '2026-12-01T10:00:00.000Z', [{}, { weightKg: 60, reps: 8 }]);
+      await logSession(db, BENCH, '2026-12-03T10:00:00.000Z', [{}]);
+      const id = await startEmptyWorkout(db, () => '2026-12-05T10:00:00.000Z');
+      await addExercisesToWorkout(db, id, [BENCH]);
+      const ex = (await view(db)).exercises[0];
+      expect(ex.sets.map((s) => s.previous)).toEqual([
+        { kind: 'normal', weightKg: 60, reps: 8, durationS: null, distanceM: null },
+      ]);
+      expect(ex.sets.map((s) => [s.weightKg, s.reps])).toEqual([[60, 8]]);
+    });
   });
 
   describe('pickActiveSet', () => {

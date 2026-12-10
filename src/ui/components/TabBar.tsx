@@ -1,7 +1,15 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '../theme';
+import { SPACE, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
+
+const ITEM_HEIGHT = 56;
+
+/**
+ * Height of the tab bar above the bottom safe-area inset: the items, the top and bottom
+ * padding and the 1 px top border. Anything floating over a tab screen (the toast) sits above it.
+ */
+export const TAB_BAR_HEIGHT = ITEM_HEIGHT + SPACE.sm * 2 + 1;
 
 /** Route name -> icon. Labels come from each screen's `title` option. */
 const TAB_ICONS: Record<string, IconName> = {
@@ -26,9 +34,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          paddingTop: space.sm,
+          paddingTop: SPACE.sm,
           paddingHorizontal: space.sm,
-          paddingBottom: space.sm + insets.bottom,
+          paddingBottom: SPACE.sm + insets.bottom,
         },
       ]}
     >
@@ -92,7 +100,7 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
-    height: 56,
+    height: ITEM_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
   },
