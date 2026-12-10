@@ -27,10 +27,15 @@ export interface ExerciseCardProps {
   /** Set the steppers edit (lime outline), or null when there are no sets. */
   editingSetId: number | null;
   weightStepKg: number;
-  /** "Siguiente ejercicio", or "Terminar entreno" on the last exercise with sets left. */
-  nextLabel: string;
-  nextDisabled: boolean;
-  onNext: () => void;
+  /** Show the suggestion chip (default true; off when correcting a past session). */
+  showSuggestion?: boolean;
+  /**
+   * "Siguiente ejercicio", or "Terminar entreno" on the last exercise with sets left. Leave
+   * `onNext` out (edit mode) and there is no button.
+   */
+  nextLabel?: string;
+  nextDisabled?: boolean;
+  onNext?: () => void;
   onSelectSet: (set: SetView) => void;
   onSetMenu: (set: SetView) => void;
   onAdjust: (set: SetView, delta: SetAdjustment) => void;
@@ -44,15 +49,16 @@ function values(set: SetView, type: WorkoutExerciseView['type']): string[] {
 }
 
 /**
- * Current exercise: name, subtitle, suggestion, set table, steppers, "+ Añadir serie" and the
- * "Siguiente ejercicio" button.
+ * Current exercise: name, subtitle, suggestion, set table, steppers, "+ Añadir serie" and (in
+ * the workout in progress) the "Siguiente ejercicio" button.
  */
 export function ExerciseCard({
   exercise,
   editingSetId,
   weightStepKg,
+  showSuggestion = true,
   nextLabel,
-  nextDisabled,
+  nextDisabled = false,
   onNext,
   onSelectSet,
   onSetMenu,
@@ -64,9 +70,10 @@ export function ExerciseCard({
   const labels = setLabels(exercise.sets);
   const timed = exercise.type === 'time' || exercise.type === 'cardio';
   const editing = exercise.sets.find((s) => s.id === editingSetId) ?? null;
-  const suggestion = exercise.suggestion
-    ? suggestionText(exercise.suggestion, exercise.type)
-    : null;
+  const suggestion =
+    showSuggestion && exercise.suggestion
+      ? suggestionText(exercise.suggestion, exercise.type)
+      : null;
   const headerStyle = { textAlign: 'center' as const };
 
   return (
@@ -209,7 +216,9 @@ export function ExerciseCard({
         </Text>
       </Pressable>
 
-      <Button label={nextLabel} disabled={nextDisabled} onPress={onNext} />
+      {onNext && nextLabel ? (
+        <Button label={nextLabel} disabled={nextDisabled} onPress={onNext} />
+      ) : null}
     </Card>
   );
 }

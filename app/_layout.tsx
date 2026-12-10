@@ -50,6 +50,7 @@ function Root() {
             <Stack.Screen name="elegir-ejercicios" options={{ presentation: 'modal' }} />
             <Stack.Screen name="ejercicio/[id]" />
             <Stack.Screen name="entreno" />
+            <Stack.Screen name="sesion/[id]" />
           </Stack>
         </AppDataProvider>
       )}

@@ -9,10 +9,12 @@ import {
   completeExerciseSets,
   DEFAULT_APP_SETTINGS,
   deleteSet,
+  deleteWorkoutSession,
   discardActiveWorkout,
   finishActiveWorkout,
   getActiveWorkoutView,
   getAppSettings,
+  getWorkoutView,
   moveExercise,
   removeExercise,
   setSetKind,
@@ -30,12 +32,13 @@ const report = (e: unknown) =>
   Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
 
 /**
- * The workout in progress. Every change is written to SQLite at once through the services
+ * The workout in progress, or with `sessionId` a finished session opened from Historial to
+ * correct it (edit mode; view null when it no longer exists). Every change is written to SQLite at once through the services
  * (one queue, in tap order), so closing the app loses nothing. "Siguiente" and −/+ update the screen
  * optimistically first; the view is reloaded from the database once no write is pending, and
  * after a failed write, so the screen always ends up showing what is stored.
  */
-export function useWorkout() {
+export function useWorkout(sessionId: number | null = null) {
   const db = useDatabase();
   /** undefined while loading, null when there is no workout in progress. */
   const [view, setViewState] = useState<WorkoutView | null | undefined>(undefined);
@@ -52,7 +55,10 @@ export function useWorkout() {
   }, []);
 
   const reload = useCallback(() => {
-    enqueue(async () => ({ v: await getActiveWorkoutView(db), s: await getAppSettings(db) })).then(
+    enqueue(async () => ({
+      v: sessionId === null ? await getActiveWorkoutView(db) : await getWorkoutView(db, sessionId),
+      s: await getAppSettings(db),
+    })).then(
       ({ v, s }) => {
         if (!live.current) return;
         setSettings(s);
@@ -65,7 +71,7 @@ export function useWorkout() {
         if (live.current) setError(e instanceof Error ? e : new Error(String(e)));
       },
     );
-  }, [db, setView]);
+  }, [db, sessionId, setView]);
 
   useFocusEffect(
     useCallback(() => {
@@ -172,6 +178,12 @@ export function useWorkout() {
   );
   /** Deletes the workout in progress. Throws on failure. */
   const discard = useCallback(() => enqueue(() => discardActiveWorkout(db)), [db]);
+  /** Edit mode: deletes the session with its sets, after every queued write. Throws on failure. */
+  const deleteSession = useCallback(() => {
+    const id = latest.current?.id;
+    if (id === undefined) return Promise.resolve();
+    return enqueue(() => deleteWorkoutSession(db, id));
+  }, [db]);
 
   return {
     view,
@@ -188,5 +200,6 @@ export function useWorkout() {
     move,
     finish,
     discard,
+    deleteSession,
   };
 }

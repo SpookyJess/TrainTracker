@@ -30,6 +30,13 @@ export const es = {
   'date.weekdayShort.4': 'J',
   'date.weekdayShort.5': 'V',
   'date.weekdayShort.6': 'S',
+  'date.weekdayAbbr.0': 'Dom',
+  'date.weekdayAbbr.1': 'Lun',
+  'date.weekdayAbbr.2': 'Mar',
+  'date.weekdayAbbr.3': 'Mié',
+  'date.weekdayAbbr.4': 'Jue',
+  'date.weekdayAbbr.5': 'Vie',
+  'date.weekdayAbbr.6': 'Sáb',
   'date.month.0': 'enero',
   'date.month.1': 'febrero',
   'date.month.2': 'marzo',
@@ -206,6 +213,31 @@ export const es = {
   'workout.finishTitle': '¿Terminar el entreno?',
   'workout.finishBody': '{done} de {total} series completadas.',
   'workout.discardWorkout': 'Descartar entreno',
+  'workout.otherExercises': 'Ejercicios',
+
+  // Historial.
+  'history.title': 'Historial',
+  'history.monthTitle': '{month} {year}',
+  'history.monthCount': '{count} en {month}',
+  'history.prevMonth': 'Mes anterior',
+  'history.nextMonth': 'Mes siguiente',
+  'history.day': '{day} de {month}',
+  'history.dayTrained': '{day} de {month}, entrenado',
+  'history.dayToday': '{day} de {month}, hoy',
+  'history.dayTrainedToday': '{day} de {month}, hoy, entrenado',
+  'history.sessions': 'Sesiones',
+  'history.sessionDay': '{weekday} {day}',
+  'history.empty': 'Ningún entreno este mes.',
+
+  // Sesión pasada (modo edición).
+  'session.dateWithYear': '{date} de {year}',
+  'session.menu': 'Opciones de la sesión',
+  'session.delete': 'Borrar sesión',
+  'session.deleteTitle': '¿Borrar la sesión?',
+  'session.deleteBody': 'Se borran todas sus series. No se puede deshacer.',
+  'session.deleteConfirm': 'Borrar',
+  'session.notFound': 'Esta sesión ya no existe.',
+  'session.empty': 'Esta sesión no tiene ejercicios.',
 } as const;
 
 export type StringKey = keyof typeof es;
