@@ -3,6 +3,7 @@ export {
   COLORS,
   FONT,
   MIN_TOUCH,
+  NOTCH,
   RADIUS,
   SPACE,
   type ColorScheme,

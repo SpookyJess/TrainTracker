@@ -1,9 +1,17 @@
-import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
+import { Text as RNText, type TextProps as RNTextProps, type TextStyle } from 'react-native';
 
-import { useTheme } from '../theme';
+import { useTheme, type Theme } from '../theme';
 
 export type TextVariant =
-  'title' | 'heading' | 'cardTitle' | 'bodyLarge' | 'body' | 'small' | 'label';
+  | 'headline'
+  | 'title'
+  | 'exercise'
+  | 'heading'
+  | 'rowTitle'
+  | 'bodyLarge'
+  | 'body'
+  | 'small'
+  | 'label';
 
 export interface TextProps extends RNTextProps {
   variant?: TextVariant;
@@ -13,32 +21,43 @@ export interface TextProps extends RNTextProps {
   tabular?: boolean;
 }
 
-/** Themed text. title 28/700, heading 24/700, cardTitle 20/700, label 12/600 uppercase. */
+function variantStyle(variant: TextVariant, { font }: Theme): TextStyle {
+  const { family, size } = font;
+  switch (variant) {
+    case 'headline':
+      return { fontSize: size.headline, fontFamily: family.condBold, lineHeight: 42 };
+    case 'title':
+      return { fontSize: size.title, fontFamily: family.condBold, lineHeight: 38 };
+    case 'exercise':
+      return { fontSize: size.exercise, fontFamily: family.condBold, lineHeight: 31 };
+    case 'heading':
+      return { fontSize: size.heading, fontFamily: family.condSemibold, lineHeight: 28 };
+    case 'rowTitle':
+      return { fontSize: size.rowTitle, fontFamily: family.condSemibold, lineHeight: 26 };
+    case 'bodyLarge':
+      return { fontSize: size.bodyLarge, fontFamily: family.semibold };
+    case 'small':
+      return { fontSize: size.small, fontFamily: family.medium };
+    case 'label':
+      return { fontSize: size.label, fontFamily: family.semibold };
+    default:
+      return { fontSize: size.body, fontFamily: family.medium };
+  }
+}
+
+/**
+ * Themed text. Condensed (Barlow Condensed): headline 40, title 34, exercise 30, heading 24,
+ * rowTitle 22. Barlow: bodyLarge 16/600, body 15/500, small 14/500, label 13/600 muted. Nothing
+ * is uppercase.
+ */
 export function Text({ variant = 'body', muted, tabular, style, ...rest }: TextProps) {
-  const { colors, font } = useTheme();
-  const base = (() => {
-    switch (variant) {
-      case 'title':
-        return { fontSize: font.size.title, fontFamily: font.family.bold, lineHeight: 32 };
-      case 'heading':
-        return { fontSize: font.size.heading, fontFamily: font.family.bold, lineHeight: 29 };
-      case 'cardTitle':
-        return { fontSize: font.size.cardTitle, fontFamily: font.family.bold, lineHeight: 25 };
-      case 'bodyLarge':
-        return { fontSize: font.size.bodyLarge, fontFamily: font.family.semibold };
-      case 'small':
-        return { fontSize: font.size.small, fontFamily: font.family.regular };
-      case 'label':
-        return {
-          fontSize: font.size.label,
-          fontFamily: font.family.semibold,
-          letterSpacing: 0.72,
-          textTransform: 'uppercase' as const,
-        };
-      default:
-        return { fontSize: font.size.body, fontFamily: font.family.regular };
-    }
-  })();
-  const color = muted || variant === 'label' ? colors.muted : colors.text;
-  return <RNText {...rest} style={[base, { color }, tabular && font.tabular, style]} />;
+  const theme = useTheme();
+  const { colors, font } = theme;
+  const color = muted || variant === 'label' ? colors.muted : colors.ink;
+  return (
+    <RNText
+      {...rest}
+      style={[variantStyle(variant, theme), { color }, tabular && font.tabular, style]}
+    />
+  );
 }
