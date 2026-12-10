@@ -223,7 +223,8 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
     const remove = async () => {
       setClosing(true);
       try {
-        await workout.deleteSession();
+        // False for a second tap while the first delete runs (guarded in useWorkout).
+        if (!(await workout.deleteSession())) return;
         goHome();
       } catch (e) {
         Alert.alert(t('common.error'), e instanceof Error ? e.message : String(e));
@@ -271,7 +272,20 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
       ];
     }
     const { exercise, index } = sheet;
+    // Edit mode: an exercise skipped in the past session can be marked done afterwards.
+    const markDone: SheetOption[] =
+      edit && exercise.sets.some((s) => !s.completed)
+        ? [
+            {
+              label: t('session.markDone'),
+              onPress: () => {
+                workout.completeExercise(exercise.workoutExerciseId);
+              },
+            },
+          ]
+        : [];
     return [
+      ...markDone,
       {
         label: t('workout.menuUp'),
         disabled: index === 0,
@@ -288,7 +302,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
         onPress: () => router.push(`/ejercicio/${exercise.exerciseId}`),
       },
       {
-        label: t('workout.menuRemove'),
+        label: t(edit ? 'session.menuRemove' : 'workout.menuRemove'),
         // The confirmation dialog must not open over the closing sheet (iOS drops it).
         afterClose: true,
         onPress: () => confirmRemove(exercise),

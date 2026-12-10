@@ -238,6 +238,8 @@ export const es = {
   'session.deleteConfirm': 'Borrar',
   'session.notFound': 'Esta sesión ya no existe.',
   'session.empty': 'Esta sesión no tiene ejercicios.',
+  'session.menuRemove': 'Quitar de la sesión',
+  'session.markDone': 'Marcar como hecho',
 } as const;
 
 export type StringKey = keyof typeof es;

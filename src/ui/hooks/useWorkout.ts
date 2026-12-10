@@ -48,6 +48,10 @@ export function useWorkout(sessionId: number | null = null) {
   const latest = useRef<WorkoutView | null | undefined>(undefined);
   const pending = useRef(0);
   const live = useRef(false);
+  /** Edit mode: the session was deleted; no reload may show "session not found" before leaving. */
+  const deleted = useRef(false);
+  /** Edit mode: a delete is running, so a second "Borrar" does nothing. */
+  const deleting = useRef(false);
 
   const setView = useCallback((next: WorkoutView | null | undefined) => {
     latest.current = next;
@@ -55,12 +59,13 @@ export function useWorkout(sessionId: number | null = null) {
   }, []);
 
   const reload = useCallback(() => {
+    if (deleted.current) return;
     enqueue(async () => ({
       v: sessionId === null ? await getActiveWorkoutView(db) : await getWorkoutView(db, sessionId),
       s: await getAppSettings(db),
     })).then(
       ({ v, s }) => {
-        if (!live.current) return;
+        if (!live.current || deleted.current) return;
         setSettings(s);
         setError(null);
         // A write queued after this read will reload again; showing this now would flash
@@ -95,7 +100,7 @@ export function useWorkout(sessionId: number | null = null) {
         return undefined;
       } finally {
         pending.current -= 1;
-        if (pending.current === 0) reload();
+        if (pending.current === 0 && !deleted.current) reload();
       }
     },
     [reload, setView],
@@ -178,11 +183,22 @@ export function useWorkout(sessionId: number | null = null) {
   );
   /** Deletes the workout in progress. Throws on failure. */
   const discard = useCallback(() => enqueue(() => discardActiveWorkout(db)), [db]);
-  /** Edit mode: deletes the session with its sets, after every queued write. Throws on failure. */
-  const deleteSession = useCallback(() => {
+  /**
+   * Edit mode: deletes the session with its sets, after every queued write. Resolves false
+   * (doing nothing) while a delete is already running. Throws on failure.
+   */
+  const deleteSession = useCallback(async (): Promise<boolean> => {
     const id = latest.current?.id;
-    if (id === undefined) return Promise.resolve();
-    return enqueue(() => deleteWorkoutSession(db, id));
+    if (id === undefined || deleting.current) return false;
+    deleting.current = true;
+    try {
+      await enqueue(() => deleteWorkoutSession(db, id));
+      deleted.current = true;
+      return true;
+    } catch (e) {
+      deleting.current = false;
+      throw e;
+    }
   }, [db]);
 
   return {
