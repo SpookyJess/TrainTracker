@@ -4,7 +4,7 @@ import { FlatList, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseName, MUSCLE_GROUPS, sortByName, type Exercise } from '../../services';
-import { Button, ExerciseImage, Icon, Text } from '../components';
+import { Button, ExerciseIcon, Icon, Text } from '../components';
 import { useExerciseList } from '../hooks/useExercises';
 import { useLocale } from '../LocaleProvider';
 import { deliverPickedExercises } from '../pickerSelection';
@@ -165,7 +165,7 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
           backgroundColor: pressed ? colors.surface2 : colors.surface,
         })}
       >
-        <ExerciseImage imageKey={item.imageStart} size={52} />
+        <ExerciseIcon exercise={item} size={52} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: font.family.semibold }} numberOfLines={2}>
             {name}
