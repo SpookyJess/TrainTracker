@@ -1,4 +1,5 @@
-// Pure helpers for the workout-in-progress screen: display text, which exercise comes next and the optimistic copies of the view the screen shows before the
+// Pure helpers for the workout-in-progress screen: display text, which exercise
+// comes next and the optimistic copies of the view the screen shows before the
 // database answers. No React here, so it is unit tested.
 import type {
   ExerciseType,

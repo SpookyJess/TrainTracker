@@ -61,6 +61,7 @@ export function WorkoutScreen() {
   const [closing, setClosing] = useState(false);
   /** Terminar is running (completing, confirming or closing): a second tap does nothing. */
   const finishing = useRef(false);
+  const lastNextAt = useRef(0);
 
   // Exercises chosen in the picker arrive when this screen regains focus.
   useFocusEffect(
@@ -103,6 +104,10 @@ export function WorkoutScreen() {
 
   /** "Siguiente ejercicio": every set of the exercise done, then the next one with sets left. */
   const goNext = (exercise: WorkoutExerciseView) => {
+    // A quick double tap would otherwise complete the next exercise unseen.
+    const now = Date.now();
+    if (now - lastNextAt.current < 400) return;
+    lastNextAt.current = now;
     const { view: after } = workout.completeExercise(exercise.workoutExerciseId);
     tickHaptic();
     setEditingSet(null);
