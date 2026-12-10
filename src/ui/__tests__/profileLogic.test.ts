@@ -46,8 +46,8 @@ describe('profile logic', () => {
   });
 
   it('formats body data and the BMI', () => {
-    expect(bodyWeightText(72.5)).toBe('72,5 kg');
-    expect(bodyWeightText(null)).toBe('–');
+    expect(bodyWeightText(72.5, 'kg')).toBe('72,5 kg');
+    expect(bodyWeightText(null, 'kg')).toBe('–');
     expect(heightText(178)).toBe('178 cm');
     expect(heightText(null)).toBe('–');
     expect(bmiText(72.5, 178)).toBe('IMC 22,9 · Normal');

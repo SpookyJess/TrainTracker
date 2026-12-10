@@ -1,5 +1,6 @@
-// All user-facing text. Spanish only for now; English arrives in phase 5 as a second object
-// with the same keys.
+// All user-facing text, in Spanish (`es`) and English (`en`) with the same keys and the same
+// {placeholders} per key (checked by a test). `t()` reads the current language from i18n.ts.
+import { getLanguage, type Language } from './i18n';
 
 export const es = {
   'tabs.home': 'Inicio',
@@ -219,18 +220,16 @@ export const es = {
   'workout.dropShort': 'D',
   'workout.colSet': 'Serie',
   'workout.colPrevious': 'Anterior',
-  'workout.colKg': 'kg',
   'workout.colReps': 'Reps',
   'workout.colTime': 'Tiempo',
   'workout.colMinutes': 'Min',
-  'workout.weightTimesReps': '{kg} kg × {reps}',
+  'workout.weightTimesReps': '{weight} × {reps}',
   'workout.repsOnly': '{reps} reps',
   'workout.suggestUp': 'Sugerencia: sube a {what}',
   'workout.suggestDown': 'Sugerencia: baja a {what}',
   'workout.suggestSame': 'Sugerencia: repite {what}',
   'workout.setRow': 'Serie {label}: {values}. Anterior: {previous}',
   'workout.setRowHint': 'Toca para editarla con los botones; mantén pulsado para cambiar el tipo',
-  'workout.kg': '{n} kg',
   'workout.reps': '{n} reps',
   'workout.lessWeight': 'Restar peso',
   'workout.moreWeight': 'Sumar peso',
@@ -358,79 +357,487 @@ export const es = {
 
 export type StringKey = keyof typeof es;
 
-/** Text for `key`, with `{name}` placeholders replaced by `params`. */
+/** English texts: the same keys as `es` (a missing key is a type error). */
+export const en: Record<StringKey, string> = {
+  'tabs.home': 'Home',
+  'tabs.routines': 'Routines',
+  'tabs.history': 'History',
+  'tabs.profile': 'Profile',
+  'app.loading': 'Loading…',
+  'app.startupError': 'Could not open the database',
+  'common.cancel': 'Cancel',
+  'common.back': 'Back',
+  'common.error': 'Something went wrong',
+  'common.more': 'More options',
+
+  // Dates. {day} = 9, {month} = "December".
+  'date.long': '{weekday}, {month} {day}',
+  'date.weekday.0': 'Sunday',
+  'date.weekday.1': 'Monday',
+  'date.weekday.2': 'Tuesday',
+  'date.weekday.3': 'Wednesday',
+  'date.weekday.4': 'Thursday',
+  'date.weekday.5': 'Friday',
+  'date.weekday.6': 'Saturday',
+  'date.weekdayShort.0': 'S',
+  'date.weekdayShort.1': 'M',
+  'date.weekdayShort.2': 'T',
+  'date.weekdayShort.3': 'W',
+  'date.weekdayShort.4': 'T',
+  'date.weekdayShort.5': 'F',
+  'date.weekdayShort.6': 'S',
+  'date.weekdayAbbr.0': 'Sun',
+  'date.weekdayAbbr.1': 'Mon',
+  'date.weekdayAbbr.2': 'Tue',
+  'date.weekdayAbbr.3': 'Wed',
+  'date.weekdayAbbr.4': 'Thu',
+  'date.weekdayAbbr.5': 'Fri',
+  'date.weekdayAbbr.6': 'Sat',
+  'date.month.0': 'January',
+  'date.month.1': 'February',
+  'date.month.2': 'March',
+  'date.month.3': 'April',
+  'date.month.4': 'May',
+  'date.month.5': 'June',
+  'date.month.6': 'July',
+  'date.month.7': 'August',
+  'date.month.8': 'September',
+  'date.month.9': 'October',
+  'date.month.10': 'November',
+  'date.month.11': 'December',
+  'date.monthAbbr.0': 'Jan',
+  'date.monthAbbr.1': 'Feb',
+  'date.monthAbbr.2': 'Mar',
+  'date.monthAbbr.3': 'Apr',
+  'date.monthAbbr.4': 'May',
+  'date.monthAbbr.5': 'Jun',
+  'date.monthAbbr.6': 'Jul',
+  'date.monthAbbr.7': 'Aug',
+  'date.monthAbbr.8': 'Sep',
+  'date.monthAbbr.9': 'Oct',
+  'date.monthAbbr.10': 'Nov',
+  'date.monthAbbr.11': 'Dec',
+  'date.today': 'Today',
+  'date.yesterday': 'Yesterday',
+  'date.daysAgo': '{n} days ago',
+  'date.never': 'Not done yet',
+
+  // Counts.
+  'count.exercises.one': '{n} exercise',
+  'count.exercises.other': '{n} exercises',
+  'count.workouts.one': '{n} workout',
+  'count.workouts.other': '{n} workouts',
+
+  // Home.
+  'home.title': 'Home',
+  'home.nextLabel': 'Up next',
+  'home.lastDone': 'last done {when}',
+  'home.start': 'Start workout',
+  'home.freeWorkout': 'Free workout',
+  'home.activeLabel': 'Workout in progress',
+  'home.activeProgress': '{done} of {total} sets',
+  'home.continue': 'Continue workout',
+  'home.emptyLabel': 'Start here',
+  'home.emptyTitle': 'Create your first routine',
+  'home.emptyBody': 'Save your exercises in a routine and start each workout with one tap.',
+  'home.createRoutine': 'Create routine',
+  'home.week': 'This week',
+  'home.dayTrained': '{day}, trained',
+  'home.dayToday': '{day}, today',
+  'home.otherRoutines': 'Other routines',
+
+  // Routines.
+  'routines.title': 'Routines',
+  'routines.new': 'New',
+  'routines.newA11y': 'New routine',
+  'routines.start': 'Start workout: {name}',
+  'routines.emptyTitle': 'No routines yet',
+  'routines.emptyBody': 'Create one with the “New” button.',
+
+  // Editor.
+  'editor.titleEdit': 'Edit routine',
+  'editor.titleNew': 'New routine',
+  'editor.save': 'Save',
+  'editor.name': 'Name',
+  'editor.namePlaceholder': 'For example, Chest and triceps',
+  'editor.exercises': 'Exercises',
+  'editor.noExercises': 'Add exercises from the library.',
+  'editor.addExercise': 'Add exercise',
+  'editor.sets': '{n} sets',
+  'editor.setsOne': '1 set',
+  'editor.setsLabel': 'Sets',
+  'editor.lessSets': 'Fewer sets',
+  'editor.moreSets': 'More sets',
+  'editor.reps': '{min}–{max} reps',
+  'editor.setsOnly': 'Sets only',
+  'editor.seconds': '{n} s',
+  'editor.rangeSheetTitle': 'Reps per set',
+  'editor.durationSheetTitle': 'Duration per set',
+  'editor.superset': 'Superset · alternating',
+  'editor.menuUp': 'Move up',
+  'editor.menuDown': 'Move down',
+  'editor.menuJoin': 'Join with next',
+  'editor.menuLeave': 'Leave superset',
+  'editor.menuDetail': 'View details',
+  'editor.menuRemove': 'Remove from routine',
+  'editor.duplicate': 'Duplicate routine',
+  'editor.delete': 'Delete routine',
+  'editor.copySuffix': '(copy)',
+  'editor.deleteTitle': 'Delete the routine?',
+  'editor.deleteBody': 'Workouts you already did with it are kept.',
+  'editor.deleteConfirm': 'Delete',
+  'editor.discardTitle': 'Discard changes?',
+  'editor.discardConfirm': 'Discard',
+  'editor.keepEditing': 'Keep editing',
+  'editor.notFound': 'This routine no longer exists.',
+
+  // Exercise picker.
+  'picker.title': 'Add exercises',
+  'picker.close': 'Close',
+  'picker.search': 'Search (optional)',
+  'picker.addNone': 'Add exercises',
+  'picker.addOne': 'Add 1 exercise',
+  'picker.addMany': 'Add {n} exercises',
+  'picker.empty': 'No exercises match this filter.',
+
+  // Exercise details.
+  'detail.start': 'Starting position',
+  'detail.end': 'End position',
+  'detail.primary': '{muscle} · primary',
+  'detail.howTo': 'How to do it',
+  'detail.englishOnly': 'Steps not translated yet: shown in English.',
+  'detail.noSteps': 'No instructions.',
+  'detail.repRanges': 'Rep ranges',
+  'detail.strength': 'Strength',
+  'detail.strengthRange': '1–5 reps',
+  'detail.hypertrophy': 'Hypertrophy',
+  'detail.hypertrophyRange': '6–12 reps',
+  'detail.endurance': 'Endurance',
+  'detail.enduranceRange': '12 or more',
+  'detail.notFound': 'This exercise does not exist.',
+  'detail.stats': 'View statistics',
+
+  // Units. {n} comes formatted ("62.5").
+  'unit.kg': '{n} kg',
+  'unit.lb': '{n} lb',
+  'unit.reps': '{n} reps',
+  'unit.seconds': '{n} s',
+  'unit.minSec': '{clock} min',
+  'unit.meters': '{n} m',
+  'unit.km': '{n} km',
+
+  // Exercise statistics.
+  'stats.metrics': 'Metric',
+  'stats.oneRm': '1RM',
+  'stats.maxWeight': 'Max weight',
+  'stats.volume': 'Volume',
+  'stats.oneRmLabel': 'Estimated 1RM',
+  'stats.maxWeightLabel': 'Max weight',
+  'stats.volumeLabel': 'Volume per session',
+  'stats.maxRepsLabel': 'Max reps',
+  'stats.bestTimeLabel': 'Best time',
+  'stats.longestDistanceLabel': 'Longest distance',
+  'stats.change': '{value} in 8 weeks',
+  'stats.changeUpA11y': 'Up {value} in 8 weeks',
+  'stats.changeDownA11y': 'Down {value} in 8 weeks',
+  'stats.noChange': 'No change in 8 weeks',
+  'stats.chartA11y': 'Chart of {count} sessions: from {first} to {last}',
+  'stats.chartOneA11y': 'Chart of 1 session: {last}',
+  'stats.chartEmpty': 'No data for this metric.',
+  'stats.cardMaxWeight': 'Max weight',
+  'stats.cardMaxBallast': 'Max added',
+  'stats.cardBestSet': 'Best set',
+  'stats.cardVolume': 'Volume',
+  'stats.cardSessions': 'Sessions',
+  'stats.lastSessions': 'Recent sessions',
+  'stats.sessionDate': '{weekday}, {month} {day}',
+  'stats.empty': 'No data for this exercise yet',
+
+  // Record toast.
+  'record.toast': 'New record: {what}',
+  'record.ballast': '+{weight} × {reps}',
+
+  // Workout in progress.
+  'workout.free': 'Free workout',
+  'workout.finish': 'Finish',
+  'workout.none': 'No workout in progress.',
+  'workout.inProgressTitle': 'A workout is already in progress',
+  'workout.inProgressBody': 'Finish it before starting another.',
+  'workout.continue': 'Continue',
+  'workout.header': 'Workout in progress · {time}',
+  'workout.headerA11y': 'Workout in progress, {time} elapsed',
+  'workout.target': 'target {target}',
+  'workout.seconds': '{n} s',
+  'workout.minutes': '{n} min',
+  'workout.setsCount': '{n} sets',
+  'workout.doneCount': '{done}/{total} done',
+  'workout.superset': 'Superset',
+  'workout.warmupShort': 'W',
+  'workout.dropShort': 'D',
+  'workout.colSet': 'Set',
+  'workout.colPrevious': 'Previous',
+  'workout.colReps': 'Reps',
+  'workout.colTime': 'Time',
+  'workout.colMinutes': 'Min',
+  'workout.weightTimesReps': '{weight} × {reps}',
+  'workout.repsOnly': '{reps} reps',
+  'workout.suggestUp': 'Suggestion: go up to {what}',
+  'workout.suggestDown': 'Suggestion: drop to {what}',
+  'workout.suggestSame': 'Suggestion: repeat {what}',
+  'workout.setRow': 'Set {label}: {values}. Previous: {previous}',
+  'workout.setRowHint': 'Tap to edit it with the buttons; long press to change the type',
+  'workout.reps': '{n} reps',
+  'workout.lessWeight': 'Less weight',
+  'workout.moreWeight': 'More weight',
+  'workout.lessReps': 'Fewer reps',
+  'workout.moreReps': 'More reps',
+  'workout.lessTime': 'Less time',
+  'workout.moreTime': 'More time',
+  'workout.weightLabel': 'Weight',
+  'workout.repsLabel': 'Reps',
+  'workout.timeLabel': 'Time',
+  'workout.addSet': '+ Add set',
+  'workout.addSetA11y': 'Add set',
+  'workout.nextExercise': 'Next exercise',
+  'workout.finishWorkout': 'Finish workout',
+  'workout.next': 'Next',
+  'workout.allDone': 'All done',
+  'workout.addExercise': 'Add exercise',
+  'workout.empty': 'Empty workout. Add exercises to start.',
+  'workout.exerciseMenu': 'Options for {name}',
+  'workout.menuUp': 'Move up',
+  'workout.menuDown': 'Move down',
+  'workout.menuDetail': 'View details',
+  'workout.menuRemove': 'Remove from workout',
+  'workout.removeTitle': 'Remove {name}?',
+  'workout.removeBody': 'Its completed sets are deleted too.',
+  'workout.removeConfirm': 'Remove',
+  'workout.setKindTitle': 'Set type',
+  'workout.kindNormal': 'Normal',
+  'workout.kindWarmup': 'Warm-up',
+  'workout.kindDrop': 'Drop set',
+  'workout.deleteSet': 'Delete set',
+  'workout.finishTitle': 'Finish the workout?',
+  'workout.finishBody': '{done} of {total} sets completed.',
+  'workout.discardWorkout': 'Discard workout',
+  'workout.otherExercises': 'Exercises',
+
+  // History.
+  'history.title': 'History',
+  'history.monthTitle': '{month} {year}',
+  'history.monthCount': '{count} in {month}',
+  'history.prevMonth': 'Previous month',
+  'history.nextMonth': 'Next month',
+  'history.day': '{month} {day}',
+  'history.dayTrained': '{month} {day}, trained',
+  'history.dayToday': '{month} {day}, today',
+  'history.dayTrainedToday': '{month} {day}, today, trained',
+  'history.sessions': 'Sessions',
+  'history.sessionDay': '{weekday} {day}',
+  'history.empty': 'No workouts this month.',
+
+  // Past session (edit mode).
+  'session.dateWithYear': '{date}, {year}',
+  'session.menu': 'Session options',
+  'session.delete': 'Delete session',
+  'session.deleteTitle': 'Delete the session?',
+  'session.deleteBody': 'All its sets are deleted. This cannot be undone.',
+  'session.deleteConfirm': 'Delete',
+  'session.notFound': 'This session no longer exists.',
+  'session.empty': 'This session has no exercises.',
+  'session.menuRemove': 'Remove from session',
+  'session.markDone': 'Mark as done',
+
+  // Profile.
+  'profile.title': 'Profile',
+  'profile.body': 'Your data',
+  'profile.weight': 'Weight',
+  'profile.height': 'Height',
+  'profile.lessWeight': 'Less body weight',
+  'profile.moreWeight': 'More body weight',
+  'profile.lessHeight': 'Less height',
+  'profile.moreHeight': 'More height',
+  'profile.noValue': '–',
+  'profile.cm': '{n} cm',
+  'profile.bmi': 'BMI {value} · {category}',
+  'profile.bmiEmpty': 'Add weight and height',
+  'profile.bmiUnderweight': 'Underweight',
+  'profile.bmiNormal': 'Normal',
+  'profile.bmiOverweight': 'Overweight',
+  'profile.bmiObese': 'Obese',
+  'profile.exercises': 'Exercises',
+  'profile.records': 'Records',
+  'profile.settings': 'Settings',
+  'profile.units': 'Units',
+  'profile.unitKg': 'kg',
+  'profile.unitLb': 'lb',
+  'profile.weightStep': 'Weight step',
+  'profile.weightStepSheet': 'Step of the − and + buttons',
+  'profile.language': 'Language',
+  'profile.languageSystem': 'System',
+  'profile.languageEs': 'Español',
+  'profile.languageEn': 'English',
+  'profile.backup': 'Backup',
+  'profile.export': 'Export data',
+  'profile.import': 'Import data',
+  'profile.rowValue': '{title}: {value}',
+
+  // Backup.
+  'backup.importTitle': 'Import the backup?',
+  'backup.importBody': 'This replaces all your data.',
+  'backup.importActiveWorkout': 'You have a workout in progress: it is replaced too.',
+  'backup.importConfirm': 'Import',
+  'backup.imported': 'Data imported',
+  'backup.exportError': 'Could not export',
+  'backup.importError': 'Could not import',
+  'backup.untouched': 'Your data has not been changed.',
+  'backup.error.invalid_json': 'The file is not a backup: it is not valid JSON.',
+  'backup.error.wrong_app': 'This file is not a TrainTracker backup.',
+  'backup.error.future_version':
+    'The backup is from a newer version of the app. Update the app to import it.',
+  'backup.error.invalid_data': 'The backup is damaged or incomplete.',
+  'backup.error.read_failed': 'Could not read the file.',
+  'backup.error.share_unavailable': 'This device cannot share files.',
+  'backup.error.unknown': 'Something went wrong. Try again.',
+
+  // Records.
+  'records.title': 'Records',
+  'records.search': 'Search exercise',
+  'records.date': '{month} {day}, {year}',
+  'records.rowA11y': '{name}: {record}, {date}',
+  'records.emptyTitle': 'No records yet',
+  'records.emptyBody':
+    'Complete sets in a workout and you will see your best set of each exercise here.',
+  'records.noMatch': 'No records match “{query}”.',
+};
+
+const TEXTS: Record<Language, Record<StringKey, string>> = { es, en };
+
+/** Text for `key` in the current language, with `{name}` placeholders replaced by `params`. */
 export function t(key: StringKey, params?: Record<string, string | number>): string {
-  const text: string = es[key];
+  const text = TEXTS[getLanguage()][key];
   if (!params) return text;
   return text.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in params ? String(params[name]) : match,
   );
 }
 
-/** "1 ejercicio" / "3 ejercicios". */
+/** "1 ejercicio" / "3 ejercicios" ("1 exercise" / "3 exercises"). */
 export function tCount(base: 'count.exercises' | 'count.workouts', n: number): string {
   return t(n === 1 ? `${base}.one` : `${base}.other`, { n });
 }
 
-// Library keys -> Spanish. Unknown keys fall back to the key itself.
-const MUSCLE_GROUPS_ES: Record<string, string> = {
-  chest: 'Pecho',
-  back: 'Espalda',
-  shoulders: 'Hombro',
-  biceps: 'Bíceps',
-  triceps: 'Tríceps',
-  legs: 'Pierna',
-  core: 'Core',
-  cardio: 'Cardio',
+// Library keys -> labels per language. Unknown keys fall back to the key itself.
+const MUSCLE_GROUPS: Record<Language, Record<string, string>> = {
+  es: {
+    chest: 'Pecho',
+    back: 'Espalda',
+    shoulders: 'Hombro',
+    biceps: 'Bíceps',
+    triceps: 'Tríceps',
+    legs: 'Pierna',
+    core: 'Core',
+    cardio: 'Cardio',
+  },
+  en: {
+    chest: 'Chest',
+    back: 'Back',
+    shoulders: 'Shoulders',
+    biceps: 'Biceps',
+    triceps: 'Triceps',
+    legs: 'Legs',
+    core: 'Core',
+    cardio: 'Cardio',
+  },
 };
 
-const MUSCLES_ES: Record<string, string> = {
-  chest: 'Pecho',
-  shoulders: 'Hombro',
-  triceps: 'Tríceps',
-  biceps: 'Bíceps',
-  forearms: 'Antebrazo',
-  abdominals: 'Abdomen',
-  lats: 'Dorsal',
-  middle_back: 'Espalda media',
-  lower_back: 'Lumbar',
-  traps: 'Trapecio',
-  neck: 'Cuello',
-  quadriceps: 'Cuádriceps',
-  hamstrings: 'Femoral',
-  glutes: 'Glúteo',
-  calves: 'Gemelos',
-  adductors: 'Aductores',
-  abductors: 'Abductores',
+const MUSCLES: Record<Language, Record<string, string>> = {
+  es: {
+    chest: 'Pecho',
+    shoulders: 'Hombro',
+    triceps: 'Tríceps',
+    biceps: 'Bíceps',
+    forearms: 'Antebrazo',
+    abdominals: 'Abdomen',
+    lats: 'Dorsal',
+    middle_back: 'Espalda media',
+    lower_back: 'Lumbar',
+    traps: 'Trapecio',
+    neck: 'Cuello',
+    quadriceps: 'Cuádriceps',
+    hamstrings: 'Femoral',
+    glutes: 'Glúteo',
+    calves: 'Gemelos',
+    adductors: 'Aductores',
+    abductors: 'Abductores',
+  },
+  en: {
+    chest: 'Chest',
+    shoulders: 'Shoulders',
+    triceps: 'Triceps',
+    biceps: 'Biceps',
+    forearms: 'Forearms',
+    abdominals: 'Abs',
+    lats: 'Lats',
+    middle_back: 'Middle back',
+    lower_back: 'Lower back',
+    traps: 'Traps',
+    neck: 'Neck',
+    quadriceps: 'Quads',
+    hamstrings: 'Hamstrings',
+    glutes: 'Glutes',
+    calves: 'Calves',
+    adductors: 'Adductors',
+    abductors: 'Abductors',
+  },
 };
 
-const EQUIPMENT_ES: Record<string, string> = {
-  barbell: 'Barra',
-  ez_bar: 'Barra Z',
-  dumbbell: 'Mancuernas',
-  cable: 'Polea',
-  machine: 'Máquina',
-  bodyweight: 'Peso corporal',
-  band: 'Banda elástica',
-  kettlebell: 'Pesa rusa',
-  exercise_ball: 'Fitball',
-  medicine_ball: 'Balón medicinal',
-  foam_roll: 'Rodillo',
-  other: 'Otro',
+const EQUIPMENT: Record<Language, Record<string, string>> = {
+  es: {
+    barbell: 'Barra',
+    ez_bar: 'Barra Z',
+    dumbbell: 'Mancuernas',
+    cable: 'Polea',
+    machine: 'Máquina',
+    bodyweight: 'Peso corporal',
+    band: 'Banda elástica',
+    kettlebell: 'Pesa rusa',
+    exercise_ball: 'Fitball',
+    medicine_ball: 'Balón medicinal',
+    foam_roll: 'Rodillo',
+    other: 'Otro',
+  },
+  en: {
+    barbell: 'Barbell',
+    ez_bar: 'EZ bar',
+    dumbbell: 'Dumbbells',
+    cable: 'Cable',
+    machine: 'Machine',
+    bodyweight: 'Bodyweight',
+    band: 'Resistance band',
+    kettlebell: 'Kettlebell',
+    exercise_ball: 'Exercise ball',
+    medicine_ball: 'Medicine ball',
+    foam_roll: 'Foam roller',
+    other: 'Other',
+  },
 };
 
-/** Muscle-group chip label ('legs' -> 'Pierna'). */
+/** Muscle-group chip label ('legs' -> 'Pierna' / 'Legs'). */
 export function muscleGroupLabel(key: string): string {
-  return MUSCLE_GROUPS_ES[key] ?? key;
+  return MUSCLE_GROUPS[getLanguage()][key] ?? key;
 }
 
-/** Muscle label ('hamstrings' -> 'Femoral'). */
+/** Muscle label ('hamstrings' -> 'Femoral' / 'Hamstrings'). */
 export function muscleLabel(key: string): string {
-  return MUSCLES_ES[key] ?? key;
+  return MUSCLES[getLanguage()][key] ?? key;
 }
 
-/** Equipment label ('barbell' -> 'Barra'); null when there is none. */
+/** Equipment label ('barbell' -> 'Barra' / 'Barbell'); null when there is none. */
 export function equipmentLabel(key: string | null): string | null {
   if (key === null || key === '') return null;
-  return EQUIPMENT_ES[key] ?? key;
+  return EQUIPMENT[getLanguage()][key] ?? key;
 }
+
+/** The label maps, for the key-parity test. */
+export const LABEL_MAPS = { MUSCLE_GROUPS, MUSCLES, EQUIPMENT };

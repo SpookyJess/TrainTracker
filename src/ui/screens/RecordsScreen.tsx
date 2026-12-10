@@ -3,9 +3,11 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { RecordRow } from '../../services';
+import { exerciseName, sortByName, type RecordRow, type WeightUnit } from '../../services';
 import { Icon, ListRow, Text } from '../components';
 import { useRecords } from '../hooks/useRecords';
+import type { Language } from '../i18n';
+import { useLocale } from '../LocaleProvider';
 import { recordDateLabel } from '../profile/logic';
 import { filterBySearch } from '../search';
 import { recordText } from '../stats/logic';
@@ -20,13 +22,16 @@ export function RecordsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, radius, font, space } = useTheme();
+  const { language, unit } = useLocale();
   const records = useRecords();
   const [search, setSearch] = useState('');
   const all = records.data;
-  const shown = useMemo(
-    () => (all ? filterBySearch(all, search, (r) => `${r.name} ${r.nameEn ?? ''}`) : undefined),
-    [all, search],
-  );
+  // The service lists them in Spanish order; in English they are re-sorted by English name.
+  const shown = useMemo(() => {
+    if (!all) return undefined;
+    const sorted = language === 'en' ? sortByName(all, (r) => recordName(r, 'en')) : all;
+    return filterBySearch(sorted, search, (r) => `${r.name} ${r.nameEn}`);
+  }, [all, search, language]);
 
   const header = (
     <View style={{ gap: space.md, paddingBottom: space.md }}>
@@ -97,6 +102,7 @@ export function RecordsScreen() {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       data={shown ?? []}
+      extraData={`${language}:${unit}`}
       keyExtractor={(r) => String(r.exerciseId)}
       ListHeaderComponent={header}
       ItemSeparatorComponent={Separator}
@@ -125,7 +131,12 @@ export function RecordsScreen() {
         )
       }
       renderItem={({ item }) => (
-        <RecordItem record={item} onPress={() => router.push(`/estadisticas/${item.exerciseId}`)} />
+        <RecordItem
+          record={item}
+          language={language}
+          unit={unit}
+          onPress={() => router.push(`/estadisticas/${item.exerciseId}`)}
+        />
       )}
     />
   );
@@ -136,15 +147,30 @@ function Separator() {
   return <View style={{ height: space.sm }} />;
 }
 
-function RecordItem({ record, onPress }: { record: RecordRow; onPress: () => void }) {
+function recordName(r: RecordRow, language: Language): string {
+  return exerciseName({ nameEs: r.name, nameEn: r.nameEn }, language);
+}
+
+function RecordItem({
+  record,
+  language,
+  unit,
+  onPress,
+}: {
+  record: RecordRow;
+  language: Language;
+  unit: WeightUnit;
+  onPress: () => void;
+}) {
   const { font } = useTheme();
-  const what = recordText(record.type, record.best);
+  const name = recordName(record, language);
+  const what = recordText(record.type, record.best, unit);
   const date = recordDateLabel(record.date);
   return (
     <ListRow
-      title={record.name}
+      title={name}
       subtitle={date}
-      accessibilityLabel={t('records.rowA11y', { name: record.name, record: what, date })}
+      accessibilityLabel={t('records.rowA11y', { name, record: what, date })}
       onPress={onPress}
       trailing={
         <Text tabular style={{ fontFamily: font.family.bold }}>

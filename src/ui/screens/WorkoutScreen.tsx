@@ -4,7 +4,13 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, View, type AlertButton } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { SetAdjustment, SetKind, SetView, WorkoutExerciseView } from '../../services';
+import {
+  exerciseName,
+  type SetAdjustment,
+  type SetKind,
+  type SetView,
+  type WorkoutExerciseView,
+} from '../../services';
 import {
   Button,
   Card,
@@ -22,6 +28,7 @@ import { longDate } from '../format';
 import { recordHaptic, tickHaptic } from '../haptics';
 import { useSecondsSince } from '../hooks/useClock';
 import { useWorkout } from '../hooks/useWorkout';
+import { useLocale } from '../LocaleProvider';
 import { newPickerRequest, takePickedExercises } from '../pickerSelection';
 import { recordToastText } from '../stats/logic';
 import { t } from '../strings';
@@ -76,6 +83,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
   const router = useRouter();
   const { colors, space } = useTheme();
   const insets = useSafeAreaInsets();
+  const { language, unit } = useLocale();
   const workout = useWorkout(edit ? (workoutId ?? Number.NaN) : null);
   const { view, addExercises } = workout;
   /** Exercise the user picked (or the app advanced to); null follows the active set. */
@@ -153,7 +161,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
         (check) => {
           if (!check?.isNew || announced.current.has(exercise.workoutExerciseId)) return;
           announced.current.add(exercise.workoutExerciseId);
-          showToast(recordToastText(exercise.type, check.best));
+          showToast(recordToastText(exercise.type, check.best, unit));
           recordHaptic();
         },
         // A failed check only means no toast; the sets themselves are already saved.
@@ -250,10 +258,14 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
       remove();
       return;
     }
-    Alert.alert(t('workout.removeTitle', { name: exercise.nameEs }), t('workout.removeBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('workout.removeConfirm'), style: 'destructive', onPress: remove },
-    ]);
+    Alert.alert(
+      t('workout.removeTitle', { name: exerciseName(exercise, language) }),
+      t('workout.removeBody'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('workout.removeConfirm'), style: 'destructive', onPress: remove },
+      ],
+    );
   };
 
   /** Edit mode, ⋯ → Borrar sesión: native confirm, then delete and go back. */
@@ -417,7 +429,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
             return (
               <ListRow
                 key={e.workoutExerciseId}
-                title={e.nameEs}
+                title={exerciseName(e, language)}
                 subtitle={nextSubtitle(e)}
                 onPress={() => choose(e.workoutExerciseId)}
                 trailing={
@@ -459,7 +471,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
           sheet?.kind === 'set'
             ? t('workout.setKindTitle')
             : sheet?.kind === 'exercise'
-              ? sheet.exercise.nameEs
+              ? exerciseName(sheet.exercise, language)
               : sheet?.kind === 'session'
                 ? name
                 : undefined

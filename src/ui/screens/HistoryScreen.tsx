@@ -16,6 +16,7 @@ import {
   type YearMonth,
 } from '../history/logic';
 import { useHistory } from '../hooks/useHistory';
+import { useLocale } from '../LocaleProvider';
 import { t } from '../strings';
 import { useTheme } from '../theme';
 
@@ -25,6 +26,8 @@ import { useTheme } from '../theme';
  * it for editing.
  */
 export function HistoryScreen() {
+  // Re-render in a new language at once (see i18n.ts).
+  useLocale();
   const router = useRouter();
   const { colors, space } = useTheme();
   const insets = useSafeAreaInsets();

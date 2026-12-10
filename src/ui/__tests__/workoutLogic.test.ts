@@ -87,18 +87,18 @@ describe('workout screen logic', () => {
   });
 
   it('formats weights with a decimal comma and dashes for missing values', () => {
-    expect(formatWeight(62.5)).toBe('62,5');
-    expect(formatWeight(40)).toBe('40');
-    expect(formatWeight(null)).toBe('–');
+    expect(formatWeight(62.5, 'kg')).toBe('62,5');
+    expect(formatWeight(40, 'kg')).toBe('40');
+    expect(formatWeight(null, 'kg')).toBe('–');
   });
 
   it('labels the previous column per exercise type', () => {
     const p = { kind: 'normal' as const, weightKg: 60, reps: 12, durationS: null, distanceM: null };
-    expect(previousLabel(p, 'weight_reps')).toBe('60 × 12');
-    expect(previousLabel({ ...p, weightKg: 0 }, 'bodyweight')).toBe('12');
-    expect(previousLabel({ ...p, durationS: 45 }, 'time')).toBe('45 s');
-    expect(previousLabel({ ...p, durationS: 1200 }, 'cardio')).toBe('20 min');
-    expect(previousLabel(null, 'weight_reps')).toBe('–');
+    expect(previousLabel(p, 'weight_reps', 'kg')).toBe('60 × 12');
+    expect(previousLabel({ ...p, weightKg: 0 }, 'bodyweight', 'kg')).toBe('12');
+    expect(previousLabel({ ...p, durationS: 45 }, 'time', 'kg')).toBe('45 s');
+    expect(previousLabel({ ...p, durationS: 1200 }, 'cardio', 'kg')).toBe('20 min');
+    expect(previousLabel(null, 'weight_reps', 'kg')).toBe('–');
   });
 
   it('numbers sets, with C for warmups and D for drops', () => {
@@ -126,15 +126,22 @@ describe('workout screen logic', () => {
       suggestionText(
         { reason: 'increase_weight', weightKg: 62.5, reps: 8, durationS: null },
         'weight_reps',
+        'kg',
       ),
     ).toEqual({ text: 'Sugerencia: sube a 62,5 kg × 8', direction: 'up' });
     expect(
-      suggestionText({ reason: 'deload', weightKg: 50, reps: 8, durationS: null }, 'weight_reps')
-        .direction,
+      suggestionText(
+        { reason: 'deload', weightKg: 50, reps: 8, durationS: null },
+        'weight_reps',
+        'kg',
+      ).direction,
     ).toBe('down');
     expect(
-      suggestionText({ reason: 'increase_time', weightKg: null, reps: null, durationS: 50 }, 'time')
-        .text,
+      suggestionText(
+        { reason: 'increase_time', weightKg: null, reps: null, durationS: 50 },
+        'time',
+        'kg',
+      ).text,
     ).toBe('Sugerencia: sube a 50 s');
   });
 

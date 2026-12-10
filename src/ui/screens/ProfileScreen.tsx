@@ -36,6 +36,7 @@ import {
   weightStepLabel,
   weightStepOptions,
 } from '../profile/logic';
+import { useLocale } from '../LocaleProvider';
 import { t, type StringKey } from '../strings';
 import { useTheme } from '../theme';
 
@@ -51,6 +52,8 @@ type Sheet = 'step' | 'language' | null;
  * language) and the backup. No keyboard: body data is set with − and +.
  */
 export function ProfileScreen() {
+  // Re-render in a new language or unit at once (see i18n.ts).
+  useLocale();
   const router = useRouter();
   const { colors } = useTheme();
   const { settings, error, update, reload } = useSettings();
@@ -108,7 +111,7 @@ export function ProfileScreen() {
             </Text>
             <BodyRow
               label={t('profile.weight')}
-              value={bodyWeightText(settings.bodyWeightKg)}
+              value={bodyWeightText(settings.bodyWeightKg, settings.unit)}
               decrementLabel={t('profile.lessWeight')}
               incrementLabel={t('profile.moreWeight')}
               decrementDisabled={

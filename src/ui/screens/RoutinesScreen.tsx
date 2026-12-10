@@ -6,10 +6,13 @@ import { Button, Card, Icon, Screen, Text } from '../components';
 import { lastDoneLabel, muscleGroupsList } from '../format';
 import { useStartWorkout } from '../hooks/useActiveWorkout';
 import { useRoutines } from '../hooks/useRoutines';
+import { useLocale } from '../LocaleProvider';
 import { t, tCount } from '../strings';
 import { useTheme } from '../theme';
 
 export function RoutinesScreen() {
+  // Re-render in a new language at once (see i18n.ts).
+  useLocale();
   const router = useRouter();
   const { colors } = useTheme();
   const routines = useRoutines();

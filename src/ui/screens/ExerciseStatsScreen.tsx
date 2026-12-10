@@ -2,10 +2,11 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import type { ExerciseStatsView } from '../../services';
+import { exerciseName, type ExerciseStatsView, type WeightUnit } from '../../services';
 import { Icon, Screen, SectionLabel, Segmented, Text } from '../components';
 import { selectionHaptic } from '../haptics';
 import { useExerciseStats } from '../hooks/useExerciseStats';
+import { useLocale } from '../LocaleProvider';
 import {
   chartA11y,
   changePill,
@@ -31,6 +32,7 @@ import { useTheme } from '../theme';
 export function ExerciseStatsScreen({ id }: { id: number }) {
   const router = useRouter();
   const { colors, font } = useTheme();
+  const { language, unit } = useLocale();
   const stats = useExerciseStats(id);
   const data = stats.data;
 
@@ -55,7 +57,7 @@ export function ExerciseStatsScreen({ id }: { id: number }) {
             fontSize: font.size.bodyLarge + 1,
           }}
         >
-          {data?.name ?? ''}
+          {data ? exerciseName(data.names, language) : ''}
         </Text>
         <View style={{ width: 44 }} />
       </View>
@@ -72,7 +74,7 @@ export function ExerciseStatsScreen({ id }: { id: number }) {
             {t('stats.empty')}
           </Text>
         ) : (
-          <StatsBody view={data.view} now={data.now} />
+          <StatsBody view={data.view} now={data.now} unit={unit} />
         )
       ) : (
         <ActivityIndicator
@@ -85,15 +87,23 @@ export function ExerciseStatsScreen({ id }: { id: number }) {
   );
 }
 
-function StatsBody({ view, now }: { view: ExerciseStatsView; now: string }) {
+function StatsBody({
+  view,
+  now,
+  unit,
+}: {
+  view: ExerciseStatsView;
+  now: string;
+  unit: WeightUnit;
+}) {
   const { colors, radius, font, space } = useTheme();
   const metrics = metricsFor(view.type);
   const [chosen, setChosen] = useState<StatsMetric>(metrics[0]);
   const metric = metrics.includes(chosen) ? chosen : metrics[0];
   const points = metricPoints(view, metric);
   const last = points[points.length - 1];
-  const pill = changePill(view.type, metric, metricChange(view, metric, now));
-  const cards = statCards(view);
+  const pill = changePill(view.type, metric, metricChange(view, metric, now), unit);
+  const cards = statCards(view, unit);
 
   return (
     <>
@@ -118,7 +128,7 @@ function StatsBody({ view, now }: { view: ExerciseStatsView; now: string }) {
           tabular
           style={{ fontSize: 40, lineHeight: 46, fontFamily: font.family.bold }}
         >
-          {last ? metricValueText(view.type, metric, last.value) : '–'}
+          {last ? metricValueText(view.type, metric, last.value, unit) : '–'}
         </Text>
         {pill ? (
           <View
@@ -149,7 +159,7 @@ function StatsBody({ view, now }: { view: ExerciseStatsView; now: string }) {
 
       <LineChart
         values={points.map((p) => p.value)}
-        accessibilityLabel={chartA11y(view.type, metric, points)}
+        accessibilityLabel={chartA11y(view.type, metric, points, unit)}
       />
 
       <View style={{ flexDirection: 'row', gap: space.sm }}>
@@ -199,7 +209,7 @@ function StatsBody({ view, now }: { view: ExerciseStatsView; now: string }) {
           >
             {view.lastSessions.map((s, i) => {
               const date = sessionDateLabel(s.date);
-              const sets = sessionSetsText(view.type, s.sets);
+              const sets = sessionSetsText(view.type, s.sets, unit);
               return (
                 <View
                   key={s.workoutId}

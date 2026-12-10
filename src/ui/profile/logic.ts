@@ -2,14 +2,14 @@
 // Pure modules imported directly (not through the services index, which also loads the
 // expo-sqlite adapter), so this file stays testable in plain Jest.
 import { bmi, bmiCategory, type BmiCategory } from '../../domain/calc';
+import { KG_PER_LB, kgToLb } from '../../domain/units';
 import type { WeightUnit } from '../../services';
 import type { BackupFailure } from '../../services/backupFiles';
-import { LB_STEP_KG, type LanguageSetting } from '../../services/settings';
-import { formatDecimal, weightText } from '../format';
+import type { LanguageSetting } from '../../services/settings';
+import { formatDecimal, formatFixed, weightText } from '../format';
 import { t, type StringKey } from '../strings';
 
-/** 1 lb in kg, exactly. */
-export const KG_PER_LB = LB_STEP_KG / 5;
+export { KG_PER_LB };
 
 /** Body data limits and the value the first − or + starts from. */
 export const BODY_WEIGHT_KG = { min: 20, max: 300, start: 70 } as const;
@@ -45,9 +45,9 @@ export function stepHeight(current: number | null, dir: 1 | -1): number {
   return Math.min(HEIGHT_CM.max, Math.max(HEIGHT_CM.min, next));
 }
 
-/** "72,5 kg" or "–". */
-export function bodyWeightText(kg: number | null): string {
-  return kg === null ? t('profile.noValue') : weightText(kg, 1);
+/** "72,5 kg", "160 lb" or "–". */
+export function bodyWeightText(kg: number | null, unit: WeightUnit): string {
+  return kg === null ? t('profile.noValue') : weightText(kg, unit, 1);
 }
 
 /** "178 cm" or "–". */
@@ -70,7 +70,7 @@ export function bmiText(weightKg: number | null, heightCm: number | null): strin
   const shown = Math.round(value * 10) / 10;
   return t('profile.bmi', {
     // Always one decimal: "IMC 25,0".
-    value: Number.isInteger(shown) ? `${formatDecimal(shown, 0)},0` : formatDecimal(shown, 1),
+    value: formatFixed(shown, 1),
     category: t(BMI_LABEL[bmiCategory(shown)]),
   });
 }
@@ -90,7 +90,7 @@ export interface StepOption {
 /** "2,5 kg" or "5 lb" for a step stored in kg. */
 export function weightStepLabel(stepKg: number, unit: WeightUnit): string {
   return unit === 'lb'
-    ? t('unit.lb', { n: formatDecimal(stepKg / KG_PER_LB) })
+    ? t('unit.lb', { n: formatDecimal(kgToLb(stepKg)) })
     : t('unit.kg', { n: formatDecimal(stepKg) });
 }
 
@@ -130,7 +130,7 @@ export function importConfirmBody(workoutInProgress: boolean): string {
   return workoutInProgress ? `${body}\n\n${t('backup.importActiveWorkout')}` : body;
 }
 
-/** "9 dic 2026" (local date), for the date of a record. */
+/** "9 dic 2026" / "Dec 9, 2026" (local date), for the date of a record. */
 export function recordDateLabel(iso: string): string {
   const d = new Date(iso);
   return t('records.date', {

@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
 import { AppDataProvider } from '../src/ui/AppDataProvider';
 import { LoadingScreen } from '../src/ui/components/StatusScreen';
+import { LocaleProvider } from '../src/ui/LocaleProvider';
 import { ToastHost } from '../src/ui/components/Toast';
 import { ThemeProvider, useTheme } from '../src/ui/theme';
 import { toNavigationTheme } from '../src/ui/theme/navigationTheme';
@@ -17,7 +18,9 @@ import { toNavigationTheme } from '../src/ui/theme/navigationTheme';
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <Root />
+      <LocaleProvider>
+        <Root />
+      </LocaleProvider>
     </ThemeProvider>
   );
 }

@@ -1,14 +1,21 @@
 import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import type { SetAdjustment, SetView, WorkoutExerciseView } from '../../services';
+import {
+  exerciseName,
+  type SetAdjustment,
+  type SetView,
+  type WeightUnit,
+  type WorkoutExerciseView,
+} from '../../services';
 import { Button, Card, Icon, Stepper, Text } from '../components';
+import { unitLabel, weightText } from '../format';
+import { useLocale } from '../LocaleProvider';
 import { t } from '../strings';
 import { useTheme } from '../theme';
 import {
   exerciseSubtitle,
   formatDuration,
-  formatNumber,
   formatReps,
   formatWeight,
   previousLabel,
@@ -43,9 +50,9 @@ export interface ExerciseCardProps {
   onMenu: () => void;
 }
 
-function values(set: SetView, type: WorkoutExerciseView['type']): string[] {
+function values(set: SetView, type: WorkoutExerciseView['type'], unit: WeightUnit): string[] {
   if (type === 'time' || type === 'cardio') return [formatDuration(set.durationS, type)];
-  return [formatWeight(set.weightKg), formatReps(set.reps)];
+  return [formatWeight(set.weightKg, unit), formatReps(set.reps)];
 }
 
 /**
@@ -67,12 +74,14 @@ export function ExerciseCard({
   onMenu,
 }: ExerciseCardProps) {
   const { colors, radius, font, space, minTouch } = useTheme();
+  const { language, unit } = useLocale();
+  const name = exerciseName(exercise, language);
   const labels = setLabels(exercise.sets);
   const timed = exercise.type === 'time' || exercise.type === 'cardio';
   const editing = exercise.sets.find((s) => s.id === editingSetId) ?? null;
   const suggestion =
     showSuggestion && exercise.suggestion
-      ? suggestionText(exercise.suggestion, exercise.type)
+      ? suggestionText(exercise.suggestion, exercise.type, unit)
       : null;
   const headerStyle = { textAlign: 'center' as const };
 
@@ -81,7 +90,7 @@ export function ExerciseCard({
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="cardTitle" accessibilityRole="header">
-            {exercise.nameEs}
+            {name}
           </Text>
           <Text variant="small" muted>
             {exerciseSubtitle(exercise)}
@@ -89,7 +98,7 @@ export function ExerciseCard({
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('workout.exerciseMenu', { name: exercise.nameEs })}
+          accessibilityLabel={t('workout.exerciseMenu', { name })}
           onPress={onMenu}
           style={({ pressed }) => ({
             width: minTouch,
@@ -126,7 +135,7 @@ export function ExerciseCard({
         ) : (
           <>
             <Text variant="label" style={[headerStyle, { width: SET_COLUMNS.kg, fontSize: 11 }]}>
-              {t('workout.colKg')}
+              {unitLabel(unit)}
             </Text>
             <Text variant="label" style={[headerStyle, { width: SET_COLUMNS.reps, fontSize: 11 }]}>
               {t('workout.colReps')}
@@ -141,8 +150,8 @@ export function ExerciseCard({
             key={set.id}
             label={labels[i]}
             warmup={set.kind === 'warmup'}
-            previous={previousLabel(set.previous, exercise.type)}
-            values={values(set, exercise.type)}
+            previous={previousLabel(set.previous, exercise.type, unit)}
+            values={values(set, exercise.type, unit)}
             completed={set.completed}
             editing={set.id === editingSetId}
             onSelect={() => onSelectSet(set)}
@@ -174,7 +183,7 @@ export function ExerciseCard({
           ) : (
             <>
               <EditStepper
-                value={t('workout.kg', { n: formatNumber(editing.weightKg ?? 0) })}
+                value={weightText(editing.weightKg ?? 0, unit)}
                 valueLabel={t('workout.weightLabel')}
                 lessLabel={t('workout.lessWeight')}
                 moreLabel={t('workout.moreWeight')}

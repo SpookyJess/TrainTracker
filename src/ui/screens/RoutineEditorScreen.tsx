@@ -2,7 +2,7 @@ import { useFocusEffect, usePreventRemove, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, TextInput, View } from 'react-native';
 
-import type { RoutineEditorItem } from '../../services';
+import { exerciseName, type RoutineEditorItem } from '../../services';
 import {
   Button,
   Icon,
@@ -15,6 +15,7 @@ import {
 } from '../components';
 import { targetLabel } from '../format';
 import { MAX_SETS, useRoutineEditor } from '../hooks/useRoutines';
+import { useLocale } from '../LocaleProvider';
 import { newPickerRequest, takePickedExercises } from '../pickerSelection';
 import { equipmentLabel, muscleGroupLabel, t } from '../strings';
 import { useTheme } from '../theme';
@@ -38,6 +39,7 @@ type Sheet = { kind: 'target' | 'menu'; index: number } | null;
 export function RoutineEditorScreen({ routeId }: { routeId: string }) {
   const router = useRouter();
   const { colors, radius, font, space } = useTheme();
+  const { language } = useLocale();
   const editor = useRoutineEditor(routeId);
   const { model, addExercises } = editor;
   const [request] = useState(newPickerRequest);
@@ -236,7 +238,7 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
       },
       { label: t('editor.menuRemove'), onPress: () => editor.remove(i) },
     );
-    return { title: item.nameEs, options };
+    return { title: exerciseName(item, language), options };
   };
   const { title: sheetTitle, options } = sheetOptions();
 
@@ -360,6 +362,7 @@ function EditorItemCard({
   onMenu: () => void;
 }) {
   const { colors, radius, font, space } = useTheme();
+  const { language } = useLocale();
   const subtitle = [equipmentLabel(item.equipment), muscleGroupLabel(item.muscleGroup)]
     .filter((s): s is string => s !== null)
     .join(' · ');
@@ -380,7 +383,7 @@ function EditorItemCard({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: font.family.semibold }} numberOfLines={2}>
-            {item.nameEs}
+            {exerciseName(item, language)}
           </Text>
           {subtitle ? (
             <Text variant="small" muted numberOfLines={1}>
@@ -390,7 +393,7 @@ function EditorItemCard({
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${t('common.more')}: ${item.nameEs}`}
+          accessibilityLabel={`${t('common.more')}: ${exerciseName(item, language)}`}
           onPress={onMenu}
           style={({ pressed }) => ({
             width: 44,

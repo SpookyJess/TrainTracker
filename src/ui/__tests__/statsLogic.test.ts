@@ -55,7 +55,7 @@ describe('number and weight formatting', () => {
     expect(formatDecimal(1234567.891)).toBe('1.234.567,89');
     expect(formatDecimal(-6.14, 1)).toBe('-6,1');
     expect(formatDecimal(-0.01, 1)).toBe('0');
-    expect(weightText(85)).toBe('85 kg');
+    expect(weightText(85, 'kg')).toBe('85 kg');
   });
 
   it('formats durations and distances', () => {
@@ -69,14 +69,14 @@ describe('number and weight formatting', () => {
 
 describe('record text', () => {
   it('describes the record set of each type', () => {
-    expect(recordToastText('weight_reps', best({ weightKg: 85, reps: 6 }))).toBe(
+    expect(recordToastText('weight_reps', best({ weightKg: 85, reps: 6 }), 'kg')).toBe(
       'Nuevo récord: 85 kg × 6',
     );
-    expect(recordText('weight_reps', best({ weightKg: 62.5, reps: 8 }))).toBe('62,5 kg × 8');
-    expect(recordText('bodyweight', best({ reps: 12 }))).toBe('12 reps');
-    expect(recordText('bodyweight', best({ reps: 12, weightKg: 10 }))).toBe('+10 kg × 12');
-    expect(recordText('time', best({ durationS: 75 }))).toBe('1:15 min');
-    expect(recordText('cardio', best({ distanceM: 5000, durationS: 1500 }))).toBe('5 km');
+    expect(recordText('weight_reps', best({ weightKg: 62.5, reps: 8 }), 'kg')).toBe('62,5 kg × 8');
+    expect(recordText('bodyweight', best({ reps: 12 }), 'kg')).toBe('12 reps');
+    expect(recordText('bodyweight', best({ reps: 12, weightKg: 10 }), 'kg')).toBe('+10 kg × 12');
+    expect(recordText('time', best({ durationS: 75 }), 'kg')).toBe('1:15 min');
+    expect(recordText('cardio', best({ distanceM: 5000, durationS: 1500 }), 'kg')).toBe('5 km');
   });
 });
 
@@ -116,10 +116,10 @@ describe('chart scaling', () => {
       { date: '2026-11-01T10:00:00.000Z', value: 95.24 },
       { date: '2026-12-01T10:00:00.000Z', value: 101.3 },
     ];
-    expect(chartA11y('weight_reps', 'oneRm', pts)).toBe(
+    expect(chartA11y('weight_reps', 'oneRm', pts, 'kg')).toBe(
       'Gráfica de 2 sesiones: de 95,2 kg a 101,3 kg',
     );
-    expect(chartA11y('bodyweight', 'primary', [{ date: pts[0].date, value: 12 }])).toBe(
+    expect(chartA11y('bodyweight', 'primary', [{ date: pts[0].date, value: 12 }], 'kg')).toBe(
       'Gráfica de 1 sesión: 12 reps',
     );
   });
@@ -134,11 +134,11 @@ describe('metrics and the 8-week change', () => {
   });
 
   it('formats values by metric and type', () => {
-    expect(metricValueText('weight_reps', 'oneRm', 101.333)).toBe('101,3 kg');
-    expect(metricValueText('weight_reps', 'volume', 2010)).toBe('2.010 kg');
-    expect(metricValueText('bodyweight', 'primary', 12)).toBe('12 reps');
-    expect(metricValueText('time', 'primary', 45)).toBe('45 s');
-    expect(metricValueText('cardio', 'primary', 1200)).toBe('1,2 km');
+    expect(metricValueText('weight_reps', 'oneRm', 101.333, 'kg')).toBe('101,3 kg');
+    expect(metricValueText('weight_reps', 'volume', 2010, 'kg')).toBe('2.010 kg');
+    expect(metricValueText('bodyweight', 'primary', 12, 'kg')).toBe('12 reps');
+    expect(metricValueText('time', 'primary', 45, 'kg')).toBe('45 s');
+    expect(metricValueText('cardio', 'primary', 1200, 'kg')).toBe('1,2 km');
   });
 
   it('measures the change within the last 56 days', () => {
@@ -155,14 +155,14 @@ describe('metrics and the 8-week change', () => {
   });
 
   it('builds the change pill', () => {
-    expect(changePill('weight_reps', 'oneRm', null)).toBeNull();
-    expect(changePill('weight_reps', 'oneRm', 6.1)).toEqual({
+    expect(changePill('weight_reps', 'oneRm', null, 'kg')).toBeNull();
+    expect(changePill('weight_reps', 'oneRm', 6.1, 'kg')).toEqual({
       direction: 'up',
       text: '+6,1 kg en 8 semanas',
       accessibilityLabel: 'Sube 6,1 kg en 8 semanas',
     });
-    expect(changePill('bodyweight', 'primary', -2)?.text).toBe('-2 reps en 8 semanas');
-    expect(changePill('weight_reps', 'oneRm', 0.01)?.direction).toBe('none');
+    expect(changePill('bodyweight', 'primary', -2, 'kg')?.text).toBe('-2 reps en 8 semanas');
+    expect(changePill('weight_reps', 'oneRm', 0.01, 'kg')?.direction).toBe('none');
   });
 });
 
@@ -171,7 +171,7 @@ describe('cards and last sessions', () => {
     const v = view({
       cards: { maxWeightKg: 85, bestSet: best({ weightKg: 80, reps: 8 }), lastVolumeKg: 2010 },
     });
-    expect(statCards(v)).toEqual([
+    expect(statCards(v, 'kg')).toEqual([
       { label: 'Peso máx.', value: '85 kg' },
       { label: 'Mejor serie', value: '80 × 8' },
       { label: 'Volumen', value: '2.010 kg' },
@@ -186,28 +186,35 @@ describe('cards and last sessions', () => {
       series,
       cards: { maxWeightKg: null, bestSet: best({ reps: 12 }), lastVolumeKg: null },
     });
-    expect(statCards(plain).map((c) => c.label)).toEqual(['Mejor serie', 'Sesiones']);
+    expect(statCards(plain, 'kg').map((c) => c.label)).toEqual(['Mejor serie', 'Sesiones']);
     const ballast = view({ ...plain, cards: { ...plain.cards, maxWeightKg: 10 } });
-    expect(statCards(ballast)[1]).toEqual({ label: 'Lastre máx.', value: '10 kg' });
+    expect(statCards(ballast, 'kg')[1]).toEqual({ label: 'Lastre máx.', value: '10 kg' });
   });
 
   it('writes a session row, repeating the weight only when it changes', () => {
     expect(
-      sessionSetsText('weight_reps', [
-        set({ weightKg: 62.5, reps: 8 }),
-        set({ weightKg: 62.5, reps: 8 }),
-        set({ weightKg: 62.5, reps: 7 }),
-      ]),
+      sessionSetsText(
+        'weight_reps',
+        [
+          set({ weightKg: 62.5, reps: 8 }),
+          set({ weightKg: 62.5, reps: 8 }),
+          set({ weightKg: 62.5, reps: 7 }),
+        ],
+        'kg',
+      ),
     ).toBe('62,5 × 8 · 8 · 7');
     expect(
-      sessionSetsText('weight_reps', [
-        set({ weightKg: 60, reps: 8 }),
-        set({ kind: 'drop', weightKg: 50, reps: 6 }),
-      ]),
+      sessionSetsText(
+        'weight_reps',
+        [set({ weightKg: 60, reps: 8 }), set({ kind: 'drop', weightKg: 50, reps: 6 })],
+        'kg',
+      ),
     ).toBe('60 × 8 · 50 × 6');
-    expect(sessionSetsText('bodyweight', [set({ reps: 12 }), set({ reps: 10 })])).toBe('12 · 10');
-    expect(sessionSetsText('bodyweight', [set({ reps: 8, weightKg: 10 })])).toBe('+10 × 8');
-    expect(sessionSetsText('time', [set({ durationS: 45 }), set({ durationS: 60 })])).toBe(
+    expect(sessionSetsText('bodyweight', [set({ reps: 12 }), set({ reps: 10 })], 'kg')).toBe(
+      '12 · 10',
+    );
+    expect(sessionSetsText('bodyweight', [set({ reps: 8, weightKg: 10 })], 'kg')).toBe('+10 × 8');
+    expect(sessionSetsText('time', [set({ durationS: 45 }), set({ durationS: 60 })], 'kg')).toBe(
       '45 s · 1:00 min',
     );
   });

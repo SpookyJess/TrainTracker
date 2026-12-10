@@ -7,6 +7,7 @@ import type {
   RecordBest,
   SessionPoint,
   StatsSet,
+  WeightUnit,
 } from '../../services';
 import { formatDecimal, weightNumber, weightText } from '../format';
 import { t, type StringKey } from '../strings';
@@ -64,9 +65,14 @@ export function distanceText(meters: number): string {
     : t('unit.km', { n: formatDecimal(meters / 1000, 2) });
 }
 
-/** A value of `metric` with its unit: "101,3 kg", "12 reps", "1:30 min", "5 km". */
-export function metricValueText(type: ExerciseType, metric: StatsMetric, value: number): string {
-  if (metric !== 'primary' || type === 'weight_reps') return weightText(value, 1);
+/** A value of `metric` with its unit: "101,3 kg" (or lb), "12 reps", "1:30 min", "5 km". */
+export function metricValueText(
+  type: ExerciseType,
+  metric: StatsMetric,
+  value: number,
+  unit: WeightUnit,
+): string {
+  if (metric !== 'primary' || type === 'weight_reps') return weightText(value, unit, 1);
   if (type === 'bodyweight') return t('unit.reps', { n: formatDecimal(value, 0) });
   if (type === 'time') return durationText(value);
   return distanceText(value);
@@ -105,11 +111,12 @@ export function changePill(
   type: ExerciseType,
   metric: StatsMetric,
   change: number | null,
+  unit: WeightUnit,
 ): ChangePill | null {
   if (change === null) return null;
-  const value = metricValueText(type, metric, Math.abs(change));
+  const value = metricValueText(type, metric, Math.abs(change), unit);
   // A change that rounds to zero on screen reads as "no change", not "+0 kg".
-  if (change === 0 || value === metricValueText(type, metric, 0)) {
+  if (change === 0 || value === metricValueText(type, metric, 0, unit)) {
     const text = t('stats.noChange');
     return { direction: 'none', text, accessibilityLabel: text };
   }
@@ -122,13 +129,13 @@ export function changePill(
 }
 
 /** A record set with units, for the toast: "85 kg × 6", "12 reps", "+10 kg × 12", "1:30 min". */
-export function recordText(type: ExerciseType, best: RecordBest): string {
+export function recordText(type: ExerciseType, best: RecordBest, unit: WeightUnit): string {
   switch (type) {
     case 'weight_reps':
-      return `${weightText(best.weightKg ?? 0)} × ${best.reps ?? 0}`;
+      return `${weightText(best.weightKg ?? 0, unit)} × ${best.reps ?? 0}`;
     case 'bodyweight':
       return best.weightKg !== null && best.weightKg > 0
-        ? t('record.ballast', { weight: weightText(best.weightKg), reps: best.reps ?? 0 })
+        ? t('record.ballast', { weight: weightText(best.weightKg, unit), reps: best.reps ?? 0 })
         : t('unit.reps', { n: best.reps ?? 0 });
     case 'time':
       return durationText(best.durationS ?? 0);
@@ -138,15 +145,21 @@ export function recordText(type: ExerciseType, best: RecordBest): string {
 }
 
 /** "Nuevo récord: 85 kg × 6". */
-export function recordToastText(type: ExerciseType, best: RecordBest): string {
-  return t('record.toast', { what: recordText(type, best) });
+export function recordToastText(type: ExerciseType, best: RecordBest, unit: WeightUnit): string {
+  return t('record.toast', { what: recordText(type, best, unit) });
 }
 
 /** The "Mejor serie" card: compact for weight × reps ("80 × 8", as in the mockup). */
-export function bestSetCardText(type: ExerciseType, best: RecordBest | null): string {
+export function bestSetCardText(
+  type: ExerciseType,
+  best: RecordBest | null,
+  unit: WeightUnit,
+): string {
   if (best === null) return '–';
-  if (type === 'weight_reps') return `${weightNumber(best.weightKg ?? 0)} × ${best.reps ?? 0}`;
-  return recordText(type, best);
+  if (type === 'weight_reps') {
+    return `${weightNumber(best.weightKg ?? 0, unit)} × ${best.reps ?? 0}`;
+  }
+  return recordText(type, best, unit);
 }
 
 export interface StatCard {
@@ -155,19 +168,22 @@ export interface StatCard {
 }
 
 /** The fichas under the chart. */
-export function statCards(view: ExerciseStatsView): StatCard[] {
+export function statCards(view: ExerciseStatsView, unit: WeightUnit): StatCard[] {
   const { type, cards } = view;
-  const best = { label: t('stats.cardBestSet'), value: bestSetCardText(type, cards.bestSet) };
+  const best = {
+    label: t('stats.cardBestSet'),
+    value: bestSetCardText(type, cards.bestSet, unit),
+  };
   if (type === 'weight_reps') {
     return [
       {
         label: t('stats.cardMaxWeight'),
-        value: cards.maxWeightKg === null ? '–' : weightText(cards.maxWeightKg),
+        value: cards.maxWeightKg === null ? '–' : weightText(cards.maxWeightKg, unit),
       },
       best,
       {
         label: t('stats.cardVolume'),
-        value: cards.lastVolumeKg === null ? '–' : weightText(cards.lastVolumeKg),
+        value: cards.lastVolumeKg === null ? '–' : weightText(cards.lastVolumeKg, unit),
       },
     ];
   }
@@ -175,7 +191,7 @@ export function statCards(view: ExerciseStatsView): StatCard[] {
   if (type === 'bodyweight' && cards.maxWeightKg !== null) {
     return [
       best,
-      { label: t('stats.cardMaxBallast'), value: weightText(cards.maxWeightKg) },
+      { label: t('stats.cardMaxBallast'), value: weightText(cards.maxWeightKg, unit) },
       sessions,
     ];
   }
@@ -187,7 +203,7 @@ export function statCards(view: ExerciseStatsView): StatCard[] {
  * changes ("60 × 8 · 55 × 6"); bodyweight without ballast is reps only, time and cardio list
  * their durations or distances.
  */
-export function sessionSetsText(type: ExerciseType, sets: StatsSet[]): string {
+export function sessionSetsText(type: ExerciseType, sets: StatsSet[], unit: WeightUnit): string {
   if (type === 'time') return sets.map((s) => durationText(s.durationS ?? 0)).join(' · ');
   if (type === 'cardio') {
     return sets
@@ -204,13 +220,13 @@ export function sessionSetsText(type: ExerciseType, sets: StatsSet[]): string {
       const same = weight === lastWeight;
       lastWeight = weight;
       if (same || weight === null) return reps;
-      const w = weightNumber(weight);
+      const w = weightNumber(weight, unit);
       return `${type === 'bodyweight' ? '+' : ''}${w} × ${reps}`;
     })
     .join(' · ');
 }
 
-/** "Mié 9 dic", in local time. */
+/** "Mié 9 dic" / "Wed, Dec 9", in local time. */
 export function sessionDateLabel(iso: string): string {
   const d = new Date(iso);
   return t('stats.sessionDate', {
@@ -259,13 +275,18 @@ export function chartPath(points: ChartPoint[]): string {
 }
 
 /** The chart's screen-reader summary: first and last values, and how many sessions. */
-export function chartA11y(type: ExerciseType, metric: StatsMetric, points: SessionPoint[]): string {
+export function chartA11y(
+  type: ExerciseType,
+  metric: StatsMetric,
+  points: SessionPoint[],
+  unit: WeightUnit,
+): string {
   if (points.length === 0) return t('stats.chartEmpty');
-  const last = metricValueText(type, metric, points[points.length - 1].value);
+  const last = metricValueText(type, metric, points[points.length - 1].value, unit);
   if (points.length === 1) return t('stats.chartOneA11y', { last });
   return t('stats.chartA11y', {
     count: points.length,
-    first: metricValueText(type, metric, points[0].value),
+    first: metricValueText(type, metric, points[0].value, unit),
     last,
   });
 }

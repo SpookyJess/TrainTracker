@@ -4,7 +4,7 @@ import { getExerciseDetail, getExerciseStatsView, type AppDatabase } from '../..
 import { useServiceQuery } from './useServiceQuery';
 
 /**
- * Statistics of one exercise, with its name and the moment they were computed (the end of the
+ * Statistics of one exercise, with its names (shown per language) and the moment they were computed (the end of the
  * 8-week window). `data` is null when the exercise does not exist. Recomputed on every focus,
  * so corrections to past sessions show at once.
  */
@@ -15,7 +15,7 @@ export function useExerciseStats(id: number) {
       if (!detail) return null;
       const now = new Date().toISOString();
       const view = await getExerciseStatsView(db, id, () => now);
-      return { name: detail.nameEs, view, now };
+      return { names: { nameEs: detail.nameEs, nameEn: detail.nameEn }, view, now };
     },
     [id],
   );
