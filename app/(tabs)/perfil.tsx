@@ -1,6 +1,5 @@
-import { PlaceholderScreen } from '../../src/ui/screens/PlaceholderScreen';
-import { t } from '../../src/ui/strings';
+import { ProfileScreen } from '../../src/ui/screens/ProfileScreen';
 
 export default function PerfilScreen() {
-  return <PlaceholderScreen title={t('tabs.profile')} />;
+  return <ProfileScreen />;
 }

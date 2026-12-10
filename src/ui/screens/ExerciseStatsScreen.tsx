@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import type { ExerciseStatsView } from '../../services';
-import { Icon, Screen, SectionLabel, Text } from '../components';
+import { Icon, Screen, SectionLabel, Segmented, Text } from '../components';
 import { selectionHaptic } from '../haptics';
 import { useExerciseStats } from '../hooks/useExerciseStats';
 import {
@@ -101,6 +101,7 @@ function StatsBody({ view, now }: { view: ExerciseStatsView; now: string }) {
         <Segmented
           options={metrics.map((m) => ({ value: m, label: metricShortLabel(m) }))}
           value={metric}
+          accessibilityLabel={t('stats.metrics')}
           onChange={(m) => {
             selectionHaptic();
             setChosen(m);
@@ -231,65 +232,5 @@ function StatsBody({ view, now }: { view: ExerciseStatsView; now: string }) {
         </View>
       ) : null}
     </>
-  );
-}
-
-function Segmented<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  const { colors, radius, font } = useTheme();
-  return (
-    <View
-      accessibilityRole="tablist"
-      accessibilityLabel={t('stats.metrics')}
-      style={{
-        flexDirection: 'row',
-        padding: 4,
-        gap: 4,
-        borderRadius: radius.button,
-        borderCurve: 'continuous',
-        backgroundColor: colors.surface2,
-      }}
-    >
-      {options.map((o) => {
-        const selected = o.value === value;
-        return (
-          <Pressable
-            key={o.value}
-            accessibilityRole="tab"
-            accessibilityLabel={o.label}
-            accessibilityState={{ selected }}
-            onPress={() => {
-              if (!selected) onChange(o.value);
-            }}
-            style={{
-              flex: 1,
-              minHeight: 44,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: radius.button - 3,
-              borderCurve: 'continuous',
-              backgroundColor: selected ? colors.surface : 'transparent',
-            }}
-          >
-            <Text
-              muted={!selected}
-              style={{
-                fontSize: font.size.body - 1,
-                fontFamily: selected ? font.family.bold : font.family.semibold,
-              }}
-            >
-              {o.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
   );
 }

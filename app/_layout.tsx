@@ -53,6 +53,7 @@ function Root() {
             <Stack.Screen name="entreno" />
             <Stack.Screen name="sesion/[id]" />
             <Stack.Screen name="estadisticas/[id]" />
+            <Stack.Screen name="records" />
           </Stack>
           {/* Above every screen, so a record found on Terminar still shows on Inicio. */}
           <ToastHost />

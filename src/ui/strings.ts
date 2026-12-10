@@ -8,7 +8,6 @@ export const es = {
   'tabs.profile': 'Perfil',
   'app.loading': 'Cargando…',
   'app.startupError': 'No se pudo abrir la base de datos',
-  'common.comingSoon': 'Próximamente.',
   'common.cancel': 'Cancelar',
   'common.back': 'Volver',
   'common.error': 'Algo ha fallado',
@@ -163,6 +162,7 @@ export const es = {
 
   // Unidades. {n} ya viene formateado ("62,5").
   'unit.kg': '{n} kg',
+  'unit.lb': '{n} lb',
   'unit.reps': '{n} reps',
   'unit.seconds': '{n} s',
   'unit.minSec': '{clock} min',
@@ -292,6 +292,66 @@ export const es = {
   'session.empty': 'Esta sesión no tiene ejercicios.',
   'session.menuRemove': 'Quitar de la sesión',
   'session.markDone': 'Marcar como hecho',
+
+  // Perfil.
+  'profile.title': 'Perfil',
+  'profile.body': 'Tus datos',
+  'profile.weight': 'Peso',
+  'profile.height': 'Altura',
+  'profile.lessWeight': 'Restar peso corporal',
+  'profile.moreWeight': 'Sumar peso corporal',
+  'profile.lessHeight': 'Restar altura',
+  'profile.moreHeight': 'Sumar altura',
+  'profile.noValue': '–',
+  'profile.cm': '{n} cm',
+  'profile.bmi': 'IMC {value} · {category}',
+  'profile.bmiEmpty': 'Añade peso y altura',
+  'profile.bmiUnderweight': 'Bajo peso',
+  'profile.bmiNormal': 'Normal',
+  'profile.bmiOverweight': 'Sobrepeso',
+  'profile.bmiObese': 'Obesidad',
+  'profile.exercises': 'Ejercicios',
+  'profile.records': 'Récords',
+  'profile.settings': 'Ajustes',
+  'profile.units': 'Unidades',
+  'profile.weightStep': 'Salto de peso',
+  'profile.weightStepSheet': 'Salto de los botones − y +',
+  'profile.language': 'Idioma',
+  'profile.languageSystem': 'Sistema',
+  'profile.languageEs': 'Español',
+  'profile.languageEn': 'English',
+  'profile.backup': 'Copia de seguridad',
+  'profile.export': 'Exportar datos',
+  'profile.import': 'Importar datos',
+  'profile.rowValue': '{title}: {value}',
+
+  // Copia de seguridad.
+  'backup.importTitle': '¿Importar la copia?',
+  'backup.importBody': 'Esto reemplaza todos tus datos.',
+  'backup.importActiveWorkout': 'Tienes un entreno en curso: también se reemplaza.',
+  'backup.importConfirm': 'Importar',
+  'backup.imported': 'Datos importados',
+  'backup.exportError': 'No se pudo exportar',
+  'backup.importError': 'No se pudo importar',
+  'backup.untouched': 'Tus datos no se han tocado.',
+  'backup.error.invalid_json': 'El archivo no es una copia de seguridad: no es un JSON válido.',
+  'backup.error.wrong_app': 'Este archivo no es una copia de seguridad de TrainTracker.',
+  'backup.error.future_version':
+    'La copia es de una versión más nueva de la app. Actualiza la app para importarla.',
+  'backup.error.invalid_data': 'La copia está dañada o incompleta.',
+  'backup.error.read_failed': 'No se pudo leer el archivo.',
+  'backup.error.share_unavailable': 'Este dispositivo no permite compartir archivos.',
+  'backup.error.unknown': 'Algo ha fallado. Inténtalo de nuevo.',
+
+  // Récords.
+  'records.title': 'Récords',
+  'records.search': 'Buscar ejercicio',
+  'records.date': '{day} {month} {year}',
+  'records.rowA11y': '{name}: {record}, {date}',
+  'records.emptyTitle': 'Aún no hay récords',
+  'records.emptyBody':
+    'Completa series en un entreno y aquí verás tu mejor serie de cada ejercicio.',
+  'records.noMatch': 'Ningún récord coincide con «{query}».',
 } as const;
 
 export type StringKey = keyof typeof es;

@@ -6,6 +6,7 @@ export { Icon, type IconName, type IconProps } from './Icon';
 export { ListRow, type ListRowProps } from './ListRow';
 export { Screen, type ScreenProps } from './Screen';
 export { SectionLabel, type SectionLabelProps } from './SectionLabel';
+export { Segmented, type SegmentedProps } from './Segmented';
 export { Stepper, type StepperProps } from './Stepper';
 export { Text, type TextProps, type TextVariant } from './Text';
 export { OptionSheet, type OptionSheetProps, type SheetOption } from './OptionSheet';
