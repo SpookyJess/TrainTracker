@@ -8,9 +8,13 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.spookyjess.traintracker",
+      "infoPlist": {}
     },
     "android": {
+      "package": "com.spookyjess.traintracker",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -29,6 +33,16 @@
       "expo-image",
       "expo-sharing",
       "expo-localization"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ebb5e896-5892-454a-a6c0-ffdf0f524fb3"
+      }
+    }
   }
 }
