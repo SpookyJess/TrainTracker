@@ -158,8 +158,18 @@ export function useWorkout() {
     [db, write],
   );
 
-  /** Finishes the workout (after every queued write). Throws on failure. */
-  const finish = useCallback(() => enqueue(() => finishActiveWorkout(db)), [db]);
+  /**
+   * Terminar, once confirmed: marks every set of `workoutExerciseId` done (when given), then
+   * finishes the workout, after every queued write. Throws on failure.
+   */
+  const finish = useCallback(
+    (workoutExerciseId: number | null) =>
+      enqueue(async () => {
+        if (workoutExerciseId !== null) await completeExerciseSets(db, workoutExerciseId);
+        return finishActiveWorkout(db);
+      }),
+    [db],
+  );
   /** Deletes the workout in progress. Throws on failure. */
   const discard = useCallback(() => enqueue(() => discardActiveWorkout(db)), [db]);
 

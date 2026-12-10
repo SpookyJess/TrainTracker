@@ -205,9 +205,7 @@ export const es = {
   'workout.deleteSet': 'Borrar serie',
   'workout.finishTitle': '¿Terminar el entreno?',
   'workout.finishBody': '{done} de {total} series completadas.',
-  'workout.discardTitle': '¿Descartar el entreno?',
-  'workout.discardBody': 'No has completado ninguna serie. Se borrará sin guardarse.',
-  'workout.discard': 'Descartar',
+  'workout.discardWorkout': 'Descartar entreno',
 } as const;
 
 export type StringKey = keyof typeof es;

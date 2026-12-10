@@ -1,16 +1,10 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View, type AlertButton } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type {
-  SetAdjustment,
-  SetKind,
-  SetView,
-  WorkoutExerciseView,
-  WorkoutView,
-} from '../../services';
+import type { SetAdjustment, SetKind, SetView, WorkoutExerciseView } from '../../services';
 import {
   Button,
   Card,
@@ -34,6 +28,7 @@ import {
   currentExerciseId,
   editingSetId,
   exerciseAfterNext,
+  finishSummary,
   formatClock,
   isLastPending,
   nextSubtitle,
@@ -139,52 +134,35 @@ export function WorkoutScreen() {
     }
   };
 
-  const confirmFinish = (v: WorkoutView) => {
-    const dismiss = { cancelable: true, onDismiss: release };
-    if (v.completedSets === 0) {
-      Alert.alert(
-        t('workout.discardTitle'),
-        t('workout.discardBody'),
-        [
-          { text: t('common.cancel'), style: 'cancel', onPress: release },
-          {
-            text: t('workout.discard'),
-            style: 'destructive',
-            onPress: () => closeWorkout(workout.discard),
-          },
-        ],
-        dismiss,
-      );
-      return;
-    }
-    Alert.alert(
-      t('workout.finishTitle'),
-      t('workout.finishBody', { done: v.completedSets, total: v.totalSets }),
-      [
-        { text: t('common.cancel'), style: 'cancel', onPress: release },
-        { text: t('workout.finish'), onPress: () => closeWorkout(workout.finish) },
-      ],
-      dismiss,
-    );
-  };
-
   /**
-   * Terminar (header, or the card's button on the last exercise): the current exercise's sets
-   * are marked done, then the usual confirm. Guarded so it cannot run twice.
+   * Terminar (header, or "Terminar entreno" on the last exercise). Nothing is written until the
+   * user picks an option: Terminar completes the current exercise's sets and finishes,
+   * Descartar entreno deletes the workout, Cancelar changes nothing. Guarded so it cannot run
+   * twice.
    */
-  const startFinish = async () => {
+  const startFinish = () => {
     if (finishing.current) return;
     finishing.current = true;
-    let after: WorkoutView = view;
-    if (current) {
-      const result = workout.completeExercise(current.workoutExerciseId);
-      if (!(await result.saved)) {
-        release(); // The failure is already reported.
-        return;
-      }
-      if (result.view) after = result.view;
+    const currentWeId = current?.workoutExerciseId ?? null;
+    const { done, total, canDiscard } = finishSummary(view, currentWeId);
+    const buttons: AlertButton[] = [
+      { text: t('common.cancel'), style: 'cancel', onPress: release },
+    ];
+    if (canDiscard) {
+      buttons.push({
+        text: t('workout.discardWorkout'),
+        style: 'destructive',
+        onPress: () => closeWorkout(workout.discard),
+      });
     }
-    confirmFinish(after);
+    buttons.push({
+      text: t('workout.finish'),
+      onPress: () => closeWorkout(() => workout.finish(currentWeId)),
+    });
+    Alert.alert(t('workout.finishTitle'), t('workout.finishBody', { done, total }), buttons, {
+      cancelable: true,
+      onDismiss: release,
+    });
   };
 
   const confirmRemove = (exercise: WorkoutExerciseView) => {

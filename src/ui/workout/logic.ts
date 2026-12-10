@@ -177,6 +177,23 @@ export function isLastPending(exercises: WorkoutExerciseView[], weId: number): b
 }
 
 /**
+ * What the Terminar dialog shows. Counts are as if the current exercise were already done
+ * (confirming completes it). Discarding is offered while no other exercise has a completed
+ * set, so a workout opened by mistake can still be thrown away.
+ */
+export function finishSummary(
+  view: WorkoutView,
+  currentId: number | null,
+): { done: number; total: number; canDiscard: boolean } {
+  const current = view.exercises.find((e) => e.workoutExerciseId === currentId);
+  const pending = current ? current.sets.filter((s) => !s.completed).length : 0;
+  const canDiscard = !view.exercises.some(
+    (e) => e.workoutExerciseId !== currentId && e.sets.some((s) => s.completed),
+  );
+  return { done: view.completedSets + pending, total: view.totalSets, canDiscard };
+}
+
+/**
  * Which exercise to show after "Siguiente ejercicio" on `weId` (`exercises` already include
  * its sets marked done):
  * - in a superset, the next member per the superset order while the block has sets left;

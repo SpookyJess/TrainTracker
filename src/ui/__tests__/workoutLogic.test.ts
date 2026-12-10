@@ -5,6 +5,7 @@ import {
   elapsedSeconds,
   exerciseAfterNext,
   exerciseSubtitle,
+  finishSummary,
   formatClock,
   formatWeight,
   nextSubtitle,
@@ -199,6 +200,16 @@ describe('workout screen logic', () => {
     expect(isLastPending([list[0], list[1]], 2)).toBe(true);
     // a reopened, finished exercise while everything else is done
     expect(isLastPending([list[0], ex(2, [set(true)])], 1)).toBe(true);
+  });
+
+  it('summarises Terminar as if the current exercise were done', () => {
+    const v = view([ex(1, [set(true), set()]), ex(2, [set(), set()]), ex(3, [set()])]);
+    v.completedSets = 1;
+    expect(finishSummary(v, 2)).toEqual({ done: 3, total: 5, canDiscard: false });
+    expect(finishSummary(v, 1)).toEqual({ done: 2, total: 5, canDiscard: true });
+    expect(finishSummary(v, null)).toEqual({ done: 1, total: 5, canDiscard: false });
+    const fresh = view([ex(1, [set()]), ex(2, [set()])]);
+    expect(finishSummary(fresh, 1)).toEqual({ done: 1, total: 2, canDiscard: true });
   });
 
   it('applies optimistic "Siguiente ejercicio": only that exercise, keeping earlier times', () => {
