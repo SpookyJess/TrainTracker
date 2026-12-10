@@ -7,6 +7,7 @@ import type { WeightUnit } from '../../services';
 import type { BackupFailure } from '../../services/backupFiles';
 import type { LanguageSetting } from '../../services/settings';
 import { formatDecimal, formatFixed, weightText } from '../format';
+import { typedWeightToKg, type NumberInputRules } from '../numberInput';
 import { t, type StringKey } from '../strings';
 
 export { KG_PER_LB };
@@ -43,6 +44,29 @@ export function stepHeight(current: number | null, dir: 1 | -1): number {
   if (current === null) return HEIGHT_CM.start;
   const next = dir > 0 ? Math.floor(current + EPS) + 1 : Math.ceil(current - EPS) - 1;
   return Math.min(HEIGHT_CM.max, Math.max(HEIGHT_CM.min, next));
+}
+
+/** The body weight typed in the display unit: one decimal, as shown, within the limits. */
+export function bodyWeightInputRules(unit: WeightUnit): NumberInputRules {
+  const toUnit = (kg: number) => (unit === 'lb' ? kgToLb(kg) : kg);
+  return {
+    min: Math.floor(toUnit(BODY_WEIGHT_KG.min) * 10) / 10,
+    max: Math.ceil(toUnit(BODY_WEIGHT_KG.max) * 10) / 10,
+    decimals: 1,
+  };
+}
+
+/** The height typed: whole cm within the limits. */
+export const HEIGHT_INPUT_RULES: NumberInputRules = {
+  min: HEIGHT_CM.min,
+  max: HEIGHT_CM.max,
+  decimals: 0,
+};
+
+/** A body weight typed in the display unit, in kg for storing, clamped to the limits. */
+export function typedBodyWeight(value: number, unit: WeightUnit): number {
+  const kg = typedWeightToKg(value, unit);
+  return Math.min(BODY_WEIGHT_KG.max, Math.max(BODY_WEIGHT_KG.min, kg));
 }
 
 /** "72,5 kg", "160 lb" or "–". */

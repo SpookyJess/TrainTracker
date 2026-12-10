@@ -11,11 +11,21 @@ import {
   sameStep,
   stepBodyWeight,
   stepHeight,
+  typedBodyWeight,
   weightStepLabel,
   weightStepOptions,
 } from '../profile/logic';
 
 describe('profile logic', () => {
+  it('stores a typed body weight in kg, clamped to the limits', () => {
+    expect(typedBodyWeight(72.5, 'kg')).toBe(72.5);
+    expect(typedBodyWeight(5, 'kg')).toBe(20);
+    expect(typedBodyWeight(900, 'kg')).toBe(300);
+    // 160 lb typed shows back as 160 lb
+    expect(bodyWeightText(typedBodyWeight(160, 'lb'), 'lb')).toBe('160 lb');
+    expect(typedBodyWeight(10, 'lb')).toBe(20);
+  });
+
   it('steps the body weight by 0,5 kg on the grid, starting at 70', () => {
     expect(stepBodyWeight(null, 1, 'kg')).toBe(70);
     expect(stepBodyWeight(null, -1, 'kg')).toBe(70);
