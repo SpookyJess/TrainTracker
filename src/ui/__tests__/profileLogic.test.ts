@@ -1,5 +1,6 @@
 import { LB_STEP_KG } from '../../services/settings';
 import {
+  BAR_RULES,
   backupErrorMessage,
   bmiText,
   bodyWeightText,
@@ -9,8 +10,10 @@ import {
   languageLabel,
   recordDateLabel,
   sameStep,
+  stepBar,
   stepBodyWeight,
   stepHeight,
+  togglePlate,
   typedBodyWeight,
   weightStepLabel,
   weightStepOptions,
@@ -60,12 +63,12 @@ describe('profile logic', () => {
     expect(bodyWeightText(null, 'kg')).toBe('–');
     expect(heightText(178)).toBe('178 cm');
     expect(heightText(null)).toBe('–');
-    expect(bmiText(72.5, 178)).toBe('IMC 22,9 · Normal');
-    expect(bmiText(50, 180)).toBe('IMC 15,4 · Bajo peso');
-    expect(bmiText(90, 178)).toBe('IMC 28,4 · Sobrepeso');
-    expect(bmiText(110, 175)).toBe('IMC 35,9 · Obesidad');
+    expect(bmiText(72.5, 178)).toBe('IMC 22,9: Normal');
+    expect(bmiText(50, 180)).toBe('IMC 15,4: Bajo peso');
+    expect(bmiText(90, 178)).toBe('IMC 28,4: Sobrepeso');
+    expect(bmiText(110, 175)).toBe('IMC 35,9: Obesidad');
     // 24,98 shows as 25,0: the category follows the shown value.
-    expect(bmiText(80.94, 180)).toBe('IMC 25,0 · Sobrepeso');
+    expect(bmiText(80.94, 180)).toBe('IMC 25,0: Sobrepeso');
     expect(bmiText(null, 178)).toBe('Añade peso y altura');
     expect(bmiText(72.5, null)).toBe('Añade peso y altura');
   });
@@ -114,5 +117,24 @@ describe('profile logic', () => {
 
   it('dates a record by its local day', () => {
     expect(recordDateLabel(new Date(2026, 11, 9, 23, 30).toISOString())).toBe('9 dic 2026');
+  });
+});
+
+describe('Mi gimnasio', () => {
+  it('toggles a plate size in or out of the list', () => {
+    expect(togglePlate([25, 20, 10], 15)).toEqual([25, 20, 10, 15]);
+    expect(togglePlate([25, 20, 10], 20)).toEqual([25, 10]);
+    expect(togglePlate([], 1.25)).toEqual([1.25]);
+  });
+
+  it('steps the bar on its grid, within limits', () => {
+    expect(stepBar(20, 1, 'kg')).toBe(22.5);
+    expect(stepBar(20, -1, 'kg')).toBe(17.5);
+    expect(stepBar(7, 1, 'kg')).toBe(7.5);
+    expect(stepBar(7, -1, 'kg')).toBe(5);
+    expect(stepBar(BAR_RULES.kg.min, -1, 'kg')).toBe(BAR_RULES.kg.min);
+    expect(stepBar(BAR_RULES.kg.max, 1, 'kg')).toBe(BAR_RULES.kg.max);
+    expect(stepBar(45, 1, 'lb')).toBe(50);
+    expect(stepBar(33, -1, 'lb')).toBe(30);
   });
 });

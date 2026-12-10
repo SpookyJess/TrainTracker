@@ -1,110 +1,98 @@
 import { Pressable, View } from 'react-native';
 
-import { Text } from '../components';
+import { Icon, Text } from '../components';
 import { t } from '../strings';
 import { useTheme } from '../theme';
 
-/** Column widths of the set table (grid: 44 | 1fr | 64 | 52, gap 6). */
-export const SET_COLUMNS = { label: 44, kg: 64, reps: 52, gap: 6 } as const;
-/** Width of the single value column of timed and cardio exercises (kg + gap + reps). */
-export const SINGLE_VALUE_WIDTH = SET_COLUMNS.kg + SET_COLUMNS.gap + SET_COLUMNS.reps;
-
 export interface SetRowProps {
-  /** "C", "D" or the set number. */
+  /** "C", "D" or the set number, as setLabels gives it (for the screen reader). */
   label: string;
+  /** What the row shows on the left: "Serie 1", "Calent.", "Drop". */
+  name: string;
   warmup: boolean;
+  /** "Anterior", for the screen reader. */
   previous: string;
-  /** One value (time, minutes) or two (kg, reps). */
-  values: string[];
+  /** The set as written in the notebook: "82,5 kg × 8", "45 s". */
+  value: string;
   completed: boolean;
-  /** The set the steppers edit: lime outline. */
+  /** The set the steppers edit: sunk, with a rim in the exercise's color, and "Ahora". */
   editing: boolean;
+  /** The exercise's plate color, for the rim of the set being edited. */
+  accent: string;
   onSelect: () => void;
   onLongPress: () => void;
 }
 
 /**
- * One set: Serie | Anterior | kg | Reps. Tapping the row selects it for the steppers (lime
- * outline); long-pressing it opens the set-kind sheet. Done rows have the tint background.
+ * One notebook line: "Serie 3   82,5 kg × 8   Ahora". Tapping the row selects it for the
+ * steppers; long-pressing it opens the set-kind sheet. Done rows end in a check; pending rows
+ * read in muted figures.
  */
 export function SetRow({
   label,
+  name,
   warmup,
   previous,
-  values,
+  value,
   completed,
   editing,
+  accent,
   onSelect,
   onLongPress,
 }: SetRowProps) {
-  const { colors, radius, font } = useTheme();
-  const valueStyle = {
-    textAlign: 'center' as const,
-    fontSize: 18,
-    fontFamily: font.family.bold,
-  };
+  const { colors, radius, font, space } = useTheme();
   return (
-    <View
-      style={{
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('workout.setRow', { label, values: value, previous })}
+      accessibilityHint={t('workout.setRowHint')}
+      accessibilityState={{ selected: editing, checked: completed }}
+      onPress={onSelect}
+      onLongPress={onLongPress}
+      style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        gap: SET_COLUMNS.gap,
-        height: 48,
-        borderRadius: radius.button,
+        gap: space.sm,
+        minHeight: editing ? 48 : 44,
+        paddingHorizontal: space.md,
+        borderRadius: radius.row,
         borderCurve: 'continuous',
-        borderWidth: 2,
-        borderColor: editing ? colors.accent : 'transparent',
-        backgroundColor: completed ? colors.tint : 'transparent',
-      }}
+        backgroundColor: editing || pressed ? colors.sunk : 'transparent',
+        boxShadow: editing ? `inset 4px 0 0 ${accent}` : undefined,
+      })}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('workout.setRow', {
-          label,
-          values: values.join(' × '),
-          previous,
-        })}
-        accessibilityHint={t('workout.setRowHint')}
-        accessibilityState={{ selected: editing }}
-        onPress={onSelect}
-        onLongPress={onLongPress}
+      <Text
+        numberOfLines={1}
         style={{
-          flex: 1,
-          alignSelf: 'stretch',
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: SET_COLUMNS.gap,
+          width: 64,
+          color: colors.muted,
+          fontFamily: warmup ? font.family.medium : font.family.semibold,
         }}
       >
-        <Text
-          style={{
-            width: SET_COLUMNS.label - 2,
-            textAlign: 'center',
-            fontSize: 14,
-            fontFamily: font.family.bold,
-            color: warmup ? colors.muted : colors.text,
-          }}
-        >
-          {label}
+        {name}
+      </Text>
+      <Text
+        tabular
+        numberOfLines={1}
+        style={{
+          flex: 1,
+          fontSize: editing ? 26 : 22,
+          lineHeight: editing ? 30 : 26,
+          fontFamily: editing ? font.family.condBold : font.family.condSemibold,
+          color: completed || editing ? colors.ink : colors.muted,
+        }}
+      >
+        {value}
+      </Text>
+      {editing ? (
+        <Text style={{ fontSize: font.size.small, fontFamily: font.family.semibold }}>
+          {t('workout.now')}
         </Text>
-        <Text tabular muted numberOfLines={1} style={{ flex: 1, fontSize: 14 }}>
-          {previous}
-        </Text>
-        {values.length === 1 ? (
-          <Text tabular style={[valueStyle, { width: SINGLE_VALUE_WIDTH }]} numberOfLines={1}>
-            {values[0]}
-          </Text>
-        ) : (
-          <>
-            <Text tabular style={[valueStyle, { width: SET_COLUMNS.kg }]} numberOfLines={1}>
-              {values[0]}
-            </Text>
-            <Text tabular style={[valueStyle, { width: SET_COLUMNS.reps }]} numberOfLines={1}>
-              {values[1]}
-            </Text>
-          </>
-        )}
-      </Pressable>
-    </View>
+      ) : completed ? (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Icon name="check" color={colors.ink} size={20} strokeWidth={2.6} />
+        </View>
+      ) : null}
+    </Pressable>
   );
 }

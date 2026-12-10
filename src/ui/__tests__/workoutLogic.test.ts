@@ -13,6 +13,9 @@ import {
   setLabels,
   suggestionText,
   isLastPending,
+  lastTimeText,
+  setRowName,
+  setValueText,
   withExerciseCompleted,
   withSetAdjusted,
   withSetValues,
@@ -110,16 +113,48 @@ describe('workout screen logic', () => {
 
   it('builds the subtitles', () => {
     const bench = ex(1, [set(), set(true), set()]);
-    expect(exerciseSubtitle(bench)).toBe('Barra · Pecho · objetivo 8–12');
-    expect(nextSubtitle(bench)).toBe('3 × 8–12 · Barra · 1/3 hechas');
+    expect(exerciseSubtitle(bench)).toBe('Barra, pecho, objetivo 8–12');
+    expect(nextSubtitle(bench)).toBe('3 × 8–12, barra, 1/3 hechas');
     expect(nextSubtitle(ex(2, [set()], { supersetGroup: 1, equipment: null }))).toBe(
-      '1 × 8–12 · Superserie',
+      '1 × 8–12, superserie',
     );
     const free = ex(3, [set(), set()], {
       targets: { sets: null, repMin: null, repMax: null, durationS: null, restS: null },
       equipment: 'bodyweight',
     });
-    expect(nextSubtitle(free)).toBe('2 series · Peso corporal');
+    expect(nextSubtitle(free)).toBe('2 series, peso corporal');
+  });
+
+  it('writes notebook rows', () => {
+    expect(setRowName('1', 'normal')).toBe('Serie 1');
+    expect(setRowName('C', 'warmup')).toBe('Calent.');
+    expect(setRowName('D', 'drop')).toBe('Drop');
+    const s = { weightKg: 82.5, reps: 8, durationS: null };
+    expect(setValueText(s, 'weight_reps', 'kg')).toBe('82,5 kg × 8');
+    expect(setValueText({ ...s, weightKg: null }, 'weight_reps', 'kg')).toBe('– × 8');
+    expect(setValueText({ ...s, weightKg: 0, reps: 12 }, 'bodyweight', 'kg')).toBe('12 reps');
+    expect(setValueText({ ...s, weightKg: 10 }, 'bodyweight', 'kg')).toBe('+10 kg × 8');
+    expect(setValueText({ ...s, durationS: 45 }, 'time', 'kg')).toBe('45 s');
+    expect(setValueText({ ...s, durationS: 1200 }, 'cardio', 'kg')).toBe('20 min');
+  });
+
+  it('sums up the last session from the previous sets', () => {
+    const prev = (weightKg: number, reps: number, kind: 'normal' | 'warmup' = 'normal') => ({
+      kind,
+      weightKg,
+      reps,
+      durationS: null,
+      distanceM: null,
+    });
+    const bench = ex(1, [
+      set(false, { previous: prev(40, 10, 'warmup') }),
+      set(false, { previous: prev(80, 8) }),
+      set(false, { previous: prev(80, 8) }),
+      set(false, { previous: prev(80, 7) }),
+      set(),
+    ]);
+    expect(lastTimeText(bench, 'kg')).toBe('La última vez, 80 kg × 8, 8 y 7');
+    expect(lastTimeText(ex(2, [set(), set()]), 'kg')).toBeNull();
   });
 
   it('describes the suggestion', () => {
