@@ -86,6 +86,7 @@ export function OptionSheet({ visible, title, options, onClose }: OptionSheetPro
             backgroundColor: colors.surface,
             borderTopLeftRadius: radius.card,
             borderTopRightRadius: radius.card,
+            borderCurve: 'continuous',
             paddingTop: space.md,
             paddingHorizontal: space.lg,
             paddingBottom: insets.bottom + space.md,
@@ -94,7 +95,12 @@ export function OptionSheet({ visible, title, options, onClose }: OptionSheetPro
           }}
         >
           {content.title ? (
-            <Text variant="label" accessibilityRole="header" style={{ paddingVertical: space.sm }}>
+            <Text
+              variant="heading"
+              accessibilityRole="header"
+              numberOfLines={2}
+              style={{ paddingVertical: space.sm, paddingHorizontal: space.xs }}
+            >
               {content.title}
             </Text>
           ) : null}
@@ -117,8 +123,9 @@ export function OptionSheet({ visible, title, options, onClose }: OptionSheetPro
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   paddingHorizontal: space.md,
-                  borderRadius: radius.button,
-                  backgroundColor: pressed || o.selected ? colors.surface2 : 'transparent',
+                  borderRadius: radius.row,
+                  borderCurve: 'continuous',
+                  backgroundColor: pressed || o.selected ? colors.sunk : 'transparent',
                   opacity: o.disabled ? 0.4 : 1,
                 })}
               >
@@ -130,7 +137,9 @@ export function OptionSheet({ visible, title, options, onClose }: OptionSheetPro
                 >
                   {o.label}
                 </Text>
-                {o.selected ? <Icon name="check" color={colors.text} size={20} /> : null}
+                {o.selected ? (
+                  <Icon name="check" color={colors.ink} size={20} strokeWidth={2.6} />
+                ) : null}
               </Pressable>
             ))}
           </ScrollView>
@@ -143,12 +152,13 @@ export function OptionSheet({ visible, title, options, onClose }: OptionSheetPro
               justifyContent: 'center',
               marginTop: space.xs,
               borderRadius: radius.button,
-              borderWidth: 1,
-              borderColor: colors.border,
-              opacity: pressed ? 0.75 : 1,
+              borderCurve: 'continuous',
+              borderWidth: 1.5,
+              borderColor: colors.line,
+              backgroundColor: pressed ? colors.sunk : 'transparent',
             })}
           >
-            <Text style={{ fontSize: font.size.body, fontFamily: font.family.semibold }}>
+            <Text style={{ fontSize: font.size.bodyLarge, fontFamily: font.family.semibold }}>
               {t('common.cancel')}
             </Text>
           </Pressable>

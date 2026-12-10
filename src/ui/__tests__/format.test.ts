@@ -1,4 +1,16 @@
-import { dayKey, lastDoneLabel, longDate, muscleGroupsList, targetLabel, weekOf } from '../format';
+import {
+  dayKey,
+  familyLabel,
+  inlineText,
+  lastDoneLabel,
+  listText,
+  longDate,
+  metaText,
+  muscleGroupsList,
+  targetLabel,
+  weekOf,
+} from '../format';
+import { setLanguage } from '../i18n';
 import { equipmentLabel, muscleLabel, t, tCount } from '../strings';
 
 describe('ui format helpers', () => {
@@ -50,5 +62,25 @@ describe('ui format helpers', () => {
     expect(tCount('count.exercises', 1)).toBe('1 ejercicio');
     expect(tCount('count.exercises', 6)).toBe('6 ejercicios');
     expect(t('picker.addMany', { n: 2 })).toBe('Añadir 2 ejercicios');
+  });
+
+  it('joins meta details as a phrase, without middle dots', () => {
+    expect(metaText(['7 ejercicios', 'Hace 5 días'])).toBe('7 ejercicios, hace 5 días');
+    expect(metaText(['Barra', 'Pecho', null, 'objetivo 8–12'])).toBe('Barra, pecho, objetivo 8–12');
+    expect(metaText(['3 × 8–12', 'EZ bar'])).toBe('3 × 8–12, EZ bar');
+    expect(inlineText('1RM')).toBe('1RM');
+    expect(inlineText('')).toBe('');
+  });
+
+  it('lists items as in a sentence', () => {
+    expect(listText([])).toBe('');
+    expect(listText(['8'])).toBe('8');
+    expect(listText(['8', '7'])).toBe('8 y 7');
+    expect(listText(['25', '5', '1,25'])).toBe('25, 5 y 1,25');
+    setLanguage('en');
+    expect(listText(['8', '8', '7'])).toBe('8, 8 and 7');
+    expect(familyLabel('pull')).toBe('pull');
+    setLanguage('es');
+    expect(familyLabel('pull')).toBe('tirón');
   });
 });

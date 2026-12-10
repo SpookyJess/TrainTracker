@@ -6,8 +6,10 @@ import { EditableNumber, type EditableNumberHandle, type NumberEntry } from './E
 import { Text } from './Text';
 
 export interface StepperProps {
-  /** The value between the buttons; omit it to show only − and + (value shown elsewhere). */
+  /** The value between the buttons ("82,5"); omit it to show only − and +. */
   value?: number | string;
+  /** Unit shown beside the value, smaller and muted ("kg", "reps"). */
+  unit?: string;
   onDecrement: () => void;
   onIncrement: () => void;
   /** Accessibility labels, e.g. "Menos series". */
@@ -20,15 +22,22 @@ export interface StepperProps {
   /** Disable a side (e.g. at a minimum). */
   decrementDisabled?: boolean;
   incrementDisabled?: boolean;
+  /**
+   * large (default): a full-width row with 64×56 buttons and a 48 px value. compact: 44 px
+   * buttons and a 22 px value, for rows that share their line.
+   */
+  size?: 'large' | 'compact';
   style?: StyleProp<ViewStyle>;
 }
 
 /**
- * − value + on a surface2 track; 44 px buttons and a tabular value (optional). With `entry`,
- * tapping the value opens a numeric field in place; − and + save what was typed first.
+ * − value + in one row: sunk buttons on either side and the value in condensed tabular figures,
+ * with its unit beside it. With `entry`, tapping the value opens a numeric field in place; − and
+ * + save what was typed first.
  */
 export function Stepper({
   value,
+  unit,
   onDecrement,
   onIncrement,
   decrementLabel,
@@ -37,21 +46,23 @@ export function Stepper({
   entry,
   decrementDisabled,
   incrementDisabled,
+  size = 'large',
   style,
 }: StepperProps) {
-  const { colors, radius, font, minTouch } = useTheme();
+  const { colors, radius, font, space, minTouch } = useTheme();
+  const large = size === 'large';
   const field = useRef<EditableNumberHandle>(null);
   const step = (onPress: () => void) => () => {
     field.current?.commit();
     onPress();
   };
-  const valueA11y =
-    value === undefined ? '' : valueLabel ? `${valueLabel}: ${value}` : String(value);
+  const shown = value === undefined ? '' : unit ? `${value} ${unit}` : String(value);
+  const valueA11y = value === undefined ? '' : valueLabel ? `${valueLabel}: ${shown}` : shown;
   const valueStyle = {
-    minWidth: 40,
     textAlign: 'center' as const,
-    fontSize: font.size.bodyLarge,
-    fontFamily: font.family.bold,
+    fontSize: large ? font.size.stepper : font.size.rowTitle,
+    lineHeight: large ? 52 : 26,
+    fontFamily: font.family.condBold,
   };
   const button = (sign: string, label: string, onPress: () => void, disabled?: boolean) => (
     <Pressable
@@ -61,43 +72,65 @@ export function Stepper({
       disabled={disabled}
       onPress={step(onPress)}
       style={({ pressed }) => ({
-        width: minTouch,
-        height: minTouch,
+        width: large ? 64 : minTouch,
+        height: large ? 56 : minTouch,
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: radius.button,
-        backgroundColor: pressed ? colors.border : colors.surface,
+        borderCurve: 'continuous',
+        backgroundColor: pressed ? colors.line : colors.sunk,
         opacity: disabled ? 0.4 : 1,
       })}
     >
-      <Text style={{ fontSize: font.size.symbol, fontFamily: font.family.semibold }}>{sign}</Text>
+      <Text
+        style={{
+          fontSize: large ? font.size.symbol : font.size.rowTitle,
+          lineHeight: large ? 32 : 26,
+          fontFamily: font.family.medium,
+        }}
+      >
+        {sign}
+      </Text>
     </Pressable>
   );
   return (
-    <View
-      style={[
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          backgroundColor: colors.surface2,
-          borderRadius: radius.button,
-        },
-        style,
-      ]}
-    >
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.sm }, style]}>
       {button('−', decrementLabel, onDecrement, decrementDisabled)}
-      {value === undefined ? null : entry ? (
-        <EditableNumber
-          ref={field}
-          text={String(value)}
-          accessibilityLabel={valueA11y}
-          entry={entry}
-          textStyle={valueStyle}
-        />
-      ) : (
-        <Text tabular accessibilityLabel={valueA11y} style={valueStyle}>
-          {value}
-        </Text>
+      {value === undefined ? null : (
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            justifyContent: 'center',
+            gap: 6,
+          }}
+        >
+          {entry ? (
+            <EditableNumber
+              ref={field}
+              text={String(value)}
+              accessibilityLabel={valueA11y}
+              entry={entry}
+              textStyle={valueStyle}
+              fieldHeight={large ? 56 : undefined}
+            />
+          ) : (
+            <Text tabular accessibilityLabel={valueA11y} style={valueStyle}>
+              {value}
+            </Text>
+          )}
+          {unit ? (
+            <Text
+              muted
+              importantForAccessibility="no"
+              accessibilityElementsHidden
+              style={{ fontSize: large ? font.size.bodyLarge : font.size.small }}
+            >
+              {unit}
+            </Text>
+          ) : null}
+        </View>
       )}
       {button('+', incrementLabel, onIncrement, incrementDisabled)}
     </View>

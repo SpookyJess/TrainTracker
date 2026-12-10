@@ -4,7 +4,6 @@ import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../theme';
-import { Icon } from './Icon';
 import { TAB_BAR_HEIGHT } from './TabBar';
 import { Text } from './Text';
 
@@ -64,7 +63,8 @@ export function ToastHost() {
 }
 
 /**
- * A short, non-blocking notice. Enters with a 200 ms fade and an 8 px rise (opacity only with
+ * A short, non-blocking notice on an iron block, led by the yellow record disc (the toast only
+ * announces records). Enters with a 200 ms fade and an 8 px rise (opacity only with
  * reduce motion on), fades out after 3 s. Announced to screen readers.
  */
 function ToastView({ id, message, overTabs }: { id: number; message: string; overTabs: boolean }) {
@@ -126,30 +126,34 @@ function ToastView({ id, message, overTabs }: { id: number; message: string; ove
           alignItems: 'center',
           gap: space.sm,
           maxWidth: '100%',
-          paddingVertical: 10,
-          paddingLeft: 10,
+          paddingVertical: space.md,
+          paddingLeft: space.md,
           paddingRight: space.lg,
-          borderRadius: radius.pill,
-          backgroundColor: colors.text,
+          borderRadius: radius.button,
+          borderCurve: 'continuous',
+          backgroundColor: colors.action,
           boxShadow: '0 4px 16px rgba(0, 0, 0, 0.18)',
         }}
       >
         <View
           style={{
-            width: 26,
-            height: 26,
+            width: 24,
+            height: 24,
             borderRadius: radius.pill,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: colors.accent,
+            borderWidth: 2.5,
+            borderColor: colors.onAction,
+            backgroundColor: colors.legs,
           }}
-        >
-          <Icon name="up" color={colors.onAccent} size={16} />
-        </View>
+        />
         <Text
           tabular
           numberOfLines={2}
-          style={{ flexShrink: 1, color: colors.bg, fontFamily: font.family.semibold }}
+          style={{
+            flexShrink: 1,
+            color: colors.onAction,
+            fontSize: font.size.bodyLarge,
+            fontFamily: font.family.semibold,
+          }}
         >
           {message}
         </Text>

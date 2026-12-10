@@ -20,11 +20,11 @@ const TAB_ICONS: Record<string, IconName> = {
 };
 
 /**
- * Bottom tab bar: surface background with a top border. The active tab has text-coloured icon
- * and bold label with a small lime dot under the label; the others are muted.
+ * Bottom tab bar: surface background with a top border. The active tab has an ink icon (a
+ * heavier stroke), a bold label and a 3 px ink bar on the top edge; the others are muted.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  const { colors, radius, space, font } = useTheme();
+  const { colors, space, font } = useTheme();
 
   return (
     <View
@@ -33,7 +33,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         styles.bar,
         {
           backgroundColor: colors.surface,
-          borderTopColor: colors.border,
+          borderTopColor: colors.line,
           paddingTop: SPACE.sm,
           paddingHorizontal: space.sm,
           paddingBottom: SPACE.sm + insets.bottom,
@@ -44,7 +44,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         const focused = index === state.index;
         const options = descriptors[route.key]?.options ?? {};
         const label = typeof options.title === 'string' ? options.title : route.name;
-        const tint = focused ? colors.text : colors.muted;
+        const tint = focused ? colors.ink : colors.muted;
 
         const onPress = () => {
           const event = emitter.emit({
@@ -66,7 +66,15 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             onLongPress={onLongPress}
             style={[styles.item, { gap: 3 }]}
           >
-            <Icon name={TAB_ICONS[route.name] ?? 'home'} color={tint} />
+            <View
+              style={[styles.activeEdge, { backgroundColor: focused ? colors.ink : 'transparent' }]}
+            />
+            <Icon
+              name={TAB_ICONS[route.name] ?? 'home'}
+              color={tint}
+              size={22}
+              strokeWidth={focused ? 2.4 : 2}
+            />
             <Text
               numberOfLines={1}
               style={{
@@ -77,15 +85,6 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             >
               {label}
             </Text>
-            <View
-              style={[
-                styles.dot,
-                {
-                  borderRadius: radius.pill,
-                  backgroundColor: focused ? colors.accent : 'transparent',
-                },
-              ]}
-            />
           </Pressable>
         );
       })}
@@ -104,8 +103,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dot: {
-    width: 5,
-    height: 5,
+  activeEdge: {
+    position: 'absolute',
+    // Flush with the bar's top border, above the top padding.
+    top: -SPACE.sm,
+    width: 28,
+    height: 3,
+    borderBottomLeftRadius: 3,
+    borderBottomRightRadius: 3,
   },
 });

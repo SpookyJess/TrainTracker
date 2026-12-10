@@ -7,10 +7,10 @@ export interface SectionLabelProps {
   style?: StyleProp<TextStyle>;
 }
 
-/** Uppercase 12 px muted section header. */
+/** Block heading in sentence case: "Esta semana", condensed 24/600 in ink. */
 export function SectionLabel({ children, style }: SectionLabelProps) {
   return (
-    <Text variant="label" accessibilityRole="header" style={style}>
+    <Text variant="heading" accessibilityRole="header" style={style}>
       {children}
     </Text>
   );

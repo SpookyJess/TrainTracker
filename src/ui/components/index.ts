@@ -1,3 +1,4 @@
+export { BackHeader, type BackHeaderProps } from './BackHeader';
 export { Button, type ButtonProps } from './Button';
 export { Card, type CardProps } from './Card';
 export { Chip, type ChipProps } from './Chip';
@@ -17,5 +18,6 @@ export { SectionLabel, type SectionLabelProps } from './SectionLabel';
 export { Segmented, type SegmentedProps } from './Segmented';
 export { Stepper, type StepperProps } from './Stepper';
 export { Text, type TextProps, type TextVariant } from './Text';
+export { RecordDisc, type RecordDiscProps } from './RecordDisc';
 export { OptionSheet, type OptionSheetProps, type SheetOption } from './OptionSheet';
 export { showToast, ToastHost, TOAST_MS } from './Toast';

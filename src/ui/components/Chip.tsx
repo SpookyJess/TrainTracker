@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../theme';
+import { Icon } from './Icon';
 import { Text } from './Text';
 
 export interface ChipProps {
@@ -8,44 +10,70 @@ export interface ChipProps {
   selected?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
+  /** Condensed tabular label, for chips that are a number (plate sizes). */
+  numeric?: boolean;
+  /** Shown before the label (e.g. a plate's color dot). */
+  leading?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }
 
-/** Pill. Selected: lime fill with onAccent text. Unselected: surface with border. Without onPress it is static. */
-export function Chip({ label, selected, onPress, accessibilityLabel, style }: ChipProps) {
-  const { colors, radius, font } = useTheme();
+/**
+ * Control chip, radius 10 (only discs are round). Selected: iron fill with a check. Unselected:
+ * surface with a line border. Without onPress it is static.
+ */
+export function Chip({
+  label,
+  selected,
+  onPress,
+  accessibilityLabel,
+  numeric,
+  leading,
+  style,
+}: ChipProps) {
+  const { colors, radius, font, minTouch } = useTheme();
   const base: ViewStyle = {
-    minHeight: 44,
+    minHeight: minTouch,
+    minWidth: minTouch,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
     paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: selected ? colors.accent : colors.border,
-    backgroundColor: selected ? colors.accent : colors.surface,
+    borderRadius: radius.row,
+    borderCurve: 'continuous',
+    borderWidth: 1.5,
+    borderColor: selected ? colors.action : colors.line,
+    backgroundColor: selected ? colors.action : colors.surface,
   };
-  const text = (
-    <Text
-      style={{
-        color: selected ? colors.onAccent : colors.text,
-        fontFamily: font.family.semibold,
-        fontSize: font.size.small,
-      }}
-    >
-      {label}
-    </Text>
+  const fg = selected ? colors.onAction : colors.ink;
+  const content = (
+    <>
+      {selected && onPress ? <Icon name="check" color={fg} size={14} strokeWidth={2.6} /> : null}
+      {leading}
+      <Text
+        tabular={numeric}
+        style={{
+          color: fg,
+          fontFamily: numeric ? font.family.condSemibold : font.family.semibold,
+          fontSize: numeric ? 18 : font.size.small,
+        }}
+      >
+        {label}
+      </Text>
+    </>
   );
   if (!onPress) {
-    return <View style={[base, style]}>{text}</View>;
+    return <View style={[base, style]}>{content}</View>;
   }
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={selected === undefined ? 'button' : 'checkbox'}
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ selected: !!selected }}
+      accessibilityState={selected === undefined ? undefined : { checked: !!selected }}
       onPress={onPress}
       style={({ pressed }) => [base, { opacity: pressed ? 0.75 : 1 }, style]}
     >
-      {text}
+      {content}
     </Pressable>
   );
 }

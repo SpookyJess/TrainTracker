@@ -29,8 +29,10 @@ const load = (rel) => import(pathToFileURL(path.join(root, rel)).href);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
-function svg(shapes, c, size) {
-  const paint = (p) => (p === 'ink' ? c.text : p === 'accent' ? c.accent : c.surface2);
+function svg(shapes, c, size, family) {
+  // Weights take the exercise's family plate color, as in ExerciseIcon (chrome when unknown).
+  const accent = family ? c[family] : c.chrome;
+  const paint = (p) => (p === 'ink' ? c.ink : p === 'accent' ? accent : c.sunk);
   const body = shapes
     .map((s) => {
       const fill = s.fill ? paint(s.fill) : 'none';
@@ -39,29 +41,35 @@ function svg(shapes, c, size) {
     })
     .join('');
   const inner = Math.round(size * 0.86);
-  return `<span class="tile" style="width:${size}px;height:${size}px;border-radius:${Math.round(size * 0.22)}px;background:${c.surface2}"><svg width="${inner}" height="${inner}" viewBox="0 0 48 48" stroke-linecap="round" stroke-linejoin="round">${body}</svg></span>`;
+  return `<span class="tile" style="width:${size}px;height:${size}px;border-radius:${size >= 48 ? 12 : 10}px;background:${c.sunk}"><svg width="${inner}" height="${inner}" viewBox="0 0 48 48" stroke-linecap="round" stroke-linejoin="round">${body}</svg></span>`;
 }
 
 function panel(items, c, name) {
   const rows = items
     .map(
-      ({ ex, shapes, pose }) =>
-        `<div class="row" style="background:${c.surface};border-color:${c.border}">${svg(shapes, c, 52)}<span class="txt"><span class="name" style="color:${c.text}">${esc(ex.nameEs)}</span><span class="sub" style="color:${c.muted}">#${ex.id} · ${esc(pose)}</span></span></div>`,
+      ({ ex, shapes, pose, family }) =>
+        `<div class="row" style="background:${c.surface};border-color:${c.line}">${svg(shapes, c, 52, family)}<span class="txt"><span class="name" style="color:${c.ink}">${esc(ex.nameEs)}</span><span class="sub" style="color:${c.muted}">#${ex.id}, ${esc(pose)}</span></span></div>`,
     )
     .join('');
-  return `<div class="panel" style="background:${c.bg};border-color:${c.border}"><div class="ptitle" style="color:${c.muted}">${name}</div><div class="grid">${rows}</div></div>`;
+  return `<div class="panel" style="background:${c.bg};border-color:${c.line}"><div class="ptitle" style="color:${c.muted}">${name}</div><div class="grid">${rows}</div></div>`;
 }
 
 async function main() {
   const { drawRecipe } = await load('src/ui/icons/vocabulary.ts');
   const { iconRecipe } = await load('src/ui/icons/exerciseIcons.ts');
   const { COLORS } = await load('src/ui/theme/tokens.ts');
+  const { groupFamily } = await load('src/domain/families.ts');
   const exercises = JSON.parse(
     fs.readFileSync(path.join(root, 'src/library/exercises.json'), 'utf8'),
   );
   const items = exercises.map((ex) => {
     const recipe = iconRecipe(ex);
-    return { ex, pose: recipe.pose, shapes: drawRecipe(recipe) };
+    return {
+      ex,
+      pose: recipe.pose,
+      shapes: drawRecipe(recipe),
+      family: groupFamily(ex.muscleGroup),
+    };
   });
   fs.mkdirSync(outDir, { recursive: true });
   const pages = Math.ceil(items.length / PER_PAGE);
@@ -70,7 +78,7 @@ async function main() {
     const first = slice[0].ex.id;
     const last = slice[slice.length - 1].ex.id;
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Iconos ${p + 1}/${pages}</title><style>
-body{margin:0;padding:20px;background:#fff;font-family:Inter,'Segoe UI',sans-serif}
+body{margin:0;padding:20px;background:#fff;font-family:Barlow,'Segoe UI',sans-serif}
 h1{margin:0 0 14px;font-size:20px;color:#111}
 .wrap{display:flex;gap:16px}
 .panel{flex:1;border:1px solid;border-radius:18px;padding:12px}
@@ -81,7 +89,7 @@ h1{margin:0 0 14px;font-size:20px;color:#111}
 .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub{font-size:11px}
-</style></head><body><h1>Iconos de ejercicio · ${first}–${last} (${p + 1}/${pages})</h1><div class="wrap">${panel(slice, COLORS.light, 'Claro')}${panel(slice, COLORS.dark, 'Oscuro')}</div></body></html>`;
+</style></head><body><h1>Iconos de ejercicio, ${first}–${last} (${p + 1}/${pages})</h1><div class="wrap">${panel(slice, COLORS.light, 'Claro')}${panel(slice, COLORS.dark, 'Oscuro')}</div></body></html>`;
     const base = `icons-${String(p + 1).padStart(2, '0')}`;
     const file = path.join(outDir, `${base}.html`);
     fs.writeFileSync(file, html);

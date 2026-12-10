@@ -17,7 +17,7 @@ export interface ExerciseImageProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Library image through expo-image; dumbbell on surface2 when the key is missing or unknown. */
+/** Library image through expo-image; dumbbell on sunk when the key is missing or unknown. */
 export function ExerciseImage({
   imageKey,
   size = 48,
@@ -33,7 +33,7 @@ export function ExerciseImage({
     width: size,
     height: size,
     borderRadius: radius,
-    backgroundColor: colors.surface2,
+    backgroundColor: colors.sunk,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

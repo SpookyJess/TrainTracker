@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { groupFamily } from '../../domain/families';
 import { iconRecipe, type IconSubject } from '../icons/exerciseIcons';
 import { drawRecipe, type Paint } from '../icons/vocabulary';
 import { useTheme } from '../theme';
@@ -15,24 +16,21 @@ export interface ExerciseIconProps {
 }
 
 /**
- * Pictogram of an exercise on a surface2 tile, for lists. Decorative: the exercise's name is
+ * Pictogram of an exercise on a sunk tile, for lists. The plates and weights take the color of
+ * the exercise's movement family (chrome when the group is unknown). Decorative: the exercise's name is
  * always next to it, so it is hidden from screen readers.
  */
 export function ExerciseIcon({ exercise, size = 52, style }: ExerciseIconProps) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   const { id, muscleGroup, type, equipment } = exercise;
   const shapes = useMemo(
     () => drawRecipe(iconRecipe({ id, muscleGroup, type, equipment })),
     [id, muscleGroup, type, equipment],
   );
+  const family = groupFamily(muscleGroup);
+  const accent = family ? colors[family] : colors.chrome;
   const paint = (p: Paint | undefined) =>
-    p === 'ink'
-      ? colors.text
-      : p === 'accent'
-        ? colors.accent
-        : p === 'tile'
-          ? colors.surface2
-          : 'none';
+    p === 'ink' ? colors.ink : p === 'accent' ? accent : p === 'tile' ? colors.sunk : 'none';
   const inner = Math.round(size * 0.86);
   return (
     <View
@@ -43,8 +41,9 @@ export function ExerciseIcon({ exercise, size = 52, style }: ExerciseIconProps) 
         {
           width: size,
           height: size,
-          borderRadius: Math.round(size * 0.22),
-          backgroundColor: colors.surface2,
+          borderRadius: size >= 48 ? radius.button : radius.row,
+          borderCurve: 'continuous',
+          backgroundColor: colors.sunk,
           alignItems: 'center',
           justifyContent: 'center',
         },

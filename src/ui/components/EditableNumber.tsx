@@ -39,6 +39,8 @@ export interface EditableNumberProps {
   entry: NumberEntry;
   /** Size and font of the value; the field uses the same. */
   textStyle?: StyleProp<TextStyle>;
+  /** Height of the field while typing (default 44); match it to a large value. */
+  fieldHeight?: number;
   style?: StyleProp<ViewStyle>;
   ref?: Ref<EditableNumberHandle>;
 }
@@ -60,6 +62,7 @@ export function EditableNumber({
   accessibilityLabel,
   entry,
   textStyle,
+  fieldHeight,
   style,
   ref,
 }: EditableNumberProps) {
@@ -120,7 +123,7 @@ export function EditableNumber({
     minHeight: minTouch,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.button,
+    borderRadius: radius.row,
   };
 
   if (draft !== null) {
@@ -137,24 +140,24 @@ export function EditableNumber({
           returnKeyType="done"
           maxLength={9}
           accessibilityLabel={accessibilityLabel}
-          cursorColor={colors.text}
+          cursorColor={colors.ink}
           selectionColor={colors.muted}
           style={[
-            { fontSize: font.size.bodyLarge, fontFamily: font.family.bold },
+            { fontSize: font.size.bodyLarge, fontFamily: font.family.condBold },
             textStyle,
             font.tabular,
             {
               minWidth: minTouch,
               flexShrink: 1,
-              height: minTouch,
+              height: fieldHeight ?? minTouch,
               paddingVertical: 0,
               paddingHorizontal: space.xs,
               textAlign: 'center',
-              color: colors.text,
+              color: colors.ink,
               backgroundColor: colors.surface,
               borderWidth: 2,
-              borderColor: colors.text,
-              borderRadius: radius.button,
+              borderColor: colors.ink,
+              borderRadius: radius.row,
             },
           ]}
         />
@@ -175,13 +178,13 @@ export function EditableNumber({
       onPress={begin}
       style={({ pressed }) => [
         shape,
-        { paddingHorizontal: space.xs, backgroundColor: pressed ? colors.border : 'transparent' },
+        { paddingHorizontal: space.xs, backgroundColor: pressed ? colors.sunk : 'transparent' },
         style,
       ]}
     >
       <Text
         tabular
-        style={[{ fontSize: font.size.bodyLarge, fontFamily: font.family.bold }, textStyle]}
+        style={[{ fontSize: font.size.bodyLarge, fontFamily: font.family.condBold }, textStyle]}
       >
         {text}
       </Text>

@@ -7,7 +7,7 @@ import { Text } from './Text';
 export interface ButtonProps {
   label: string;
   onPress: () => void;
-  /** primary: lime, 52 high. ghost: 1 px border, 48 high. */
+  /** primary: iron fill, 54 high. ghost (secondary): line border, 50 high. */
   variant?: 'primary' | 'ghost';
   /** Optional leading icon. */
   icon?: IconName;
@@ -28,7 +28,7 @@ export function Button({
 }: ButtonProps) {
   const { colors, radius, font } = useTheme();
   const primary = variant === 'primary';
-  const fg = primary ? colors.onAccent : colors.text;
+  const fg = primary ? colors.onAction : colors.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -39,22 +39,23 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         {
-          height: primary ? 52 : 48,
+          minHeight: primary ? 54 : 50,
           borderRadius: radius.button,
-          backgroundColor: primary ? colors.accent : 'transparent',
-          borderWidth: primary ? 0 : 1,
-          borderColor: colors.border,
-          opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
+          borderCurve: 'continuous',
+          backgroundColor: primary ? colors.action : pressed ? colors.sunk : 'transparent',
+          borderWidth: primary ? 0 : 1.5,
+          borderColor: colors.line,
+          opacity: disabled ? 0.4 : pressed && primary ? 0.85 : 1,
         },
         style,
       ]}
     >
       <View style={styles.row}>
-        {icon ? <Icon name={icon} color={fg} size={20} /> : null}
+        {icon ? <Icon name={icon} color={fg} size={18} strokeWidth={2.4} /> : null}
         <Text
           style={{
             color: fg,
-            fontSize: primary ? font.size.bodyLarge : font.size.body,
+            fontSize: primary ? 17 : font.size.bodyLarge,
             fontFamily: primary ? font.family.bold : font.family.semibold,
           }}
         >
@@ -67,5 +68,5 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });
