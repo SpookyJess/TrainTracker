@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrainTracker: log your gym workouts in a few taps</title>
+    <meta
+      name="description"
+      content="An app to log your gym workouts without typing. Routines, plans, streaks, records and stats. No accounts, no ads, everything on your phone."
+    />
+    <meta name="theme-color" content="#15191C" />
+    <meta property="og:title" content="TrainTracker" />
+    <meta
+      property="og:description"
+      content="Log your gym workouts in a few taps. No accounts, no ads, everything on your phone."
+    />
+    <meta property="og:image" content="https://spookyjess.github.io/TrainTracker/img/hero-en.png" />
+    <meta property="og:type" content="website" />
+    <link rel="alternate" hreflang="es" href="https://spookyjess.github.io/TrainTracker/" />
+    <link rel="alternate" hreflang="en" href="https://spookyjess.github.io/TrainTracker/en/" />
+    <link rel="icon" href="../img/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="../fonts/BarlowCondensed_700Bold.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <div class="wrap top__in">
+        <a class="brand" href="#" aria-label="TrainTracker, home">
+          <span class="brand__plates" aria-hidden="true"
+            ><i class="p-push"></i><i class="p-pull"></i><i class="p-legs"></i><i class="p-core"></i
+          ></span>
+          TrainTracker
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="#features">Features</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#contribute">Contribute</a>
+          <a class="nav__lang" href="../" hreflang="es" lang="es" aria-label="Ver en español">ES</a>
+          <a class="nav__cta" href="#download">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero__in">
+          <div class="hero__text">
+            <h1>Log your gym workouts in a few taps.</h1>
+            <p class="lead">
+              Open the app, tap <b>Start workout</b> and every exercise already has the weight and
+              reps from last time. If you repeat them, there's nothing else to do.
+            </p>
+            <div class="actions">
+              <a class="btn btn--primary" href="#download">Download for Android</a>
+              <a class="btn" href="https://github.com/SpookyJess/TrainTracker">View the code</a>
+            </div>
+            <p class="fine">Free and open source. No accounts, no ads and no internet needed.</p>
+          </div>
+          <div class="hero__phones">
+            <img
+              class="phone"
+              src="../img/en/inicio.png"
+              width="366"
+              height="812"
+              alt="Home: today is legs, the week at 3 of 4 days and a 4-week streak"
+            />
+            <img
+              class="phone phone--up"
+              src="../img/en/entreno.png"
+              width="366"
+              height="812"
+              alt="Workout in progress: barbell squat, 100 kg for 5, and the plates to load on each side"
+            />
+          </div>
+        </div>
+        <svg
+          class="bar"
+          viewBox="0 0 1200 120"
+          preserveAspectRatio="xMidYMid meet"
+          aria-hidden="true"
+        >
+          <rect x="0" y="54" width="1200" height="12" rx="6" fill="#7C878F" />
+          <rect x="268" y="40" width="22" height="40" rx="4" fill="#9AA4AC" />
+          <rect x="910" y="40" width="22" height="40" rx="4" fill="#9AA4AC" />
+          <g>
+            <rect x="292" y="4" width="34" height="112" rx="7" fill="#F0544E" />
+            <rect x="328" y="12" width="30" height="96" rx="7" fill="#5E8FEF" />
+            <rect x="360" y="22" width="26" height="76" rx="6" fill="#F2BF1F" />
+            <rect x="388" y="32" width="22" height="56" rx="6" fill="#3CB879" />
+          </g>
+          <g>
+            <rect x="874" y="4" width="34" height="112" rx="7" fill="#F0544E" />
+            <rect x="842" y="12" width="30" height="96" rx="7" fill="#5E8FEF" />
+            <rect x="814" y="22" width="26" height="76" rx="6" fill="#F2BF1F" />
+            <rect x="790" y="32" width="22" height="56" rx="6" fill="#3CB879" />
+          </g>
+        </svg>
+      </section>
+
+      <section id="features" class="feature">
+        <div class="wrap feature__in">
+          <img
+            class="phone"
+            src="../img/en/entreno.png"
+            width="366"
+            height="812"
+            loading="lazy"
+            alt="Workout screen with four squat sets already filled in"
+          />
+          <div class="feature__text">
+            <h2><span class="notch p-push" aria-hidden="true"></span>No typing between sets</h2>
+            <p>
+              Everything you need while you train is on one screen, and it works with your thumb.
+            </p>
+            <ul class="points">
+              <li>
+                <b>Sets filled in for you.</b> Your last numbers, or a suggestion to progress.
+              </li>
+              <li>
+                <b>Weight and reps with − / +.</b> For a big jump, tap the number and type it.
+              </li>
+              <li>
+                <b>Progressive overload.</b> It looks at your recent sessions and suggests more
+                weight, more reps or holding steady.
+              </li>
+              <li>
+                <b>Plates per side.</b> It tells you what to load on the bar with the plates your
+                gym has.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature feature--flip">
+        <div class="wrap feature__in">
+          <img
+            class="phone"
+            src="../img/en/inicio.png"
+            width="366"
+            height="812"
+            loading="lazy"
+            alt="Home with the Today: legs card and the Start workout, I did it and Not today buttons"
+          />
+          <div class="feature__text">
+            <h2><span class="notch p-pull" aria-hidden="true"></span>Know what's on today</h2>
+            <p>
+              Plan a routine or a sport for any day. When the day comes, Home shows it and you
+              confirm it with one tap.
+            </p>
+            <ul class="points">
+              <li><b>Start workout</b> opens the routine with everything ready.</li>
+              <li><b>I did it</b> if you trained without logging it.</li>
+              <li>
+                <b>Not today</b> if you can't make it. If you train later anyway, it still counts.
+              </li>
+            </ul>
+            <p>
+              You choose how many days a week you want to train, from 1 to 7, and your streak counts
+              the weeks you hit it.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature">
+        <div class="wrap feature__in">
+          <img
+            class="phone"
+            src="../img/en/historial.png"
+            width="366"
+            height="812"
+            loading="lazy"
+            alt="History with the week, month and year summary, the streak and the December calendar"
+          />
+          <div class="feature__text">
+            <h2><span class="notch p-legs" aria-hidden="true"></span>Padel counts too</h2>
+            <p>
+              If you skip the gym one day but play football or padel, or go boxing, log it in two
+              taps: the sport, then Save. It comes with 13 sports and you can add your own.
+            </p>
+            <p>
+              History brings it all together: days trained and time for the week, month and year,
+              your streak, and how much was gym and how much was other things. Tap any day on the
+              calendar to see what you did or plan what's next.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature feature--flip">
+        <div class="wrap feature__in">
+          <img
+            class="phone"
+            src="../img/en/estadisticas.png"
+            width="366"
+            height="812"
+            loading="lazy"
+            alt="Barbell curl stats: estimated 1RM of 47.3 kg, chart and recent sessions"
+          />
+          <div class="feature__text">
+            <h2><span class="notch p-core" aria-hidden="true"></span>See your progress</h2>
+            <p>
+              Every exercise has its own page with the estimated 1RM, max weight, volume and a chart
+              over time.
+            </p>
+            <p>
+              When you beat your best set, the app tells you. All your records are in one searchable
+              list.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="colors">
+        <div class="wrap">
+          <h2>One color for each movement</h2>
+          <p class="colors__lead">
+            The colors come from competition plates. Every exercise, routine and calendar day wears
+            the color of its family, so you can tell what you trained at a glance.
+          </p>
+          <ul class="families">
+            <li>
+              <span class="disc p-push"></span><b>Push</b><span>Chest, shoulders and triceps</span>
+            </li>
+            <li><span class="disc p-pull"></span><b>Pull</b><span>Back and biceps</span></li>
+            <li>
+              <span class="disc p-legs"></span><b>Legs</b><span>Quads, hamstrings and glutes</span>
+            </li>
+            <li><span class="disc p-core"></span><b>Core</b><span>Abs and cardio</span></li>
+          </ul>
+          <img
+            class="icons"
+            src="../img/icons.png"
+            width="1280"
+            height="200"
+            loading="lazy"
+            alt="Pictograms for 26 exercises, each in the color of its family"
+          />
+          <p class="note">
+            245 exercises with photos and instructions, each with its own pictogram.
+          </p>
+        </div>
+      </section>
+
+      <section id="privacy" class="privacy">
+        <div class="wrap">
+          <h2>Your data stays on your phone</h2>
+          <div class="privacy__grid">
+            <div>
+              <h3>No accounts</h3>
+              <p>Open the app and start. No sign-up and no passwords.</p>
+            </div>
+            <div>
+              <h3>No servers</h3>
+              <p>Everything is saved on your phone. It works offline, even in a basement gym.</p>
+            </div>
+            <div>
+              <h3>No ads</h3>
+              <p>No ads and no tracking. What you train is for your eyes only.</p>
+            </div>
+            <div>
+              <h3>With backups</h3>
+              <p>
+                Export everything to a file and keep it in Drive, iCloud or your email. Importing it
+                is just as easy.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="gallery" aria-labelledby="gal-title">
+        <div class="wrap">
+          <h2 id="gal-title">And there's more</h2>
+          <div class="gallery__grid">
+            <figure>
+              <img
+                class="phone"
+                src="../img/en/rutinas.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Routine list: Legs, Pull and Push"
+              />
+              <figcaption><b>Routines</b><span>Each in the color of its family.</span></figcaption>
+            </figure>
+            <figure>
+              <img
+                class="phone"
+                src="../img/en/editar-rutina.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Editing the Push routine"
+              />
+              <figcaption>
+                <b>Edit routine</b><span>Sets and rep ranges with − / +.</span>
+              </figcaption>
+            </figure>
+            <figure>
+              <img
+                class="phone"
+                src="../img/en/records.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Searchable list of records"
+              />
+              <figcaption><b>Records</b><span>Your best set for every exercise.</span></figcaption>
+            </figure>
+            <figure>
+              <img
+                class="phone"
+                src="../img/en/ficha-ejercicio.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Bench press page with photos and steps"
+              />
+              <figcaption>
+                <b>Exercise details</b><span>Photos, muscles and how to do it.</span>
+              </figcaption>
+            </figure>
+            <figure>
+              <img
+                class="phone"
+                src="../img/en/mi-gimnasio.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Available plates and bar weight"
+              />
+              <figcaption>
+                <b>My gym</b><span>Your plates and bar, to work out the load.</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="download" class="download">
+        <div class="wrap">
+          <div class="dl">
+            <div class="dl__text">
+              <h2>Try it on Android</h2>
+              <ol class="steps">
+                <li>Tap <b>Download the APK</b> on your phone. It's about 120 MB.</li>
+                <li>
+                  If Android warns that the file might be harmful, tap <b>Download anyway</b>. It
+                  says that about any app that doesn't come from Google Play.
+                </li>
+                <li>
+                  Open it and tap <b>Install</b>. If asked, allow installing apps from this source.
+                </li>
+              </ol>
+            </div>
+            <div class="dl__action">
+              <a
+                class="btn btn--primary btn--big"
+                href="https://github.com/SpookyJess/TrainTracker/releases/latest/download/TrainTracker.apk"
+                >Download the APK</a
+              >
+              <a class="dl__all" href="https://github.com/SpookyJess/TrainTracker/releases"
+                >All versions</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="contribute" class="contrib">
+        <div class="wrap contrib__in">
+          <div class="contrib__text">
+            <h2>Make it better</h2>
+            <p>
+              TrainTracker is open source: anyone can read the code, improve it and suggest changes.
+              And if you don't code, you still help by telling us what's missing or what doesn't
+              work.
+            </p>
+          </div>
+          <div class="contrib__ways">
+            <a
+              class="way"
+              href="https://github.com/SpookyJess/TrainTracker/issues/new?labels=enhancement&amp;title=Idea%3A%20"
+            >
+              <span class="way__notch p-legs" aria-hidden="true"></span>
+              <b>Suggest an idea</b>
+              <span>A missing exercise, a new feature or something you'd do differently.</span>
+            </a>
+            <a
+              class="way"
+              href="https://github.com/SpookyJess/TrainTracker/issues/new?labels=bug&amp;title=Bug%3A%20"
+            >
+              <span class="way__notch p-push" aria-hidden="true"></span>
+              <b>Report a bug</b>
+              <span>Tell us what happened and, if you can, add a screenshot.</span>
+            </a>
+            <a
+              class="way"
+              href="https://github.com/SpookyJess/TrainTracker/blob/develop/CONTRIBUTING.en.md"
+            >
+              <span class="way__notch p-pull" aria-hidden="true"></span>
+              <b>Improve the code</b>
+              <span>Fork the repo, make your change and open a pull request.</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot__grid">
+          <div class="foot__brand">
+            <a class="brand" href="#" aria-label="TrainTracker, back to top">
+              <span class="brand__plates" aria-hidden="true"
+                ><i class="p-push"></i><i class="p-pull"></i><i class="p-legs"></i
+                ><i class="p-core"></i
+              ></span>
+              TrainTracker
+            </a>
+            <p>Log your gym workouts in a few taps. Free, no ads and no accounts.</p>
+          </div>
+          <nav class="foot__col" aria-label="The app">
+            <h3>The app</h3>
+            <a href="#features">Features</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#download">Download</a>
+          </nav>
+          <nav class="foot__col" aria-label="Project">
+            <h3>Project</h3>
+            <a href="https://github.com/SpookyJess/TrainTracker">Code on GitHub</a>
+            <a href="https://github.com/SpookyJess/TrainTracker/releases">Releases</a>
+            <a href="https://github.com/SpookyJess/TrainTracker/blob/develop/LICENSE"
+              >MIT License</a
+            >
+          </nav>
+          <nav class="foot__col" aria-label="Contribute">
+            <h3>Contribute</h3>
+            <a
+              href="https://github.com/SpookyJess/TrainTracker/issues/new?labels=enhancement&amp;title=Idea%3A%20"
+              >Suggest an idea</a
+            >
+            <a
+              href="https://github.com/SpookyJess/TrainTracker/issues/new?labels=bug&amp;title=Bug%3A%20"
+              >Report a bug</a
+            >
+            <a href="https://github.com/SpookyJess/TrainTracker/blob/develop/CONTRIBUTING.en.md"
+              >How to contribute</a
+            >
+            <a href="../" hreflang="es" lang="es">Versión en español</a>
+          </nav>
+        </div>
+        <div class="foot__bottom">
+          <p>
+            © 2026 <a href="https://github.com/SpookyJess">SpookyJess</a>. Code under the MIT
+            License.
+          </p>
+          <p>
+            Exercises and images from
+            <a href="https://github.com/yuhonas/free-exercise-db">free-exercise-db</a>. Barlow
+            typeface, under the SIL Open Font License.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

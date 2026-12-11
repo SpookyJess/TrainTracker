@@ -2,7 +2,8 @@
 //
 //   node scripts/readme/images.js
 //
-// - hero.png: the app name next to three real screenshots (docs/readme/screens/*.png).
+// - hero.png / hero-en.png: the app name next to three real screenshots
+//   (docs/readme/screens/*.png in Spanish, docs/readme/screens-en/*.png in English).
 // - icons.png: a strip of exercise pictograms, drawn from the same data and colors the app uses.
 // Needs Node >= 22.18 (TypeScript type stripping) and Microsoft Edge.
 const fs = require('fs');
@@ -52,11 +53,16 @@ function shot(html, name, width, height, scale) {
   console.log('ok', name);
 }
 
-async function hero() {
+const TAGLINE = {
+  es: 'Tu entreno del gimnasio, apuntado a toques. <b>Sin cuentas, sin anuncios y todo en tu móvil.</b>',
+  en: 'Log your gym workouts in a few taps. <b>No accounts, no ads, everything on your phone.</b>',
+};
+
+async function hero(lang) {
   const { COLORS } = await load('src/ui/theme/tokens.ts');
   const c = COLORS.dark;
   const screen = (name) =>
-    `<img class="phone" src="${fileUrl(path.join(out, 'screens', `${name}.png`))}">`;
+    `<img class="phone" src="${fileUrl(path.join(out, lang === 'en' ? 'screens-en' : 'screens', `${name}.png`))}">`;
   // Screenshots are 366 px wide; at 1:1 they stay sharp.
   const html = `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>
 body{margin:0;width:1600px;height:800px;overflow:hidden;background:${c.bg};color:${c.ink};font-family:Barlow,sans-serif}
@@ -73,9 +79,9 @@ p b{color:${c.ink};font-weight:400}
 </style></head><body><div class="wrap"><div class="text">
 <div class="plates"><i style="background:${c.push}"></i><i style="background:${c.pull}"></i><i style="background:${c.legs}"></i><i style="background:${c.core}"></i></div>
 <h1>TrainTracker</h1>
-<p>Tu entreno del gimnasio, apuntado a toques. <b>Sin cuentas, sin anuncios y todo en tu móvil.</b></p>
+<p>${TAGLINE[lang]}</p>
 </div><div class="phones">${screen('inicio')}${screen('historial')}${screen('entreno')}</div></div></body></html>`;
-  shot(html, 'hero', 1600, 800, 1);
+  shot(html, lang === 'en' ? 'hero-en' : 'hero', 1600, 800, 1);
 }
 
 async function icons() {
@@ -116,7 +122,7 @@ body{margin:0;width:1280px;height:200px;background:${c.bg};display:flex;align-it
   shot(html, 'icons', 1280, 200, 2);
 }
 
-Promise.all([hero(), icons()]).catch((e) => {
+Promise.all([hero('es'), hero('en'), icons()]).catch((e) => {
   console.error(e);
   process.exit(1);
 });
