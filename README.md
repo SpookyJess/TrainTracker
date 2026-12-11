@@ -36,6 +36,12 @@ Todo se guarda **en tu móvil**: sin cuentas, sin servidores, sin anuncios y sin
     <td align="center"><img src="docs/readme/screens/perfil.png" width="200" alt="Perfil con peso, altura, IMC y días por semana"><br><sub><b>Perfil</b><br>Tus datos y tu objetivo semanal</sub></td>
     <td align="center"><img src="docs/readme/screens/mi-gimnasio.png" width="200" alt="Discos disponibles y peso de la barra"><br><sub><b>Mi gimnasio</b><br>Los discos y la barra que tienes</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/readme/screens/estadisticas.png" width="200" alt="Estadísticas del curl con barra: 1RM estimado, gráfica y últimas sesiones"><br><sub><b>Estadísticas</b><br>1RM, gráfica y últimas sesiones</sub></td>
+    <td align="center"><img src="docs/readme/screens/records.png" width="200" alt="Lista de récords con buscador"><br><sub><b>Récords</b><br>Tu mejor serie de cada ejercicio</sub></td>
+    <td align="center"><img src="docs/readme/screens/ficha-ejercicio.png" width="200" alt="Ficha del press de banca con fotos, músculos y pasos"><br><sub><b>Ficha del ejercicio</b><br>Fotos, músculos y cómo se hace</sub></td>
+    <td></td>
+  </tr>
 </table>
 
 ## ✨ Qué hace
