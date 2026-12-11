@@ -83,6 +83,19 @@ export function chosenSport(choice: SportChoice | null): SportRef | null {
   return fixed ? { sport: fixed, customName: null } : { sport: 'custom', customName: name };
 }
 
+/**
+ * Whether saving must first load the sport's last duration: the user has not set the duration
+ * and no default was asked for this sport yet (e.g. a name typed in "Otra…" and Guardar tapped
+ * with the field still open).
+ */
+export function needsDefault(
+  durationTouched: boolean,
+  defaultFor: SportRef | null,
+  ref: SportRef,
+): boolean {
+  return !durationTouched && (defaultFor === null || !sameSport(defaultFor, ref));
+}
+
 /** Whether a grid chip is the chosen sport. */
 export function isChosen(choice: SportChoice | null, ref: SportRef): boolean {
   return choice?.kind === 'sport' && sameSport(choice.ref, ref);

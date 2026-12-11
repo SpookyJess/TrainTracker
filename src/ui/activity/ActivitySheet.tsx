@@ -28,6 +28,7 @@ import {
   initialChoice,
   isActivityView,
   isChosen,
+  needsDefault,
   sportChoices,
   sportLabel,
   stepDuration,
@@ -67,6 +68,7 @@ export function ActivitySheet({ visible, day, initial, onClose, onSaved }: Activ
       visible={visible}
       title={editing ? t('activity.editTitle') : t('activity.logTitle')}
       onClose={onClose}
+      avoidKeyboard
     >
       <ActivityForm
         key={opening.count}
@@ -97,32 +99,49 @@ function ActivityForm({ day, initial, onClose, onSaved }: FormProps) {
   // The duration also lives in a ref: Guardar first saves a number being typed, then reads it.
   const durationRef = useRef(duration);
   const durationField = useRef<EditableNumberHandle>(null);
-  /** Bumped by every duration change, so a late default for an older sport is dropped. */
+  /** Bumped by every default request, so a late default for an older sport is dropped. */
   const defaultRequest = useRef(0);
+  /** The user set the duration (− / + / typed) since the sport last changed. */
+  const durationTouched = useRef(false);
+  /** The sport whose default duration is applied or on its way, and that request. */
+  const defaultFor = useRef<SportRef | null>(editing);
+  const pendingDefault = useRef<Promise<void> | null>(null);
   const savingRef = useRef(false);
   const scroll = useRef<ScrollViewInstance>(null);
   const otherY = useRef(0);
   const live = useRef(true);
 
-  const setDuration = (minutes: number) => {
-    defaultRequest.current++;
+  const applyDuration = (minutes: number) => {
     durationRef.current = minutes;
     setDurationState(minutes);
   };
+  /** A duration the user chose: a default loading for the sport no longer replaces it. */
+  const setDuration = (minutes: number) => {
+    durationTouched.current = true;
+    applyDuration(minutes);
+  };
 
-  /** The sport changed: start from its last duration (the stored one for the edited sport). */
-  const loadDefault = (ref: SportRef) => {
-    if (editing && sameSport(ref, editing)) {
-      setDuration(editing.durationMin);
-      return;
-    }
+  /**
+   * Starts the duration from the sport's last one (the stored one for the edited sport), unless
+   * the user has set it meanwhile. Resolves once applied or dropped.
+   */
+  const loadDefault = (ref: SportRef): Promise<void> => {
     const id = ++defaultRequest.current;
-    actions.defaultDuration(ref).then(
+    defaultFor.current = ref;
+    const load =
+      editing && sameSport(ref, editing)
+        ? Promise.resolve(editing.durationMin)
+        : actions.defaultDuration(ref);
+    const done = load.then(
       (minutes) => {
-        if (live.current && id === defaultRequest.current) setDuration(minutes);
+        if (live.current && id === defaultRequest.current && !durationTouched.current) {
+          applyDuration(minutes);
+        }
       },
       () => undefined,
     );
+    pendingDefault.current = done;
+    return done;
   };
 
   useEffect(() => {
@@ -134,15 +153,7 @@ function ActivityForm({ day, initial, onClose, onSaved }: FormProps) {
       () => undefined,
     );
     // A preselected sport (a plan's "Apuntar") starts from its last duration.
-    if (initial && !isActivityView(initial)) {
-      const id = ++defaultRequest.current;
-      actions.defaultDuration(initial).then(
-        (minutes) => {
-          if (live.current && id === defaultRequest.current) setDuration(minutes);
-        },
-        () => undefined,
-      );
-    }
+    if (initial && !isActivityView(initial)) void loadDefault(initial);
     return () => {
       live.current = false;
     };
@@ -161,18 +172,26 @@ function ActivityForm({ day, initial, onClose, onSaved }: FormProps) {
   const pick = (ref: SportRef) => {
     if (isChosen(choice, ref)) return;
     setChoice({ kind: 'sport', ref });
-    loadDefault(ref);
+    durationTouched.current = false;
+    void loadDefault(ref);
   };
 
   const pickOther = () => {
     if (choice?.kind === 'other') return;
     setChoice({ kind: 'other', name: '' });
+    durationTouched.current = false;
+    // A default still loading for the previous sport no longer applies.
+    defaultRequest.current++;
+    defaultFor.current = null;
+    pendingDefault.current = null;
   };
 
   /** The typed name is done: start from its last duration, as for a grid sport. */
   const otherNameDone = () => {
     const ref = chosenSport(choice);
-    if (choice?.kind === 'other' && ref) loadDefault(ref);
+    if (choice?.kind !== 'other' || !ref) return;
+    if (defaultFor.current && sameSport(defaultFor.current, ref)) return;
+    void loadDefault(ref);
   };
 
   const save = async () => {
@@ -181,6 +200,9 @@ function ActivityForm({ day, initial, onClose, onSaved }: FormProps) {
     if (!ref || future || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
+    // Guardar right after choosing (or typing a name): wait for that sport's last duration.
+    if (needsDefault(durationTouched.current, defaultFor.current, ref)) await loadDefault(ref);
+    else if (!durationTouched.current && pendingDefault.current) await pendingDefault.current;
     const fields = {
       sport: ref.sport,
       customName: ref.customName,

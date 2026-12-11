@@ -1,13 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  useWindowDimensions,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, useWindowDimensions, View } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -44,8 +36,11 @@ export interface SheetProps {
   onClosed?: () => void;
   /** The content under the title. */
   children: ReactNode;
-  /** Extra style for the panel (e.g. its gap). */
-  panelStyle?: StyleProp<ViewStyle>;
+  /**
+   * Lift the sheet above the keyboard (for content with text fields; that content should
+   * scroll, since the sheet gets shorter). Off by default.
+   */
+  avoidKeyboard?: boolean;
 }
 
 /** Opening: the iOS sheet curve. Closing is a little quicker than opening. */
@@ -71,19 +66,31 @@ function rubberband(overshoot: number, dimension: number, constant = 0.55): numb
  * darkens; it can be dragged down by its top (handle and title) and a flick is enough to
  * dismiss it. A tap on the backdrop or Android back calls `onClose`. While closing it keeps
  * showing the last content it had open. With reduce motion on, it fades instead of moving.
- * With the keyboard up the sheet sits above it (its content should scroll if it can be tall).
+ * With `avoidKeyboard` it sits above the keyboard.
  */
-export function Sheet({ visible, title, onClose, onClosed, children, panelStyle }: SheetProps) {
+export function Sheet({
+  visible,
+  title,
+  onClose,
+  onClosed,
+  children,
+  avoidKeyboard = false,
+}: SheetProps) {
   const { colors, radius, space } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const reduced = useReducedMotion();
 
-  const [shown, setShown] = useState({ title, children });
-  if (visible && (shown.title !== title || shown.children !== children)) {
-    setShown({ title, children });
-  }
-  const content = visible ? { title, children } : shown;
+  // While open the sheet shows its props as they come; when it starts closing it freezes the
+  // last content it showed (set before paint, in the closing layout effect below).
+  const lastShown = useRef({ title, children });
+  const [frozen, setFrozen] = useState<{ title?: string; children: ReactNode } | null>(null);
+  // Opening again drops the old snapshot (once per opening, not per render).
+  if (visible && frozen) setFrozen(null);
+  const content = visible || !frozen ? { title, children } : frozen;
+  useLayoutEffect(() => {
+    if (visible) lastShown.current = { title, children };
+  });
 
   // The Modal stays up while the sheet animates out.
   const [mounted, setMounted] = useState(visible);
@@ -115,6 +122,7 @@ export function Sheet({ visible, title, onClose, onClosed, children, panelStyle 
       return;
     }
     if (!mounted) return;
+    setFrozen(lastShown.current);
     const done = (finished?: boolean) => {
       'worklet';
       if (finished) scheduleOnRN(finishClose);
@@ -188,6 +196,51 @@ export function Sheet({ visible, title, onClose, onClosed, children, panelStyle 
       : interpolate(offset.get(), [0, height.get()], [1, 0], Extrapolation.CLAMP),
   }));
 
+  const panel = (
+    <Animated.View
+      onLayout={(e) => onSheetLayout(e.nativeEvent.layout.height)}
+      style={[
+        {
+          backgroundColor: colors.surface,
+          borderTopLeftRadius: radius.card,
+          borderTopRightRadius: radius.card,
+          borderCurve: 'continuous',
+          paddingHorizontal: space.lg,
+          paddingBottom: insets.bottom + space.md,
+          gap: space.xs,
+          maxHeight: '80%',
+        },
+        sheetStyle,
+      ]}
+    >
+      <GestureDetector gesture={pan}>
+        <View style={{ paddingTop: space.sm }}>
+          <View
+            style={{
+              alignSelf: 'center',
+              width: 36,
+              height: 5,
+              borderRadius: 3,
+              backgroundColor: colors.line,
+              marginBottom: content.title ? 0 : space.sm,
+            }}
+          />
+          {content.title ? (
+            <Text
+              variant="heading"
+              accessibilityRole="header"
+              numberOfLines={2}
+              style={{ paddingVertical: space.sm, paddingHorizontal: space.xs }}
+            >
+              {content.title}
+            </Text>
+          ) : null}
+        </View>
+      </GestureDetector>
+      {content.children}
+    </Animated.View>
+  );
+
   return (
     <Modal
       visible={mounted}
@@ -197,7 +250,7 @@ export function Sheet({ visible, title, onClose, onClosed, children, panelStyle 
       onRequestClose={onClose}
       onDismiss={closed}
     >
-      <GestureHandlerRootView style={{ flex: 1 }}>
+      <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Animated.View
           style={[
             { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
@@ -213,56 +266,18 @@ export function Sheet({ visible, title, onClose, onClosed, children, panelStyle 
             style={{ flex: 1 }}
           />
         </Animated.View>
-        {/* The keyboard pushes the sheet up; the backdrop stays where it is. */}
-        <KeyboardAvoidingView
-          behavior="padding"
-          pointerEvents="box-none"
-          style={{ flex: 1, justifyContent: 'flex-end' }}
-        >
-          <Animated.View
-            onLayout={(e) => onSheetLayout(e.nativeEvent.layout.height)}
-            style={[
-              {
-                backgroundColor: colors.surface,
-                borderTopLeftRadius: radius.card,
-                borderTopRightRadius: radius.card,
-                borderCurve: 'continuous',
-                paddingHorizontal: space.lg,
-                paddingBottom: insets.bottom + space.md,
-                gap: space.xs,
-                maxHeight: '80%',
-              },
-              panelStyle,
-              sheetStyle,
-            ]}
+        {avoidKeyboard ? (
+          // The keyboard pushes the sheet up; the backdrop stays where it is.
+          <KeyboardAvoidingView
+            behavior="padding"
+            pointerEvents="box-none"
+            style={{ flex: 1, justifyContent: 'flex-end' }}
           >
-            <GestureDetector gesture={pan}>
-              <View style={{ paddingTop: space.sm }}>
-                <View
-                  style={{
-                    alignSelf: 'center',
-                    width: 36,
-                    height: 5,
-                    borderRadius: 3,
-                    backgroundColor: colors.line,
-                    marginBottom: content.title ? 0 : space.sm,
-                  }}
-                />
-                {content.title ? (
-                  <Text
-                    variant="heading"
-                    accessibilityRole="header"
-                    numberOfLines={2}
-                    style={{ paddingVertical: space.sm, paddingHorizontal: space.xs }}
-                  >
-                    {content.title}
-                  </Text>
-                ) : null}
-              </View>
-            </GestureDetector>
-            {content.children}
-          </Animated.View>
-        </KeyboardAvoidingView>
+            {panel}
+          </KeyboardAvoidingView>
+        ) : (
+          panel
+        )}
       </GestureHandlerRootView>
     </Modal>
   );

@@ -7,6 +7,7 @@ import {
   initialChoice,
   isActivityView,
   isChosen,
+  needsDefault,
   sportChoices,
   sportLabel,
   stepDuration,
@@ -89,6 +90,23 @@ describe('the chosen sport', () => {
     expect(isChosen({ kind: 'other', name: 'Surf' }, { sport: 'custom', customName: 'Surf' })).toBe(
       false,
     );
+  });
+});
+
+describe('needsDefault', () => {
+  const surf = { sport: 'custom' as const, customName: 'Surf' };
+
+  it('loads the last duration when nothing was asked for this sport', () => {
+    expect(needsDefault(false, null, surf)).toBe(true);
+    expect(needsDefault(false, { sport: 'yoga', customName: null }, surf)).toBe(true);
+  });
+
+  it('does not ask twice for the same sport, names compared loosely', () => {
+    expect(needsDefault(false, { sport: 'custom', customName: 'surf' }, surf)).toBe(false);
+  });
+
+  it('keeps a duration the user set', () => {
+    expect(needsDefault(true, null, surf)).toBe(false);
   });
 });
 
