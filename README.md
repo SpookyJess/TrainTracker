@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/hero.png" alt="TrainTracker: la pantalla de inicio, el historial y las estadísticas de un ejercicio, en tema oscuro" width="100%">
+<img src="docs/readme/hero.png" alt="TrainTracker: la pantalla de inicio con el entreno de hoy, el historial con el calendario y un entreno en curso, en tema oscuro" width="100%">
 
 <h3>Tu entreno del gimnasio, apuntado a toques.</h3>
 
@@ -10,7 +10,7 @@
 <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
 <img alt="SQLite" src="https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white">
 <a href="https://github.com/SpookyJess/TrainTracker/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/SpookyJess/TrainTracker/actions/workflows/ci.yml/badge.svg?branch=develop"></a>
-<img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-C8F031">
+<img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-D3342F">
 </p>
 
 </div>
@@ -21,27 +21,51 @@
 
 Todo se guarda **en tu móvil**: sin cuentas, sin servidores, sin anuncios y sin conexión.
 
+## 📱 Así se ve
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/readme/screens/inicio.png" width="200" alt="Inicio: hoy toca pierna, la semana y la racha"><br><sub><b>Inicio</b><br>Lo que toca hoy, tu semana y tu racha</sub></td>
+    <td align="center"><img src="docs/readme/screens/entreno.png" width="200" alt="Entreno en curso con series precargadas y los discos que cargar"><br><sub><b>Entreno</b><br>Series precargadas y discos por lado</sub></td>
+    <td align="center"><img src="docs/readme/screens/historial.png" width="200" alt="Historial: resumen de semana, mes y año y el calendario"><br><sub><b>Historial</b><br>Resumen, rachas y calendario</sub></td>
+    <td align="center"><img src="docs/readme/screens/rutinas.png" width="200" alt="Lista de rutinas con el color de su familia"><br><sub><b>Rutinas</b><br>Cada una con el color de su familia</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/readme/screens/editar-rutina.png" width="200" alt="Editor de rutina con series y rango de repeticiones"><br><sub><b>Editar rutina</b><br>Series y rango de repeticiones</sub></td>
+    <td align="center"><img src="docs/readme/screens/elegir-ejercicios.png" width="200" alt="Selector de ejercicios con filtros por grupo muscular"><br><sub><b>Ejercicios</b><br>245, con filtro por músculo</sub></td>
+    <td align="center"><img src="docs/readme/screens/perfil.png" width="200" alt="Perfil con peso, altura, IMC y días por semana"><br><sub><b>Perfil</b><br>Tus datos y tu objetivo semanal</sub></td>
+    <td align="center"><img src="docs/readme/screens/mi-gimnasio.png" width="200" alt="Discos disponibles y peso de la barra"><br><sub><b>Mi gimnasio</b><br>Los discos y la barra que tienes</sub></td>
+  </tr>
+</table>
+
 ## ✨ Qué hace
 
-|                              |                                                                                                                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🏋️ **Entreno sin teclado**   | Series precargadas con tu última marca o con una sugerencia de progreso. Peso y reps con − / +, y si quieres un número grande, tocas el número y lo escribes. |
-| 🧠 **Sobrecarga progresiva** | Estudia tus últimas sesiones y te sugiere más peso, más repeticiones o mantener, según cómo te haya ido.                                                      |
-| 📋 **Rutinas**               | Crea tus rutinas eligiendo ejercicios por grupo muscular. La que toca hoy aparece arriba y en grande.                                                         |
-| 🔁 **Tipos de serie**        | Normal, calentamiento, drop set y superseries. Los calentamientos no cuentan para récords ni estadísticas.                                                    |
-| 📅 **Historial**             | Calendario con los días entrenados. Abre cualquier sesión pasada para verla o corregirla.                                                                     |
-| 📈 **Estadísticas**          | Por ejercicio: 1RM estimado, peso máximo, volumen, gráfica de evolución y tu mejor serie.                                                                     |
-| 🏆 **Récords**               | Aviso discreto cuando superas tu mejor marca, y una lista de récords con buscador.                                                                            |
-| 🧍 **Perfil**                | Peso, altura e IMC. Kilos o libras, español o inglés, tema claro u oscuro según el sistema.                                                                   |
-| 💾 **Copia de seguridad**    | Exporta todo a un archivo y guárdalo donde quieras (Drive, iCloud, correo…). Se importa igual de fácil.                                                       |
+|                              |                                                                                                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🏋️ **Entreno sin teclado**   | Series precargadas con tu última marca o con una sugerencia de progreso. Peso y reps con − / +, y si quieres un número grande, tocas el número y lo escribes.     |
+| 🧠 **Sobrecarga progresiva** | Estudia tus últimas sesiones y te sugiere más peso, más repeticiones o mantener, según cómo te haya ido.                                                          |
+| 🔩 **Discos por lado**       | Mientras entrenas te dice qué discos poner en cada lado de la barra, con los discos que tienes en tu gimnasio.                                                    |
+| 📋 **Rutinas**               | Crea tus rutinas eligiendo ejercicios por grupo muscular. Cada rutina toma el color de su familia: empuje, tirón, pierna o core.                                  |
+| 🗓️ **Planes**                | Planea una rutina o un deporte para cualquier día. Ese día, Inicio te dice **Hoy toca** y lo confirmas con un toque: Empezar entreno, Ya lo hice u Hoy no.        |
+| ⚽ **Otras actividades**     | ¿Hoy fue pádel, fútbol o boxeo? Apúntalo en dos toques: deporte y Guardar. Trae 13 deportes con su pictograma, y puedes añadir los tuyos.                         |
+| 🔥 **Rachas**                | Eliges cuántos días por semana quieres entrenar (de 1 a 7) y la racha cuenta las semanas en que llegas.                                                           |
+| 📅 **Historial**             | Resumen de la semana, el mes y el año: días entrenados, tiempo, racha y gym frente a otras actividades. Toca cualquier día del calendario para verlo o planearlo. |
+| 📈 **Estadísticas**          | Por ejercicio: 1RM estimado, peso máximo, volumen, gráfica de evolución y tu mejor serie.                                                                         |
+| 🏆 **Récords**               | Aviso discreto cuando superas tu mejor marca, y una lista de récords con buscador.                                                                                |
+| 🧍 **Perfil**                | Peso, altura e IMC. Kilos o libras, español o inglés, tema claro u oscuro según el sistema.                                                                       |
+| 💾 **Copia de seguridad**    | Exporta todo a un archivo y guárdalo donde quieras (Drive, iCloud, correo…). Se importa igual de fácil.                                                           |
 
-## 🎨 Un icono para cada ejercicio
+## 🎨 El diseño: un cuaderno de hierro
+
+Los colores salen de los **discos de competición**: rojo para empuje, azul para tirón, amarillo para pierna y verde para core. Cada ejercicio, rutina y día del calendario lleva el color de su familia, así que sabes qué entrenaste de un vistazo. Los números van en **Barlow Condensed**, grandes y fáciles de leer con el móvil en el banco.
 
 La biblioteca trae **245 ejercicios** con fotos e instrucciones, y cada uno tiene **su propio pictograma**: la postura dice el movimiento y el material (barra, mancuernas, polea, máquina, multipower…) dice la variante.
 
-<img src="docs/readme/icons.png" alt="Iconos de ejercicio: press de banca, cruce de poleas, dominadas, jalón, remo, peso muerto, press militar, elevaciones laterales, curl, prensa, zancadas, hip thrust, plancha y cinta" width="100%">
+<img src="docs/readme/icons.png" alt="Iconos de ejercicio con el color de su familia: press de banca, cruce de poleas, dominadas, jalón, remo, peso muerto, press militar, elevaciones laterales, curl, prensa, zancadas, hip thrust, plancha y cinta" width="100%">
 
 Los iconos no son imágenes: se componen en código a partir de un vocabulario de posturas y material ([`src/ui/icons`](src/ui/icons)), así que se ven nítidos a cualquier tamaño, se adaptan al tema claro y oscuro, y añadir un ejercicio nuevo es una línea.
+
+Las animaciones son cortas y tienen un motivo: los botones se hunden al pulsarlos, las hojas inferiores se cierran arrastrándolas y la serie hecha se marca con una vibración. Si el móvil tiene activado reducir movimiento, se respeta.
 
 ## 📲 Pruébala
 
@@ -63,6 +87,7 @@ Escanea el código QR con Expo Go (Android) o con la cámara (iPhone).
 - **[Expo](https://expo.dev) SDK 58 + React Native 0.88**, con **Expo Router** para la navegación.
 - **TypeScript en modo estricto** en todo el proyecto.
 - **SQLite** (`expo-sqlite`) como única base de datos, en el propio móvil.
+- **Reanimated 4 y Gesture Handler** para las animaciones y los gestos, en el hilo de la interfaz.
 - **react-native-svg** para los iconos y las gráficas, sin librerías de gráficas.
 
 El código está separado en capas, y una regla de lint impide que se mezclen:
@@ -70,9 +95,9 @@ El código está separado en capas, y una regla de lint impide que se mezclen:
 ```
 app/            Rutas de Expo Router: pantallas finas que solo montan la UI
 src/
-├── ui/         Pantallas, componentes, tema, iconos y textos (es / en)
-├── services/   Casos de uso: empezar un entreno, guardar una serie, récords, estadísticas…
-├── domain/     Lógica pura: 1RM, sobrecarga progresiva, récords, unidades
+├── ui/         Pantallas, componentes, tema, iconos, animaciones y textos (es / en)
+├── services/   Casos de uso: entrenos, planes, actividades, rachas, récords, estadísticas…
+├── domain/     Lógica pura: 1RM, sobrecarga progresiva, rachas, discos, unidades
 ├── db/         Repositorios y migraciones de SQLite
 ├── backup/     Exportar e importar los datos
 └── library/    Biblioteca de ejercicios (datos generados)
@@ -80,7 +105,7 @@ src/
 
 - La **UI nunca toca la base de datos**: habla con los servicios.
 - La **lógica de dominio es pura** y se prueba sin móvil ni base de datos.
-- Los **servicios se prueban contra SQLite real** (better-sqlite3) en Jest.
+- Los **servicios se prueban contra SQLite real** (better-sqlite3) en Jest: más de 500 tests.
 - Cada `push` pasa por **GitHub Actions**: tipos, lint, formato y tests.
 
 ```bash
@@ -104,6 +129,12 @@ Solo cuentan las series normales completadas (fuera calentamientos y bajadas de 
 La sugerencia aparece ya rellenada; si la ignoras, no insiste. En peso corporal propone más repeticiones (o más lastre si lo usas), y en ejercicios por tiempo, 5 segundos más.
 
 El **1RM estimado** usa la fórmula de Epley: `peso × (1 + reps / 30)`.
+
+## 🔥 Las rachas, explicadas
+
+Una semana va de lunes a domingo y **cuenta si llegas a tu objetivo** de días: cualquier día con un entreno o una actividad suma uno, y dos cosas el mismo día siguen siendo un día. La racha son las semanas seguidas que cumplen. La semana en curso nunca la rompe: si todavía puedes llegar, la racha sigue viva.
+
+Un plan no cuenta por sí solo: un día planeado solo suma si entrenas. Si lo marcas como **Hoy no** y luego entrenas igualmente, ese día cuenta.
 
 ## 🙌 Créditos
 
