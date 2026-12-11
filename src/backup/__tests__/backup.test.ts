@@ -20,6 +20,8 @@ import {
   exportBackup,
   importBackup,
 } from '../backup';
+import { insertActivity } from '../../db/activityRepo';
+import { insertPlan } from '../../db/planRepo';
 import { getAppSettings, updateAppSettings } from '../../services/settings';
 
 async function freshDb(): Promise<SqlDatabase> {
@@ -91,6 +93,8 @@ async function snapshot(db: SqlDatabase): Promise<Record<string, unknown[]>> {
     'workout_exercises',
     'sets',
     'settings',
+    'activities',
+    'plans',
   ]) {
     out[t] = await db.all(`SELECT * FROM ${t} ORDER BY ${t === 'settings' ? 'key' : 'id'}`);
   }
@@ -120,7 +124,7 @@ describe('backup', () => {
     };
     expect(file.app).toBe(BACKUP_APP_ID);
     expect(file.formatVersion).toBe(BACKUP_FORMAT_VERSION);
-    expect(file.schemaVersion).toBe(2);
+    expect(file.schemaVersion).toBe(3);
     expect(file.exportedAt).toBe('T');
     expect(file.tables.exercises.map((e) => e.id)).toEqual([customId]);
   });
@@ -404,5 +408,64 @@ describe('backup', () => {
     await importBackup(dst, await exportBackup(src));
     expect(await getAppSettings(dst)).toMatchObject(gym);
     expect(await getAppSettings(dst)).toEqual(await getAppSettings(src));
+  });
+
+  it('round-trips activities, plans and the weekly goal', async () => {
+    const src = await freshDb();
+    const { routineId } = await populate(src);
+    await insertActivity(src, {
+      day: '2026-03-02',
+      sport: 'custom',
+      customName: 'Padel',
+      durationMin: 90,
+      note: 'n',
+      createdAt: 'c',
+    });
+    await insertPlan(src, { day: '2026-03-03', routineId, routineName: 'Push', createdAt: 'c' });
+    await insertPlan(src, { day: '2026-03-04', sport: 'running', status: 'done', createdAt: 'c' });
+    await updateAppSettings(src, { weeklyGoal: 5 });
+
+    const dst = await freshDb();
+    await importBackup(dst, await exportBackup(src));
+    expect(await snapshot(dst)).toEqual(await snapshot(src));
+    expect((await snapshot(dst)).activities).toHaveLength(1);
+    expect((await snapshot(dst)).plans).toHaveLength(2);
+    expect((await getAppSettings(dst)).weeklyGoal).toBe(5);
+    expect(await getSetting(dst, 'weekly_goal', 0)).toBe(5);
+  });
+
+  it('imports a schema 2 backup without the new tables and empties them', async () => {
+    const src = await freshDb();
+    await populate(src);
+    const old = JSON.parse(await exportBackup(src)) as {
+      schemaVersion: number;
+      tables: Record<string, unknown[]>;
+    };
+    old.schemaVersion = 2;
+    delete old.tables.activities;
+    delete old.tables.plans;
+
+    const dst = await freshDb();
+    await insertActivity(dst, { day: '2026-03-02', sport: 'running', durationMin: 30 });
+    await insertPlan(dst, { day: '2026-03-03', sport: 'running' });
+    await importBackup(dst, JSON.stringify(old));
+    expect(await dst.all('SELECT id FROM activities')).toEqual([]);
+    expect(await dst.all('SELECT id FROM plans')).toEqual([]);
+    expect(await listRoutines(dst)).toEqual(await listRoutines(src));
+  });
+
+  it('rejects a plan that points at a missing routine without changes', async () => {
+    const src = await freshDb();
+    await populate(src);
+    await insertPlan(src, { day: '2026-03-03', sport: 'running' });
+    const bad = JSON.parse(await exportBackup(src)) as {
+      tables: Record<string, Record<string, unknown>[]>;
+    };
+    bad.tables.plans[0].routine_id = 9999;
+    const dst = await freshDb();
+    await createRoutine(dst, 'Mia');
+    const before = await snapshot(dst);
+    await expectCode(importBackup(dst, JSON.stringify(bad)), 'invalid_data');
+    expect(await snapshot(dst)).toEqual(before);
   });
 });

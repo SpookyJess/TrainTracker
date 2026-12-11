@@ -20,6 +20,7 @@ const DEFAULTS = {
   platesLb: [45, 35, 25, 10, 5, 2.5],
   barWeightKg: 20,
   barWeightLb: 45,
+  weeklyGoal: 3,
 };
 
 describe('settings service', () => {
@@ -163,6 +164,32 @@ describe('settings service', () => {
       s.platesKg.push(99);
       expect(DEFAULT_APP_SETTINGS.platesKg).toEqual(DEFAULTS.platesKg);
       expect((await getAppSettings(db)).platesKg).toEqual(DEFAULTS.platesKg);
+    });
+  });
+
+  describe('weeklyGoal', () => {
+    it('defaults to 3 and stores 1..7', async () => {
+      expect((await getAppSettings(db)).weeklyGoal).toBe(3);
+      expect((await updateAppSettings(db, { weeklyGoal: 7 })).weeklyGoal).toBe(7);
+      expect((await updateAppSettings(db, { weeklyGoal: 1 })).weeklyGoal).toBe(1);
+    });
+
+    it('rejects 0, 8 and non-integers and stores nothing', async () => {
+      for (const bad of [0, 8, 2.5, Number.NaN]) {
+        await expect(updateAppSettings(db, { weeklyGoal: bad })).rejects.toThrow(RangeError);
+      }
+      expect((await getAppSettings(db)).weeklyGoal).toBe(3);
+    });
+
+    it('clamps stored values to 1..7 and ignores non-integers', async () => {
+      await setSetting(db, 'weekly_goal', 12);
+      expect((await getAppSettings(db)).weeklyGoal).toBe(7);
+      await setSetting(db, 'weekly_goal', 0);
+      expect((await getAppSettings(db)).weeklyGoal).toBe(1);
+      await setSetting(db, 'weekly_goal', 2.5);
+      expect((await getAppSettings(db)).weeklyGoal).toBe(3);
+      await setSetting(db, 'weekly_goal', 'x');
+      expect((await getAppSettings(db)).weeklyGoal).toBe(3);
     });
   });
 });

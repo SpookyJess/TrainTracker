@@ -84,7 +84,30 @@ ALTER TABLE exercises ADD COLUMN primary_muscles TEXT;
 ALTER TABLE exercises ADD COLUMN secondary_muscles TEXT;
 INSERT INTO sqlite_sequence (name, seq)
   SELECT 'exercises', 99999 WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'exercises');
-UPDATE sqlite_sequence SET seq = 99999 WHERE name = 'exercises' AND seq < 99999;
+UPDATE sqlite_sequence SET seq = 99999 WHERE name = 'exercises' AND seq < 99999;`,
+  // 3: free activities (sports, any duration) and one plan per day (a routine or a sport).
+  `
+CREATE TABLE activities (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  day TEXT NOT NULL,
+  sport TEXT NOT NULL,
+  custom_name TEXT,
+  duration_min INTEGER NOT NULL,
+  note TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX idx_activities_day ON activities(day);
+CREATE TABLE plans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  day TEXT NOT NULL UNIQUE,
+  routine_id INTEGER REFERENCES routines(id) ON DELETE SET NULL,
+  routine_name TEXT,
+  routine_snapshot TEXT,
+  sport TEXT,
+  custom_name TEXT,
+  status TEXT,
+  created_at TEXT NOT NULL
+);
 `,
 ];
 

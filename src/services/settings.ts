@@ -34,6 +34,8 @@ export interface AppSettings {
   barWeightKg: number;
   /** Bar weight in lb (not converted), used when `unit` is 'lb'. */
   barWeightLb: number;
+  /** Training days per week that count as a fulfilled week, 1..7. */
+  weeklyGoal: number;
 }
 
 /** 5 lb in kg, exactly (1 lb = 0.45359237 kg). */
@@ -55,6 +57,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   platesLb: [...STANDARD_PLATES_LB],
   barWeightKg: DEFAULT_BAR_KG,
   barWeightLb: DEFAULT_BAR_LB,
+  weeklyGoal: 3,
 };
 
 /** Keys in the settings table. (The old `default_rest_s` key, if stored, is ignored.) */
@@ -68,12 +71,17 @@ export const SETTING_KEYS = {
   platesLb: 'plates_lb',
   barWeightKg: 'bar_weight_kg',
   barWeightLb: 'bar_weight_lb',
+  weeklyGoal: 'weekly_goal',
 } as const satisfies Record<keyof AppSettings, string>;
 
 const MISSING = Symbol('missing');
 
 function isPositive(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+function isWeeklyGoal(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 7;
 }
 
 function isUnit(value: unknown): value is WeightUnit {
@@ -111,6 +119,8 @@ function isValid(key: keyof AppSettings, value: unknown): boolean {
     case 'barWeightKg':
     case 'barWeightLb':
       return isPositive(value);
+    case 'weeklyGoal':
+      return isWeeklyGoal(value);
   }
 }
 
@@ -136,6 +146,7 @@ export async function getAppSettings(db: SqlDatabase): Promise<AppSettings> {
   const platesLb = await read('platesLb');
   const barKg = await read('barWeightKg');
   const barLb = await read('barWeightLb');
+  const goal = await read('weeklyGoal');
   return {
     weightStepKg: isPositive(step) ? step : defaultWeightStepKg(unit),
     unit,
@@ -146,6 +157,11 @@ export async function getAppSettings(db: SqlDatabase): Promise<AppSettings> {
     platesLb: normalizePlates(isPlateList(platesLb) ? platesLb : d.platesLb),
     barWeightKg: isPositive(barKg) ? barKg : d.barWeightKg,
     barWeightLb: isPositive(barLb) ? barLb : d.barWeightLb,
+    // Stored values outside 1..7 are clamped; non-integers fall back to the default.
+    weeklyGoal:
+      typeof goal === 'number' && Number.isInteger(goal)
+        ? Math.min(7, Math.max(1, goal))
+        : d.weeklyGoal,
   };
 }
 
