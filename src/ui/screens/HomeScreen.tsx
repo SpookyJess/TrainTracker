@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { routineFamily, type RoutineSummary, type WorkoutView } from '../../services';
 import { Button, Card, ExerciseIcon, ListRow, Screen, SectionLabel, Text } from '../components';
@@ -20,6 +20,7 @@ import { useTrainedDays } from '../hooks/useTrainedDays';
 import { useLocale } from '../LocaleProvider';
 import { t, tCount, type StringKey } from '../strings';
 import { useTheme } from '../theme';
+import { PressableScale } from '../components/PressableScale';
 
 /**
  * Inicio (mockup "R-Inicio"): the date and today's routine as the headline, its block with the
@@ -126,7 +127,7 @@ function TextLink({
 }) {
   const { font, minTouch } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
@@ -141,7 +142,7 @@ function TextLink({
       <Text muted style={{ fontFamily: font.family.semibold }}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

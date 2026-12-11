@@ -1,7 +1,8 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, Pressable, View, type AlertButton } from 'react-native';
+import { Alert, View, type AlertButton } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -28,13 +29,14 @@ import {
 } from '../components';
 import { LoadingScreen } from '../components/StatusScreen';
 import { longDate } from '../format';
-import { recordHaptic, tickHaptic } from '../haptics';
+import { recordHaptic, successHaptic, tickHaptic } from '../haptics';
 import { useSecondsSince } from '../hooks/useClock';
 import { useWorkout } from '../hooks/useWorkout';
 import { useLocale } from '../LocaleProvider';
 import { newPickerRequest, takePickedExercises } from '../pickerSelection';
 import { recordToastText } from '../stats/logic';
 import { t } from '../strings';
+import { CARD_ENTER, CARD_ENTER_REDUCED, CSS_EASE_OUT, duration, MARK_ENTER } from '../motion';
 import { useTheme } from '../theme';
 import { ExerciseCard } from '../workout/ExerciseCard';
 import {
@@ -46,6 +48,7 @@ import {
   isLastPending,
   nextSubtitle,
 } from '../workout/logic';
+import { PressableScale } from '../components/PressableScale';
 
 type Sheet =
   | { kind: 'set'; set: SetView; index: number }
@@ -102,6 +105,12 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
   const lastNextAt = useRef(0);
   /** Workout exercises already checked for a record: each is announced at most once. */
   const announced = useRef(new Set<number>());
+  /**
+   * False until the screen's first layout: what is on screen when it opens appears at once;
+   * only what changes afterwards (the next card, a new check) animates in.
+   */
+  const [settled, setSettled] = useState(false);
+  const reduced = useReducedMotion();
 
   // Exercises chosen in the picker arrive when this screen regains focus.
   useFocusEffect(
@@ -250,6 +259,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
               finished.then(() => true),
             );
           await finished;
+          successHaptic();
         }),
     });
     Alert.alert(t('workout.finishTitle'), t('workout.finishBody', { done, total }), buttons, {
@@ -398,39 +408,47 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
         contentContainerStyle={{ paddingBottom: insets.bottom + space.xl, gap: space.lg }}
       >
         {current ? (
-          <ExerciseCard
-            exercise={current}
-            editingSetId={editingId}
-            weightStepKg={workout.settings.weightStepKg}
-            plateSettings={workout.settings}
-            showSuggestion={!edit}
-            {...(edit
-              ? {}
-              : {
-                  nextLabel: t(lastPending ? 'workout.finishWorkout' : 'workout.nextExercise'),
-                  nextDisabled: closing,
-                  onNext: () => (lastPending ? startFinish() : goNext(current)),
-                })}
-            onSelectSet={(set) => setEditingSet(set.id)}
-            onSetMenu={(set) => setSheet({ kind: 'set', set, index: current.sets.indexOf(set) })}
-            onAdjust={adjust}
-            onSetValues={setValues}
-            onAddSet={() => workout.addSet(current.workoutExerciseId)}
-            onMenu={() =>
-              setSheet({
-                kind: 'exercise',
-                exercise: current,
-                index: view.exercises.indexOf(current),
-              })
-            }
-          />
+          <Animated.View
+            key={current.workoutExerciseId}
+            entering={settled ? (reduced ? CARD_ENTER_REDUCED : CARD_ENTER) : undefined}
+          >
+            <ExerciseCard
+              exercise={current}
+              editingSetId={editingId}
+              weightStepKg={workout.settings.weightStepKg}
+              plateSettings={workout.settings}
+              showSuggestion={!edit}
+              {...(edit
+                ? {}
+                : {
+                    nextLabel: t(lastPending ? 'workout.finishWorkout' : 'workout.nextExercise'),
+                    nextDisabled: closing,
+                    onNext: () => (lastPending ? startFinish() : goNext(current)),
+                  })}
+              onSelectSet={(set) => setEditingSet(set.id)}
+              onSetMenu={(set) => setSheet({ kind: 'set', set, index: current.sets.indexOf(set) })}
+              onAdjust={adjust}
+              onSetValues={setValues}
+              onAddSet={() => workout.addSet(current.workoutExerciseId)}
+              onMenu={() =>
+                setSheet({
+                  kind: 'exercise',
+                  exercise: current,
+                  index: view.exercises.indexOf(current),
+                })
+              }
+            />
+          </Animated.View>
         ) : (
           <Card style={{ marginHorizontal: space.lg }}>
             <Text muted>{t(edit ? 'session.empty' : 'workout.empty')}</Text>
           </Card>
         )}
 
-        <View style={{ marginHorizontal: space.lg, gap: space.sm }}>
+        <View
+          style={{ marginHorizontal: space.lg, gap: space.sm }}
+          onLayout={settled ? undefined : () => setSettled(true)}
+        >
           {others.length > 0 ? (
             <SectionLabel>{t(edit ? 'workout.otherExercises' : 'workout.next')}</SectionLabel>
           ) : null}
@@ -446,13 +464,13 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
                 subtitle={nextSubtitle(e)}
                 onPress={() => choose(e.workoutExerciseId)}
                 trailing={
-                  done ? <DoneMark /> : undefined // Chevron by default.
+                  done ? <DoneMark animate={settled} /> : undefined // Chevron by default.
                 }
               />
             );
           })}
           {edit ? null : (
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel={t('workout.addExercise')}
               onPress={openPicker}
@@ -473,7 +491,7 @@ function WorkoutBody({ edit, workoutId }: { edit: boolean; workoutId?: number })
               <Text muted style={{ fontSize: 14 }}>
                 {t('workout.addExercise')}
               </Text>
-            </Pressable>
+            </PressableScale>
           )}
         </View>
       </KeyboardScrollView>
@@ -529,7 +547,7 @@ function Header({
           {name}
         </Text>
       </View>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityState={{ disabled }}
         disabled={disabled}
@@ -545,13 +563,12 @@ function Header({
           borderColor: colors.line,
           backgroundColor: pressed ? colors.sunk : 'transparent',
           opacity: disabled ? 0.5 : 1,
-          transform: [{ scale: pressed ? 0.97 : 1 }],
         })}
       >
         <Text style={{ fontSize: font.size.body, fontFamily: font.family.semibold }}>
           {t('workout.finish')}
         </Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }
@@ -590,7 +607,7 @@ function EditHeader({
     onPress: () => void,
     isDisabled: boolean,
   ) => (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled }}
@@ -607,7 +624,7 @@ function EditHeader({
       })}
     >
       <Icon name={icon} color={icon === 'more' ? colors.muted : colors.ink} size={22} />
-    </Pressable>
+    </PressableScale>
   );
   return (
     <View
@@ -676,12 +693,15 @@ function Progress({
           const done = e.sets.length > 0 && e.sets.every((s) => s.completed);
           const family = groupFamily(e.muscleGroup);
           return (
-            <View
+            <Animated.View
               key={e.workoutExerciseId}
               style={{
                 flex: 1,
                 height: 5,
                 borderRadius: 3,
+                transitionProperty: 'backgroundColor',
+                transitionDuration: duration.enter,
+                transitionTimingFunction: CSS_EASE_OUT,
                 backgroundColor: current
                   ? family
                     ? colors[family]
@@ -701,7 +721,12 @@ function Progress({
   );
 }
 
-function DoneMark() {
+/** The check of a finished exercise; grows in when the exercise is finished on screen. */
+function DoneMark({ animate }: { animate: boolean }) {
   const { colors } = useTheme();
-  return <Icon name="check" color={colors.ink} size={22} strokeWidth={2.6} />;
+  return (
+    <Animated.View entering={animate ? MARK_ENTER : undefined}>
+      <Icon name="check" color={colors.ink} size={22} strokeWidth={2.6} />
+    </Animated.View>
+  );
 }

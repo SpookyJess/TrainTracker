@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import {
   Keyboard,
-  Pressable,
   TextInput,
   View,
   type StyleProp,
@@ -13,6 +12,7 @@ import { numberInputText, parseTypedNumber, type NumberInputRules } from '../num
 import { t } from '../strings';
 import { useTheme } from '../theme';
 import { Text } from './Text';
+import { PressableScale } from './PressableScale';
 
 /** What typing a number edits: the value now, its limits and what to do with a new one. */
 export interface NumberEntry extends NumberInputRules {
@@ -171,7 +171,7 @@ export function EditableNumber({
   }
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={t('common.tapToType')}
@@ -188,6 +188,6 @@ export function EditableNumber({
       >
         {text}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }

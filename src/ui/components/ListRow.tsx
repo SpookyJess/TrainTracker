@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { MovementFamily } from '../../domain/families';
 import { NOTCH, useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Text } from './Text';
+import { PressableScale } from './PressableScale';
 
 export interface ListRowProps {
   title: string;
@@ -39,7 +40,7 @@ export function ListRow({
 }: ListRowProps) {
   const { colors, radius, space } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={accessibilityLabel ?? (subtitle ? `${title}, ${subtitle}` : title)}
       disabled={!onPress}
@@ -83,6 +84,6 @@ export function ListRow({
         ) : null}
       </View>
       {trailing === undefined ? <Icon name="chevron" color={colors.muted} size={20} /> : trailing}
-    </Pressable>
+    </PressableScale>
   );
 }

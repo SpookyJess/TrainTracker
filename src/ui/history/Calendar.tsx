@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { MovementFamily } from '../../domain/families';
 import { Icon, Text } from '../components';
@@ -6,6 +6,7 @@ import { familyLabel } from '../format';
 import { t, type StringKey } from '../strings';
 import { useTheme } from '../theme';
 import { monthGrid, monthName, monthTitle, type YearMonth } from './logic';
+import { PressableScale } from '../components/PressableScale';
 
 /** Header letters, Monday first (L M X J V S D). */
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -54,7 +55,7 @@ export function Calendar({
   const arrow = (dir: 'prev' | 'next') => {
     const disabled = dir === 'next' && nextDisabled;
     return (
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={t(dir === 'prev' ? 'history.prevMonth' : 'history.nextMonth')}
         accessibilityState={{ disabled }}
@@ -72,7 +73,7 @@ export function Calendar({
         })}
       >
         <Icon name={dir === 'prev' ? 'back' : 'chevron'} color={colors.ink} size={22} />
-      </Pressable>
+      </PressableScale>
     );
   };
 
@@ -139,7 +140,7 @@ export function Calendar({
                 ? colors.muted
                 : colors.ink;
             return (
-              <Pressable
+              <PressableScale
                 key={day}
                 accessibilityRole={isTrained ? 'button' : undefined}
                 accessibilityLabel={label}
@@ -184,7 +185,7 @@ export function Calendar({
                     </Text>
                   </View>
                 )}
-              </Pressable>
+              </PressableScale>
             );
           })}
         </View>

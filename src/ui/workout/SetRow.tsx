@@ -1,7 +1,10 @@
-import { Pressable, View } from 'react-native';
+import { useState } from 'react';
+import Animated from 'react-native-reanimated';
 
 import { Icon, Text } from '../components';
 import { t } from '../strings';
+import { PressableScale } from '../components/PressableScale';
+import { CSS_EASE_OUT, duration, MARK_ENTER } from '../motion';
 import { useTheme } from '../theme';
 
 export interface SetRowProps {
@@ -26,7 +29,10 @@ export interface SetRowProps {
 /**
  * One notebook line: "Serie 3   82,5 kg × 8   Ahora". Tapping the row selects it for the
  * steppers; long-pressing it opens the set-kind sheet. Done rows end in a check; pending rows
- * read in muted figures.
+ * read in muted figures. The row keeps its size when it becomes the one being edited (no jump
+ * in the rows below): its background, color rim and bold figures fade in over 150 ms. A check
+ * that appears because the set was just done grows in; rows that open already done show it
+ * at once.
  */
 export function SetRow({
   label,
@@ -41,8 +47,10 @@ export function SetRow({
   onLongPress,
 }: SetRowProps) {
   const { colors, radius, font, space } = useTheme();
+  // Only a check that appears while the row is on screen animates.
+  const [doneOnMount] = useState(completed);
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={t('workout.setRow', { label, values: value, previous })}
       accessibilityHint={t('workout.setRowHint')}
@@ -53,14 +61,28 @@ export function SetRow({
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.sm,
-        minHeight: editing ? 48 : 44,
+        minHeight: 48,
+        overflow: 'hidden',
         paddingHorizontal: space.md,
         borderRadius: radius.row,
         borderCurve: 'continuous',
         backgroundColor: editing || pressed ? colors.sunk : 'transparent',
-        boxShadow: editing ? `inset 4px 0 0 ${accent}` : undefined,
       })}
     >
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: 4,
+          backgroundColor: accent,
+          opacity: editing ? 1 : 0,
+          transitionProperty: 'opacity',
+          transitionDuration: duration.state,
+          transitionTimingFunction: CSS_EASE_OUT,
+        }}
+      />
       <Text
         numberOfLines={1}
         style={{
@@ -76,8 +98,8 @@ export function SetRow({
         numberOfLines={1}
         style={{
           flex: 1,
-          fontSize: editing ? 26 : 22,
-          lineHeight: editing ? 30 : 26,
+          fontSize: 24,
+          lineHeight: 28,
           fontFamily: editing ? font.family.condBold : font.family.condSemibold,
           color: completed || editing ? colors.ink : colors.muted,
         }}
@@ -89,10 +111,14 @@ export function SetRow({
           {t('workout.now')}
         </Text>
       ) : completed ? (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Animated.View
+          entering={doneOnMount ? undefined : MARK_ENTER}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           <Icon name="check" color={colors.ink} size={20} strokeWidth={2.6} />
-        </View>
+        </Animated.View>
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }

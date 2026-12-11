@@ -1,9 +1,10 @@
 import { useRef } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../theme';
 import { EditableNumber, type EditableNumberHandle, type NumberEntry } from './EditableNumber';
 import { Text } from './Text';
+import { PressableScale } from './PressableScale';
 
 export interface StepperProps {
   /** The value between the buttons ("82,5"); omit it to show only − and +. */
@@ -65,7 +66,7 @@ export function Stepper({
     fontFamily: font.family.condBold,
   };
   const button = (sign: string, label: string, onPress: () => void, disabled?: boolean) => (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
@@ -91,7 +92,7 @@ export function Stepper({
       >
         {sign}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.sm }, style]}>

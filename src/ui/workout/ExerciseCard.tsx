@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import {
@@ -31,6 +31,7 @@ import {
 } from './logic';
 import { PlateDiagram } from './PlateDiagram';
 import { SetRow } from './SetRow';
+import { PressableScale } from '../components/PressableScale';
 
 /** Steps of the time steppers: 5 s for timed exercises, 1 min for cardio. */
 export const TIME_STEP_S = 5;
@@ -133,7 +134,7 @@ export function ExerciseCard({
             </Text>
           ) : null}
         </View>
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel={t('workout.exerciseMenu', { name })}
           onPress={onMenu}
@@ -149,7 +150,7 @@ export function ExerciseCard({
           })}
         >
           <Icon name="more" color={colors.muted} size={22} strokeWidth={3} />
-        </Pressable>
+        </PressableScale>
       </View>
 
       {suggestion ? <SuggestionChip {...suggestion} /> : null}

@@ -19,5 +19,6 @@ export { Segmented, type SegmentedProps } from './Segmented';
 export { Stepper, type StepperProps } from './Stepper';
 export { Text, type TextProps, type TextVariant } from './Text';
 export { RecordDisc, type RecordDiscProps } from './RecordDisc';
+export { PressableScale, type PressableScaleProps } from './PressableScale';
 export { OptionSheet, type OptionSheetProps, type SheetOption } from './OptionSheet';
 export { showToast, ToastHost, TOAST_MS } from './Toast';

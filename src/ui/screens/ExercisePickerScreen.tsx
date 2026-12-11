@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, TextInput, View } from 'react-native';
+import { FlatList, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseName, MUSCLE_GROUPS, sortByName, type Exercise } from '../../services';
@@ -10,6 +10,7 @@ import { useLocale } from '../LocaleProvider';
 import { deliverPickedExercises } from '../pickerSelection';
 import { equipmentLabel, muscleGroupLabel, t } from '../strings';
 import { useTheme } from '../theme';
+import { PressableScale } from '../components/PressableScale';
 
 /**
  * Multi-select exercise picker (modal). Confirming hands the ids, in tap order, to the opener
@@ -110,7 +111,7 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
     const sub = equipmentLabel(item.equipment) ?? muscleGroupLabel(item.muscleGroup);
     const name = exerciseName(item, language);
     return (
-      <Pressable
+      <PressableScale
         accessibilityRole="checkbox"
         accessibilityState={{ checked: on }}
         accessibilityLabel={`${name}, ${sub}`}
@@ -153,7 +154,7 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
         >
           {on ? <Icon name="check" color={colors.onAction} size={16} strokeWidth={2.6} /> : null}
         </View>
-      </Pressable>
+      </PressableScale>
     );
   };
 

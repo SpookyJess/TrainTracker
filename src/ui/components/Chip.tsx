@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Text } from './Text';
+import { PressableScale } from './PressableScale';
 
 export interface ChipProps {
   label: string;
@@ -66,14 +67,18 @@ export function Chip({
     return <View style={[base, style]}>{content}</View>;
   }
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole={selected === undefined ? 'button' : 'checkbox'}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={selected === undefined ? undefined : { checked: !!selected }}
       onPress={onPress}
-      style={({ pressed }) => [base, { opacity: pressed ? 0.75 : 1 }, style]}
+      style={({ pressed }) => [
+        base,
+        pressed && !selected ? { backgroundColor: colors.sunk } : null,
+        style,
+      ]}
     >
       {content}
-    </Pressable>
+    </PressableScale>
   );
 }

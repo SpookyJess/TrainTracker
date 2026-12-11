@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { PressableScale } from './PressableScale';
 
 export interface ButtonProps {
   label: string;
@@ -30,7 +31,7 @@ export function Button({
   const primary = variant === 'primary';
   const fg = primary ? colors.onAction : colors.ink;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}
@@ -62,7 +63,7 @@ export function Button({
           {label}
         </Text>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 

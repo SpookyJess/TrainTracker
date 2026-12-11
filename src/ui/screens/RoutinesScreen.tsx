@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { RoutineSummary } from '../../services';
 import { Button, Card, Icon, Screen, Text } from '../components';
@@ -9,6 +9,7 @@ import { useRoutines } from '../hooks/useRoutines';
 import { useLocale } from '../LocaleProvider';
 import { t, tCount } from '../strings';
 import { NOTCH, useTheme } from '../theme';
+import { PressableScale } from '../components/PressableScale';
 
 export function RoutinesScreen() {
   // Re-render in a new language at once (see i18n.ts).
@@ -90,7 +91,7 @@ function RoutineCard({
   ]);
   const last = lastDoneLabel(routine.lastDoneAt, now);
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${routine.name}, ${meta}, ${last}`}
       onPress={onOpen}
@@ -127,7 +128,7 @@ function RoutineCard({
           {last}
         </Text>
       </View>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={t('routines.start', { name: routine.name })}
         accessibilityState={{ disabled: starting }}
@@ -146,7 +147,7 @@ function RoutineCard({
         })}
       >
         <Icon name="play" color={colors.onAction} size={20} strokeWidth={2.4} />
-      </Pressable>
-    </Pressable>
+      </PressableScale>
+    </PressableScale>
   );
 }

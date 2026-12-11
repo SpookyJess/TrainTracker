@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import {
   defaultWeightStepKg,
@@ -54,6 +54,7 @@ import { weightInputValue } from '../numberInput';
 import { t, type StringKey } from '../strings';
 import { useTheme } from '../theme';
 import { plateFill } from '../workout/PlateDiagram';
+import { PressableScale } from '../components/PressableScale';
 
 const UNITS: { value: WeightUnit; label: StringKey }[] = [
   { value: 'kg', label: 'profile.unitKg' },
@@ -305,7 +306,7 @@ function SettingRow({
   let trailing: ReactNode = <Icon name="chevron" color={colors.muted} size={20} />;
   if (busy) trailing = <ActivityIndicator color={colors.muted} />;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={value ? t('profile.rowValue', { title, value }) : title}
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
@@ -331,7 +332,7 @@ function SettingRow({
         </Text>
       ) : null}
       {trailing}
-    </Pressable>
+    </PressableScale>
   );
 }
 

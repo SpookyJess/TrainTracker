@@ -10,6 +10,7 @@ import { ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AppDataProvider } from '../src/ui/AppDataProvider';
 import { LoadingScreen } from '../src/ui/components/StatusScreen';
 import { LocaleProvider } from '../src/ui/LocaleProvider';
@@ -19,11 +20,13 @@ import { toNavigationTheme } from '../src/ui/theme/navigationTheme';
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <LocaleProvider>
-        <Root />
-      </LocaleProvider>
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider>
+        <LocaleProvider>
+          <Root />
+        </LocaleProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 

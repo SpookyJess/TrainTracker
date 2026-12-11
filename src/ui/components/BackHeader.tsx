@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { t } from '../strings';
 import { useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { PressableScale } from './PressableScale';
 
 export interface BackHeaderProps {
   onBack: () => void;
@@ -22,7 +23,7 @@ export function BackHeader({ onBack, label, icon = 'back', backLabel, right }: B
   const { colors, radius, font, minTouch } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: minTouch }}>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={backLabel ?? t('common.back')}
         onPress={onBack}
@@ -37,7 +38,7 @@ export function BackHeader({ onBack, label, icon = 'back', backLabel, right }: B
         })}
       >
         <Icon name={icon} color={colors.ink} size={24} />
-      </Pressable>
+      </PressableScale>
       <Text
         muted
         numberOfLines={1}
