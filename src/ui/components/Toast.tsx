@@ -1,19 +1,48 @@
 import { useSegments } from 'expo-router';
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
+import { useEffect, useSyncExternalStore } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  Keyframe,
+  ReduceMotion,
+  useReducedMotion,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EASE_OUT } from '../motion';
 import { useTheme } from '../theme';
-import { Icon } from './Icon';
 import { TAB_BAR_HEIGHT } from './TabBar';
 import { Text } from './Text';
 
 /** How long a toast stays on screen, fade-out included. */
 export const TOAST_MS = 3000;
 const ENTER_MS = 200;
-const EXIT_MS = 150;
-/** Strong ease-out for UI entrances (expo-animation skill). */
-const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+/** It leaves the way it came, a little quicker. */
+const EXIT_MS = 160;
+
+// Layout-animation builders live at module scope.
+const TOAST_ENTER = new Keyframe({
+  0: { opacity: 0, transform: [{ translateY: 8 }] },
+  100: { opacity: 1, transform: [{ translateY: 0 }], easing: EASE_OUT },
+}).duration(ENTER_MS);
+const TOAST_EXIT = new Keyframe({
+  0: { opacity: 1, transform: [{ translateY: 0 }] },
+  100: { opacity: 0, transform: [{ translateY: 8 }], easing: EASE_OUT },
+}).duration(EXIT_MS);
+const TOAST_ENTER_REDUCED = FadeIn.duration(ENTER_MS);
+const TOAST_EXIT_REDUCED = FadeOut.duration(EXIT_MS);
+/**
+ * The record disc grows in from 0.9 just behind the block (no overshoot: nothing was flung).
+ * Skipped with reduce motion on.
+ */
+const DISC_ENTER = new Keyframe({
+  0: { opacity: 0, transform: [{ scale: 0.9 }] },
+  100: { opacity: 1, transform: [{ scale: 1 }], easing: EASE_OUT },
+})
+  .duration(250)
+  .delay(60)
+  .reduceMotion(ReduceMotion.System);
 
 interface ToastState {
   id: number;
@@ -64,49 +93,28 @@ export function ToastHost() {
 }
 
 /**
- * A short, non-blocking notice. Enters with a 200 ms fade and an 8 px rise (opacity only with
- * reduce motion on), fades out after 3 s. Announced to screen readers.
+ * A short, non-blocking notice on an iron block, led by the yellow record disc (the toast only
+ * announces records). Rises 8 px with a 200 ms fade while the disc grows in; after 3 s it
+ * sinks back out the same way, quicker (fades only with reduce motion on). Announced to screen
+ * readers.
  */
 function ToastView({ id, message, overTabs }: { id: number; message: string; overTabs: boolean }) {
   const { colors, radius, font, space } = useTheme();
   const insets = useSafeAreaInsets();
-  const [opacity] = useState(() => new Animated.Value(0));
-  const [rise] = useState(() => new Animated.Value(8));
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    let cancelled = false;
-    let running: Animated.CompositeAnimation | null = null;
     AccessibilityInfo.announceForAccessibility(message);
-    const enter = (reduced: boolean) => {
-      if (cancelled) return;
-      const timing = { toValue: 0, duration: ENTER_MS, easing: EASE_OUT, useNativeDriver: true };
-      const fade = Animated.timing(opacity, { ...timing, toValue: 1 });
-      if (reduced) rise.setValue(0);
-      running = reduced ? fade : Animated.parallel([fade, Animated.timing(rise, timing)]);
-      running.start();
-    };
-    AccessibilityInfo.isReduceMotionEnabled().then(enter, () => enter(true));
-    const hide = setTimeout(() => {
-      running = Animated.timing(opacity, {
-        toValue: 0,
-        duration: EXIT_MS,
-        easing: EASE_OUT,
-        useNativeDriver: true,
-      });
-      running.start(({ finished }) => {
-        if (finished) dismissToast(id);
-      });
-    }, TOAST_MS - EXIT_MS);
-    return () => {
-      cancelled = true;
-      clearTimeout(hide);
-      running?.stop();
-    };
-  }, [id, message, opacity, rise]);
+    // Unmounting plays the exit; the whole stay, exit included, is TOAST_MS.
+    const hide = setTimeout(() => dismissToast(id), TOAST_MS - EXIT_MS);
+    return () => clearTimeout(hide);
+  }, [id, message]);
 
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
+      entering={reduced ? TOAST_ENTER_REDUCED : TOAST_ENTER}
+      exiting={reduced ? TOAST_EXIT_REDUCED : TOAST_EXIT}
       style={{
         position: 'absolute',
         left: space.lg,
@@ -117,43 +125,46 @@ function ToastView({ id, message, overTabs }: { id: number; message: string; ove
         alignItems: 'center',
       }}
     >
-      <Animated.View
+      <View
         accessibilityLiveRegion="polite"
         style={{
-          opacity,
-          transform: [{ translateY: rise }],
           flexDirection: 'row',
           alignItems: 'center',
           gap: space.sm,
           maxWidth: '100%',
-          paddingVertical: 10,
-          paddingLeft: 10,
+          paddingVertical: space.md,
+          paddingLeft: space.md,
           paddingRight: space.lg,
-          borderRadius: radius.pill,
-          backgroundColor: colors.text,
+          borderRadius: radius.button,
+          borderCurve: 'continuous',
+          backgroundColor: colors.action,
           boxShadow: '0 4px 16px rgba(0, 0, 0, 0.18)',
         }}
       >
-        <View
+        <Animated.View
+          entering={DISC_ENTER}
           style={{
-            width: 26,
-            height: 26,
+            width: 24,
+            height: 24,
             borderRadius: radius.pill,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: colors.accent,
+            borderWidth: 2.5,
+            borderColor: colors.onAction,
+            backgroundColor: colors.legs,
           }}
-        >
-          <Icon name="up" color={colors.onAccent} size={16} />
-        </View>
+        />
         <Text
           tabular
           numberOfLines={2}
-          style={{ flexShrink: 1, color: colors.bg, fontFamily: font.family.semibold }}
+          style={{
+            flexShrink: 1,
+            color: colors.onAction,
+            fontSize: font.size.bodyLarge,
+            fontFamily: font.family.semibold,
+          }}
         >
           {message}
         </Text>
-      </Animated.View>
-    </View>
+      </View>
+    </Animated.View>
   );
 }

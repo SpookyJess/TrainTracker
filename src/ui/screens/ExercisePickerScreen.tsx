@@ -1,15 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, TextInput, View } from 'react-native';
+import { FlatList, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseName, MUSCLE_GROUPS, sortByName, type Exercise } from '../../services';
-import { Button, ExerciseIcon, Icon, Text } from '../components';
+import { BackHeader, Button, Chip, ExerciseIcon, Icon, Text } from '../components';
 import { useExerciseList } from '../hooks/useExercises';
 import { useLocale } from '../LocaleProvider';
 import { deliverPickedExercises } from '../pickerSelection';
 import { equipmentLabel, muscleGroupLabel, t } from '../strings';
 import { useTheme } from '../theme';
+import { PressableScale } from '../components/PressableScale';
 
 /**
  * Multi-select exercise picker (modal). Confirming hands the ids, in tap order, to the opener
@@ -55,28 +56,10 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
 
   const header = (
     <View style={{ gap: space.md, paddingBottom: space.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('picker.close')}
-          onPress={() => dismiss(null)}
-          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <Icon name="x" color={colors.text} size={22} />
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          style={{
-            flex: 1,
-            textAlign: 'center',
-            fontFamily: font.family.bold,
-            fontSize: font.size.bodyLarge + 1,
-          }}
-        >
-          {t('picker.title')}
-        </Text>
-        <View style={{ width: 44 }} />
-      </View>
+      <BackHeader icon="x" backLabel={t('picker.close')} onBack={() => dismiss(null)} />
+      <Text variant="title" accessibilityRole="header">
+        {t('picker.title')}
+      </Text>
       <View
         style={{
           flexDirection: 'row',
@@ -85,7 +68,8 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
           minHeight: 44,
           paddingHorizontal: space.md,
           borderRadius: radius.button,
-          backgroundColor: colors.surface2,
+          borderCurve: 'continuous',
+          backgroundColor: colors.sunk,
         }}
       >
         <Icon name="search" color={colors.muted} size={18} />
@@ -100,8 +84,8 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
           style={{
             flex: 1,
             minHeight: 44,
-            color: colors.text,
-            fontFamily: font.family.regular,
+            color: colors.ink,
+            fontFamily: font.family.medium,
             fontSize: font.size.body,
           }}
         />
@@ -110,32 +94,12 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
         {MUSCLE_GROUPS.map((g) => {
           const on = group === g;
           return (
-            <Pressable
+            <Chip
               key={g}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
+              label={muscleGroupLabel(g)}
+              selected={on}
               onPress={() => setGroup(on ? null : g)}
-              style={({ pressed }) => ({
-                minHeight: 44,
-                justifyContent: 'center',
-                paddingHorizontal: 14,
-                borderRadius: radius.pill,
-                borderWidth: 1,
-                borderColor: on ? colors.text : colors.border,
-                backgroundColor: on ? colors.text : colors.surface,
-                opacity: pressed ? 0.75 : 1,
-              })}
-            >
-              <Text
-                style={{
-                  fontFamily: font.family.semibold,
-                  fontSize: font.size.small,
-                  color: on ? colors.bg : colors.text,
-                }}
-              >
-                {muscleGroupLabel(g)}
-              </Text>
-            </Pressable>
+            />
           );
         })}
       </View>
@@ -147,7 +111,7 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
     const sub = equipmentLabel(item.equipment) ?? muscleGroupLabel(item.muscleGroup);
     const name = exerciseName(item, language);
     return (
-      <Pressable
+      <PressableScale
         accessibilityRole="checkbox"
         accessibilityState={{ checked: on }}
         accessibilityLabel={`${name}, ${sub}`}
@@ -157,17 +121,18 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
           flexDirection: 'row',
           alignItems: 'center',
           gap: space.md,
-          padding: space.sm,
-          paddingRight: space.md,
-          borderRadius: radius.card,
-          borderWidth: 1,
-          borderColor: on ? colors.text : colors.border,
-          backgroundColor: pressed ? colors.surface2 : colors.surface,
+          padding: space.sm - 2,
+          paddingRight: space.md - 2,
+          borderRadius: radius.button,
+          borderCurve: 'continuous',
+          borderWidth: 2,
+          borderColor: on ? colors.ink : 'transparent',
+          backgroundColor: pressed ? colors.sunk : colors.surface,
         })}
       >
         <ExerciseIcon exercise={item} size={52} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontFamily: font.family.semibold }} numberOfLines={2}>
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text variant="rowTitle" style={{ fontSize: 20, lineHeight: 23 }} numberOfLines={2}>
             {name}
           </Text>
           <Text variant="small" muted numberOfLines={1}>
@@ -176,19 +141,20 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
         </View>
         <View
           style={{
-            width: 32,
-            height: 32,
-            borderRadius: radius.pill,
+            width: 30,
+            height: 30,
+            borderRadius: radius.row - 2,
+            borderCurve: 'continuous',
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 2,
-            borderColor: on ? colors.accent : colors.border,
-            backgroundColor: on ? colors.accent : 'transparent',
+            borderColor: on ? colors.action : colors.line,
+            backgroundColor: on ? colors.action : 'transparent',
           }}
         >
-          <Icon name="check" color={on ? colors.onAccent : colors.muted} size={16} />
+          {on ? <Icon name="check" color={colors.onAction} size={16} strokeWidth={2.6} /> : null}
         </View>
-      </Pressable>
+      </PressableScale>
     );
   };
 
@@ -222,7 +188,7 @@ export function ExercisePickerScreen({ request }: { request: string | undefined 
           paddingTop: space.md,
           paddingBottom: insets.bottom + space.md,
           borderTopWidth: 1,
-          borderTopColor: colors.border,
+          borderTopColor: colors.line,
           backgroundColor: colors.surface,
         }}
       >

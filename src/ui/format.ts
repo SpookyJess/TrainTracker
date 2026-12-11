@@ -1,4 +1,5 @@
 // Display helpers shared by the screens (pure; text comes from strings.ts).
+import type { MovementFamily } from '../domain/families';
 import { kgToLb } from '../domain/units';
 import type { RoutineEditorItem, WeightUnit } from '../services';
 import { getLanguage, type Language } from './i18n';
@@ -133,4 +134,42 @@ export function weightNumber(kg: number, unit: WeightUnit, decimals = 2): string
 /** A weight with its unit: "62,5 kg", "135 lb". */
 export function weightText(kg: number, unit: WeightUnit, decimals = 2): string {
   return t(unit === 'lb' ? 'unit.lb' : 'unit.kg', { n: weightNumber(kg, unit, decimals) });
+}
+
+/** "25, 5 y 1,25" / "25, 5 and 1,25": items joined as in a sentence. */
+export function listText(items: readonly string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} ${t('common.and')} ${items[items.length - 1]}`;
+}
+
+/**
+ * `text` for use mid-sentence: the first letter lowercased ("Pecho" -> "pecho"), unless the
+ * word looks like an acronym or a name with capitals inside ("EZ", "1RM").
+ */
+export function inlineText(text: string): string {
+  const [first, second] = text;
+  if (!first || (second && second !== second.toLowerCase())) return text;
+  return first.toLowerCase() + text.slice(1);
+}
+
+/** Meta details joined as a phrase: "7 ejercicios, hace 5 días"; later parts go mid-sentence. */
+export function metaText(parts: readonly (string | null | undefined)[]): string {
+  return parts
+    .filter((p): p is string => !!p)
+    .map((p, i) => (i === 0 ? p : inlineText(p)))
+    .join(', ');
+}
+
+/** "empuje", "tirón", "pierna", "core". */
+export function familyLabel(family: MovementFamily): string {
+  return t(`family.${family}`);
+}
+
+/** "2 h 10 min", "52 h", "45 min" (minutes rounded; 0 shows "0 min"). */
+export function formatMinutes(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h === 0) return t('duration.m', { m });
+  return m === 0 ? t('duration.h', { h }) : t('duration.hm', { h, m });
 }

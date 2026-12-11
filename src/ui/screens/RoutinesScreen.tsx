@@ -1,33 +1,34 @@
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { RoutineSummary } from '../../services';
 import { Button, Card, Icon, Screen, Text } from '../components';
-import { lastDoneLabel, muscleGroupsList } from '../format';
+import { lastDoneLabel, metaText, muscleGroupsList } from '../format';
 import { useStartWorkout } from '../hooks/useActiveWorkout';
 import { useRoutines } from '../hooks/useRoutines';
 import { useLocale } from '../LocaleProvider';
 import { t, tCount } from '../strings';
-import { useTheme } from '../theme';
+import { NOTCH, useTheme } from '../theme';
+import { PressableScale } from '../components/PressableScale';
 
 export function RoutinesScreen() {
   // Re-render in a new language at once (see i18n.ts).
   useLocale();
   const router = useRouter();
-  const { colors } = useTheme();
   const routines = useRoutines();
   const starter = useStartWorkout();
   const now = new Date();
   const list = routines.data?.routines;
 
   return (
-    <Screen>
+    <Screen contentStyle={{ gap: 10 }}>
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
           paddingTop: 8,
+          paddingBottom: 6,
         }}
       >
         <Text variant="title" accessibilityRole="header">
@@ -39,7 +40,6 @@ export function RoutinesScreen() {
           icon="plus"
           variant="ghost"
           onPress={() => router.push('/rutina/nueva')}
-          style={{ backgroundColor: colors.surface }}
         />
       </View>
 
@@ -51,7 +51,7 @@ export function RoutinesScreen() {
 
       {list && list.length === 0 ? (
         <Card>
-          <Text variant="bodyLarge">{t('routines.emptyTitle')}</Text>
+          <Text variant="rowTitle">{t('routines.emptyTitle')}</Text>
           <Text muted>{t('routines.emptyBody')}</Text>
         </Card>
       ) : null}
@@ -70,6 +70,7 @@ export function RoutinesScreen() {
   );
 }
 
+/** A routine: family notch, condensed name, what it trains, when it was last done and ▷. */
 function RoutineCard({
   routine,
   now,
@@ -83,38 +84,51 @@ function RoutineCard({
   onStart: () => void;
   starting: boolean;
 }) {
-  const { colors, radius, font, space } = useTheme();
-  const meta = [tCount('count.exercises', routine.exerciseCount)];
-  if (routine.muscleGroups.length > 0) meta.push(muscleGroupsList(routine.muscleGroups));
+  const { colors, radius, space } = useTheme();
+  const meta = metaText([
+    tCount('count.exercises', routine.exerciseCount),
+    routine.muscleGroups.length > 0 ? muscleGroupsList(routine.muscleGroups) : null,
+  ]);
   const last = lastDoneLabel(routine.lastDoneAt, now);
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${routine.name}, ${meta.join(', ')}, ${last}`}
+      accessibilityLabel={`${routine.name}, ${meta}, ${last}`}
       onPress={onOpen}
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.md,
-        padding: space.lg,
-        borderRadius: radius.card,
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: pressed ? colors.surface2 : colors.surface,
+        paddingVertical: 14,
+        paddingLeft: routine.family ? 10 : space.lg,
+        paddingRight: space.md,
+        borderRadius: radius.button,
+        borderCurve: 'continuous',
+        backgroundColor: pressed ? colors.sunk : colors.surface,
       })}
     >
+      {routine.family ? (
+        <View
+          style={{
+            width: NOTCH,
+            alignSelf: 'stretch',
+            borderRadius: NOTCH / 2,
+            backgroundColor: colors[routine.family],
+          }}
+        />
+      ) : null}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ fontFamily: font.family.bold, fontSize: 17 }} numberOfLines={2}>
+        <Text variant="rowTitle" numberOfLines={2}>
           {routine.name}
         </Text>
         <Text variant="small" muted numberOfLines={2}>
-          {meta.join(' · ')}
+          {meta}
         </Text>
         <Text variant="small" muted>
           {last}
         </Text>
       </View>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={t('routines.start', { name: routine.name })}
         accessibilityState={{ disabled: starting }}
@@ -124,15 +138,16 @@ function RoutineCard({
         style={({ pressed }) => ({
           width: 48,
           height: 48,
-          borderRadius: radius.pill,
+          borderRadius: radius.button,
+          borderCurve: 'continuous',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.accent,
-          opacity: starting ? 0.4 : pressed ? 0.75 : 1,
+          backgroundColor: colors.action,
+          opacity: starting ? 0.4 : pressed ? 0.8 : 1,
         })}
       >
-        <Icon name="play" color={colors.onAccent} size={20} />
-      </Pressable>
-    </Pressable>
+        <Icon name="play" color={colors.onAction} size={20} strokeWidth={2.4} />
+      </PressableScale>
+    </PressableScale>
   );
 }

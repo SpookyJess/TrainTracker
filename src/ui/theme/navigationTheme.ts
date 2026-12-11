@@ -3,8 +3,8 @@ import type { Theme } from './ThemeProvider';
 
 /**
  * Maps our tokens onto the navigation theme, so scene backgrounds and any built-in header match
- * the app (no white flash between screens in dark mode). Lime is never text, so `primary` is
- * the text color.
+ * the app (no white flash between screens in dark mode). The main action is iron, so `primary`
+ * is the ink color.
  */
 export function toNavigationTheme({ scheme, colors, font }: Theme): NavigationTheme {
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -12,12 +12,12 @@ export function toNavigationTheme({ scheme, colors, font }: Theme): NavigationTh
     ...base,
     dark: scheme === 'dark',
     colors: {
-      primary: colors.text,
+      primary: colors.ink,
       background: colors.bg,
       card: colors.surface,
-      text: colors.text,
-      border: colors.border,
-      notification: colors.accent,
+      text: colors.ink,
+      border: colors.line,
+      notification: colors.push,
     },
     fonts: {
       regular: { fontFamily: font.family.regular, fontWeight: '400' },

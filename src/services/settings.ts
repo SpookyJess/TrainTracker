@@ -1,5 +1,11 @@
 import { getSetting, setSetting } from '../db/settingsRepo';
 import type { SqlDatabase } from '../db/SqlDatabase';
+import {
+  DEFAULT_BAR_KG,
+  DEFAULT_BAR_LB,
+  STANDARD_PLATES_KG,
+  STANDARD_PLATES_LB,
+} from '../domain/plates';
 import type { WeightUnit } from '../domain/types';
 
 /** A language the app is shown in. */
@@ -18,6 +24,18 @@ export interface AppSettings {
   heightCm: number | null;
   /** 'system' follows the device language. */
   language: LanguageSetting;
+  /**
+   * Plate sizes the user's gym has, largest first, one set per unit so switching units keeps
+   * both choices. `platesKg` is in kg and `platesLb` in lb (not converted). May be empty.
+   */
+  platesKg: number[];
+  platesLb: number[];
+  /** Bar weight in kg, used when `unit` is 'kg'. */
+  barWeightKg: number;
+  /** Bar weight in lb (not converted), used when `unit` is 'lb'. */
+  barWeightLb: number;
+  /** Training days per week that count as a fulfilled week, 1..7. */
+  weeklyGoal: number;
 }
 
 /** 5 lb in kg, exactly (1 lb = 0.45359237 kg). */
@@ -35,6 +53,11 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   bodyWeightKg: null,
   heightCm: null,
   language: 'system',
+  platesKg: [...STANDARD_PLATES_KG],
+  platesLb: [...STANDARD_PLATES_LB],
+  barWeightKg: DEFAULT_BAR_KG,
+  barWeightLb: DEFAULT_BAR_LB,
+  weeklyGoal: 3,
 };
 
 /** Keys in the settings table. (The old `default_rest_s` key, if stored, is ignored.) */
@@ -44,6 +67,11 @@ export const SETTING_KEYS = {
   bodyWeightKg: 'body_weight_kg',
   heightCm: 'height_cm',
   language: 'language',
+  platesKg: 'plates_kg',
+  platesLb: 'plates_lb',
+  barWeightKg: 'bar_weight_kg',
+  barWeightLb: 'bar_weight_lb',
+  weeklyGoal: 'weekly_goal',
 } as const satisfies Record<keyof AppSettings, string>;
 
 const MISSING = Symbol('missing');
@@ -52,12 +80,25 @@ function isPositive(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
 
+function isWeeklyGoal(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 7;
+}
+
 function isUnit(value: unknown): value is WeightUnit {
   return value === 'kg' || value === 'lb';
 }
 
 function isLanguage(value: unknown): value is LanguageSetting {
   return value === 'system' || value === 'es' || value === 'en';
+}
+
+function isPlateList(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every(isPositive);
+}
+
+/** Plate sizes largest first, without duplicates. */
+function normalizePlates(plates: number[]): number[] {
+  return [...new Set(plates)].sort((a, b) => b - a);
 }
 
 /** Whether `value` is valid for the field (positive numbers; null allowed for body data). */
@@ -72,6 +113,14 @@ function isValid(key: keyof AppSettings, value: unknown): boolean {
       return value === null || isPositive(value);
     case 'language':
       return isLanguage(value);
+    case 'platesKg':
+    case 'platesLb':
+      return isPlateList(value);
+    case 'barWeightKg':
+    case 'barWeightLb':
+      return isPositive(value);
+    case 'weeklyGoal':
+      return isWeeklyGoal(value);
   }
 }
 
@@ -93,12 +142,26 @@ export async function getAppSettings(db: SqlDatabase): Promise<AppSettings> {
   const weight = await read('bodyWeightKg');
   const height = await read('heightCm');
   const language = await read('language');
+  const platesKg = await read('platesKg');
+  const platesLb = await read('platesLb');
+  const barKg = await read('barWeightKg');
+  const barLb = await read('barWeightLb');
+  const goal = await read('weeklyGoal');
   return {
     weightStepKg: isPositive(step) ? step : defaultWeightStepKg(unit),
     unit,
     bodyWeightKg: isPositive(weight) ? weight : null,
     heightCm: isPositive(height) ? height : null,
     language: isLanguage(language) ? language : d.language,
+    platesKg: normalizePlates(isPlateList(platesKg) ? platesKg : d.platesKg),
+    platesLb: normalizePlates(isPlateList(platesLb) ? platesLb : d.platesLb),
+    barWeightKg: isPositive(barKg) ? barKg : d.barWeightKg,
+    barWeightLb: isPositive(barLb) ? barLb : d.barWeightLb,
+    // Stored values outside 1..7 are clamped; non-integers fall back to the default.
+    weeklyGoal:
+      typeof goal === 'number' && Number.isInteger(goal)
+        ? Math.min(7, Math.max(1, goal))
+        : d.weeklyGoal,
   };
 }
 
@@ -122,6 +185,8 @@ export async function updateAppSettings(
   }
   const current = await getAppSettings(db);
   const values: Partial<AppSettings> = { ...patch };
+  if (patch.platesKg !== undefined) values.platesKg = normalizePlates(patch.platesKg);
+  if (patch.platesLb !== undefined) values.platesLb = normalizePlates(patch.platesLb);
   if (
     patch.unit !== undefined &&
     patch.unit !== current.unit &&

@@ -11,7 +11,7 @@ export interface SegmentedProps<T extends string> {
   accessibilityLabel: string;
 }
 
-/** Segmented control on a surface2 track; the selected segment is a surface pill. */
+/** Segmented control on a sunk track; the selected segment is a raised paper block. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -29,7 +29,7 @@ export function Segmented<T extends string>({
         gap: 4,
         borderRadius: radius.button,
         borderCurve: 'continuous',
-        backgroundColor: colors.surface2,
+        backgroundColor: colors.sunk,
       }}
     >
       {options.map((o) => {
@@ -51,13 +51,14 @@ export function Segmented<T extends string>({
               borderRadius: radius.button - 3,
               borderCurve: 'continuous',
               backgroundColor: selected ? colors.surface : 'transparent',
+              boxShadow: selected ? '0 1px 2px rgba(0, 0, 0, 0.08)' : undefined,
             }}
           >
             <Text
               muted={!selected}
               style={{
-                fontSize: font.size.body - 1,
-                fontFamily: selected ? font.family.bold : font.family.semibold,
+                fontSize: font.size.body,
+                fontFamily: selected ? font.family.bold : font.family.medium,
               }}
             >
               {o.label}

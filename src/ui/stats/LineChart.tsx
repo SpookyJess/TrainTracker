@@ -18,14 +18,17 @@ export interface LineChartProps {
   values: number[];
   /** Screen-reader summary (first and last values). */
   accessibilityLabel: string;
+  /** Fill of the last point: the exercise's family color. */
+  lastColor: string;
 }
 
 /**
- * Line chart drawn with react-native-svg: the line in `text`, faint `border` guides and the
- * last point as a lime dot with a `text` ring. No points: a short muted note instead.
+ * Line chart drawn with react-native-svg straight on the background: one iron stroke, faint
+ * `line` guides and the last point as a dot in `lastColor` ringed with the background. No
+ * points: a short muted note instead.
  */
-export function LineChart({ values, accessibilityLabel }: LineChartProps) {
-  const { colors, radius, space } = useTheme();
+export function LineChart({ values, accessibilityLabel, lastColor }: LineChartProps) {
+  const { colors, space } = useTheme();
   const [width, setWidth] = useState(0);
   const points = chartPoints(values, width, HEIGHT, PAD_X, PAD_Y);
   const last = points[points.length - 1];
@@ -38,12 +41,6 @@ export function LineChart({ values, accessibilityLabel }: LineChartProps) {
       onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
       style={{
         height: HEIGHT,
-        backgroundColor: colors.surface,
-        borderColor: colors.border,
-        borderWidth: 1,
-        borderRadius: radius.card,
-        borderCurve: 'continuous',
-        overflow: 'hidden',
         justifyContent: 'center',
       }}
     >
@@ -60,14 +57,14 @@ export function LineChart({ values, accessibilityLabel }: LineChartProps) {
               x2={width - PAD_X}
               y1={HEIGHT * f}
               y2={HEIGHT * f}
-              stroke={colors.border}
+              stroke={colors.line}
               strokeWidth={1}
             />
           ))}
           {points.length > 1 ? (
             <Path
               d={chartPath(points)}
-              stroke={colors.text}
+              stroke={colors.ink}
               strokeWidth={2.5}
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -78,10 +75,10 @@ export function LineChart({ values, accessibilityLabel }: LineChartProps) {
             <Circle
               cx={last.x}
               cy={last.y}
-              r={6}
-              fill={colors.accent}
-              stroke={colors.text}
-              strokeWidth={2}
+              r={7}
+              fill={lastColor}
+              stroke={colors.bg}
+              strokeWidth={3}
             />
           ) : null}
         </Svg>

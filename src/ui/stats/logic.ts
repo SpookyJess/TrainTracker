@@ -9,7 +9,7 @@ import type {
   StatsSet,
   WeightUnit,
 } from '../../services';
-import { formatDecimal, weightNumber, weightText } from '../format';
+import { formatDecimal, listText, weightNumber, weightText } from '../format';
 import { t, type StringKey } from '../strings';
 import { formatClock } from '../workout/logic';
 
@@ -123,7 +123,7 @@ export function changePill(
   const up = change > 0;
   return {
     direction: up ? 'up' : 'down',
-    text: t('stats.change', { value: `${up ? '+' : '-'}${value}` }),
+    text: t(up ? 'stats.changeUp' : 'stats.changeDown', { value }),
     accessibilityLabel: t(up ? 'stats.changeUpA11y' : 'stats.changeDownA11y', { value }),
   };
 }
@@ -199,31 +199,40 @@ export function statCards(view: ExerciseStatsView, unit: WeightUnit): StatCard[]
 }
 
 /**
- * One "Últimas sesiones" row: "62,5 × 8 · 8 · 7". The weight is written again only when it
- * changes ("60 × 8 · 55 × 6"); bodyweight without ballast is reps only, time and cardio list
- * their durations or distances.
+ * One "Últimas sesiones" row, written as in the notebook: "62,5 kg × 8, 8 y 7". The weight is
+ * written again only when it changes ("60 kg × 8 y 50 kg × 6"); bodyweight without ballast is
+ * reps only, time and cardio list their durations or distances.
  */
 export function sessionSetsText(type: ExerciseType, sets: StatsSet[], unit: WeightUnit): string {
-  if (type === 'time') return sets.map((s) => durationText(s.durationS ?? 0)).join(' · ');
+  if (type === 'time') return listText(sets.map((s) => durationText(s.durationS ?? 0)));
   if (type === 'cardio') {
-    return sets
-      .map((s) =>
+    return listText(
+      sets.map((s) =>
         s.distanceM !== null ? distanceText(s.distanceM) : durationText(s.durationS ?? 0),
-      )
-      .join(' · ');
+      ),
+    );
   }
   let lastWeight: number | null | undefined;
-  return sets
-    .map((s) => {
+  return listText(
+    sets.map((s) => {
       const reps = s.reps === null ? '–' : String(s.reps);
       const weight = s.weightKg !== null && s.weightKg > 0 ? s.weightKg : null;
       const same = weight === lastWeight;
       lastWeight = weight;
       if (same || weight === null) return reps;
-      const w = weightNumber(weight, unit);
+      const w = weightText(weight, unit);
       return `${type === 'bodyweight' ? '+' : ''}${w} × ${reps}`;
-    })
-    .join(' · ');
+    }),
+  );
+}
+
+/**
+ * A value with its unit split for the big figure: "101,3 kg" -> ["101,3", "kg"], "1:30 min" ->
+ * ["1:30", "min"]. A value with no trailing unit word keeps an empty unit.
+ */
+export function splitUnit(text: string): [string, string] {
+  const match = /^(.*\d.*?)\s+([^\d\s]+)$/.exec(text);
+  return match ? [match[1], match[2]] : [text, ''];
 }
 
 /** "Mié 9 dic" / "Wed, Dec 9", in local time. */

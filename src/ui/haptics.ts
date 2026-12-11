@@ -7,12 +7,22 @@ export function tickHaptic(): void {
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
 }
 
-/** New record toast: one light tick, fired when the toast appears. */
+/** New record toast: the success pattern, fired when the toast appears. */
 export function recordHaptic(): void {
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
 }
 
 /** A segmented control moved to another option. */
 export function selectionHaptic(): void {
   Haptics.selectionAsync().catch(() => undefined);
+}
+
+/** A dragged sheet released short of dismissing snaps home. */
+export function snapHaptic(): void {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+}
+
+/** The workout was finished and saved. */
+export function successHaptic(): void {
+  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
 }

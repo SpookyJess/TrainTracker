@@ -388,7 +388,7 @@ function pad2(n: number): string {
 }
 
 /** YYYY-MM-DD of an ISO instant in the device's local timezone. */
-function localDay(iso: string): string {
+export function localDay(iso: string): string {
   const d = new Date(iso);
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
@@ -460,6 +460,31 @@ export interface WorkoutSummaryRow {
   startedAt: string;
   finishedAt: string;
   exerciseCount: number;
+  /** Muscle group of each exercise, in workout order (one entry per exercise). */
+  muscleGroups: string[];
+}
+
+/** Muscle groups of each finished workout started within [fromIso, toIso], in workout order. */
+async function workoutGroups(
+  db: SqlDatabase,
+  fromIso: string,
+  toIso: string,
+): Promise<Map<number, string[]>> {
+  const rows = await db.all<{ workout_id: number; muscle_group: string }>(
+    `SELECT we.workout_id, e.muscle_group FROM workout_exercises we
+     JOIN workouts w ON w.id = we.workout_id
+     JOIN exercises e ON e.id = we.exercise_id
+     WHERE w.finished_at IS NOT NULL AND w.started_at >= ? AND w.started_at <= ?
+     ORDER BY we.workout_id, we.position, we.id`,
+    [fromIso, toIso],
+  );
+  const byWorkout = new Map<number, string[]>();
+  for (const r of rows) {
+    const list = byWorkout.get(r.workout_id) ?? [];
+    list.push(r.muscle_group);
+    byWorkout.set(r.workout_id, list);
+  }
+  return byWorkout;
 }
 
 /**
@@ -485,12 +510,14 @@ export async function listFinishedWorkouts(
      ORDER BY w.started_at DESC, w.id DESC`,
     [fromIso, toIso],
   );
+  const groups = await workoutGroups(db, fromIso, toIso);
   return rows.map((r) => ({
     id: r.id,
     routineName: r.routine_name,
     startedAt: r.started_at,
     finishedAt: r.finished_at,
     exerciseCount: r.exercise_count,
+    muscleGroups: groups.get(r.id) ?? [],
   }));
 }
 

@@ -86,7 +86,7 @@ const BMI_LABEL: Record<BmiCategory, StringKey> = {
   obese: 'profile.bmiObese',
 };
 
-/** "IMC 22,9 · Normal", or "Añade peso y altura" while either is missing. */
+/** "IMC 22,9: Normal", or "Añade peso y altura" while either is missing. */
 export function bmiText(weightKg: number | null, heightCm: number | null): string {
   const value = weightKg !== null && heightCm !== null ? bmi(weightKg, heightCm) : null;
   if (value === null) return t('profile.bmiEmpty');
@@ -162,4 +162,23 @@ export function recordDateLabel(iso: string): string {
     month: t(`date.monthAbbr.${d.getMonth()}` as StringKey),
     year: d.getFullYear(),
   });
+}
+
+/** Limits, precision and −/+ step of the bar weight, in the unit shown. */
+export const BAR_RULES: Record<WeightUnit, NumberInputRules & { step: number }> = {
+  kg: { min: 1, max: 50, decimals: 1, step: 2.5 },
+  lb: { min: 1, max: 110, decimals: 1, step: 5 },
+};
+
+/** The bar one step lighter or heavier, snapped to the step grid (7 kg + -> 7,5) and clamped. */
+export function stepBar(current: number, dir: 1 | -1, unit: WeightUnit): number {
+  const { min, max, step } = BAR_RULES[unit];
+  const grid = current / step;
+  const next = (dir > 0 ? Math.floor(grid + 1e-9) + 1 : Math.ceil(grid - 1e-9) - 1) * step;
+  return Math.min(max, Math.max(min, Math.round(next * 100) / 100));
+}
+
+/** The plate list with `plate` added, or removed if it was there (the service sorts it). */
+export function togglePlate(plates: readonly number[], plate: number): number[] {
+  return plates.includes(plate) ? plates.filter((p) => p !== plate) : [...plates, plate];
 }

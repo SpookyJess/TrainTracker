@@ -6,6 +6,7 @@ import type {
   ExerciseType,
   PreviousSet,
   SetAdjustment,
+  SetKind,
   SetValues,
   SetView,
   Suggestion,
@@ -14,7 +15,8 @@ import type {
   WorkoutView,
 } from '../../services';
 import { pickActiveSet } from '../../services/workout';
-import { formatDecimal, weightNumber, weightText } from '../format';
+import { formatDecimal, metaText, weightNumber, weightText } from '../format';
+import { sessionSetsText } from '../stats/logic';
 import { equipmentLabel, muscleGroupLabel, t } from '../strings';
 
 /** "m:ss", or "h:mm:ss" from one hour. Negative values count as 0. */
@@ -75,6 +77,32 @@ export function setLabels(sets: Pick<SetView, 'kind'>[]): string[] {
   });
 }
 
+/** What a notebook row shows on its left: "Serie 1", "Calent." or "Drop". */
+export function setRowName(label: string, kind: SetKind): string {
+  if (kind === 'warmup') return t('workout.warmupRow');
+  if (kind === 'drop') return t('workout.dropRow');
+  return t('workout.setNumber', { n: label });
+}
+
+/**
+ * A set as written in the notebook: "82,5 kg × 8", "+10 kg × 8" or "12 reps" (bodyweight),
+ * "45 s" or "20 min". Missing values read "–".
+ */
+export function setValueText(
+  set: Pick<SetView, 'weightKg' | 'reps' | 'durationS'>,
+  type: ExerciseType,
+  unit: WeightUnit,
+): string {
+  if (type === 'time' || type === 'cardio') return formatDuration(set.durationS, type);
+  const reps = formatReps(set.reps);
+  if (type === 'bodyweight') {
+    return set.weightKg
+      ? `+${weightText(set.weightKg, unit)} × ${reps}`
+      : t('unit.reps', { n: reps });
+  }
+  return `${set.weightKg === null ? '–' : weightText(set.weightKg, unit)} × ${reps}`;
+}
+
 /** Target as text: "8–12", "30 s" or null. */
 function targetText(ex: WorkoutExerciseView): string | null {
   if (ex.type === 'time' && ex.targets.durationS !== null) {
@@ -88,19 +116,33 @@ function targetText(ex: WorkoutExerciseView): string | null {
   return null;
 }
 
-/** Subtitle of the current exercise: "Barra · Pecho · objetivo 8–12". */
+/** Subtitle of the current exercise: "Barra, pecho, objetivo 8–12". */
 export function exerciseSubtitle(ex: WorkoutExerciseView): string {
   const target = targetText(ex);
-  return [
+  return metaText([
     equipmentLabel(ex.equipment),
     muscleGroupLabel(ex.muscleGroup),
     target ? t('workout.target', { target }) : null,
-  ]
-    .filter((p): p is string => !!p)
-    .join(' · ');
+  ]);
 }
 
-/** Subtitle of a "Siguiente" row: "3 × 8–12 · Peso corporal", "3 × 10–15 · Superserie". */
+/**
+ * What the last session did, from each set's "Anterior": "La última vez, 80 kg × 8, 8 y 7".
+ * Warmups are left out; null when there is nothing to show.
+ */
+export function lastTimeText(ex: WorkoutExerciseView, unit: WeightUnit): string | null {
+  const previous = ex.sets
+    .map((s) => s.previous)
+    .filter((p): p is PreviousSet => p !== null && p.kind !== 'warmup' && hasValue(p));
+  if (previous.length === 0) return null;
+  return t('workout.lastTime', { sets: sessionSetsText(ex.type, previous, unit) });
+}
+
+function hasValue(p: PreviousSet): boolean {
+  return p.weightKg !== null || p.reps !== null || p.durationS !== null || p.distanceM !== null;
+}
+
+/** Subtitle of a "Siguiente" row: "3 × 8–12, peso corporal", "3 × 10–15, superserie". */
 export function nextSubtitle(ex: WorkoutExerciseView): string {
   const target = targetText(ex);
   const n = ex.sets.length;
@@ -116,7 +158,7 @@ export function nextSubtitle(ex: WorkoutExerciseView): string {
       : (equipmentLabel(ex.equipment) ?? muscleGroupLabel(ex.muscleGroup));
   const parts = [sets, extra];
   if (done > 0) parts.push(t('workout.doneCount', { done, total: ex.sets.length }));
-  return parts.join(' · ');
+  return metaText(parts);
 }
 
 export type SuggestionDirection = 'up' | 'down' | 'same';

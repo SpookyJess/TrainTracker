@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseName, sortByName, type RecordRow, type WeightUnit } from '../../services';
-import { Icon, ListRow, Text } from '../components';
+import { BackHeader, Icon, ListRow, RecordDisc, Text } from '../components';
 import { useRecords } from '../hooks/useRecords';
 import type { Language } from '../i18n';
 import { useLocale } from '../LocaleProvider';
@@ -15,7 +15,7 @@ import { t } from '../strings';
 import { useTheme } from '../theme';
 
 /**
- * Récords: the best set of every exercise, with a search box (the list is loaded once and
+ * Récords: the best set of every exercise, each marked with the yellow record disc, with a search box (the list is loaded once and
  * filtered in memory, ignoring accents and case). A row opens the exercise's statistics.
  */
 export function RecordsScreen() {
@@ -35,28 +35,10 @@ export function RecordsScreen() {
 
   const header = (
     <View style={{ gap: space.md, paddingBottom: space.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          onPress={() => router.back()}
-          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <Icon name="back" color={colors.text} size={22} />
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          style={{
-            flex: 1,
-            textAlign: 'center',
-            fontFamily: font.family.bold,
-            fontSize: font.size.bodyLarge + 1,
-          }}
-        >
-          {t('records.title')}
-        </Text>
-        <View style={{ width: 44 }} />
-      </View>
+      <BackHeader onBack={() => router.back()} label={t('profile.title')} />
+      <Text variant="title" accessibilityRole="header">
+        {t('records.title')}
+      </Text>
       <View
         style={{
           flexDirection: 'row',
@@ -65,7 +47,8 @@ export function RecordsScreen() {
           minHeight: 44,
           paddingHorizontal: space.md,
           borderRadius: radius.button,
-          backgroundColor: colors.surface2,
+          borderCurve: 'continuous',
+          backgroundColor: colors.sunk,
         }}
       >
         <Icon name="search" color={colors.muted} size={18} />
@@ -82,8 +65,8 @@ export function RecordsScreen() {
           style={{
             flex: 1,
             minHeight: 44,
-            color: colors.text,
-            fontFamily: font.family.regular,
+            color: colors.ink,
+            fontFamily: font.family.medium,
             fontSize: font.size.body,
           }}
         />
@@ -119,7 +102,8 @@ export function RecordsScreen() {
           />
         ) : all.length === 0 ? (
           <View style={{ gap: space.xs, paddingVertical: 48, alignItems: 'center' }}>
-            <Text variant="bodyLarge">{t('records.emptyTitle')}</Text>
+            <RecordDisc size={40} />
+            <Text variant="rowTitle">{t('records.emptyTitle')}</Text>
             <Text muted style={{ textAlign: 'center' }}>
               {t('records.emptyBody')}
             </Text>
@@ -168,12 +152,14 @@ function RecordItem({
   const date = recordDateLabel(record.date);
   return (
     <ListRow
+      condensed
+      leading={<RecordDisc size={26} />}
       title={name}
       subtitle={date}
       accessibilityLabel={t('records.rowA11y', { name, record: what, date })}
       onPress={onPress}
       trailing={
-        <Text tabular style={{ fontFamily: font.family.bold }}>
+        <Text tabular style={{ fontFamily: font.family.condBold, fontSize: 20 }}>
           {what}
         </Text>
       }

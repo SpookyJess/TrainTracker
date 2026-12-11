@@ -20,6 +20,7 @@ import {
 } from '../../services';
 import { useDatabase } from '../AppDataProvider';
 import { useServiceQuery } from './useServiceQuery';
+import { enqueue } from './writeQueue';
 
 export interface RoutinesData {
   routines: RoutineSummary[];
@@ -153,18 +154,20 @@ export function useRoutineEditor(routeId: string) {
     /** Saves in one transaction; returns the routine id. */
     save: async (): Promise<number> => {
       if (!model) throw new Error('Routine not loaded');
-      const id = await saveRoutine(db, model);
+      const id = await enqueue(() => saveRoutine(db, model));
       setDirty(false);
       return id;
     },
     /** Copies the saved routine as "<name> <suffix>"; returns the copy's id. */
     duplicate: async (suffix: string): Promise<number> => {
       if (!model?.id) throw new Error('Routine not saved');
-      return duplicateRoutineNamed(db, model.id, suffix);
+      const id = model.id;
+      return enqueue(() => duplicateRoutineNamed(db, id, suffix));
     },
     deleteRoutine: async (): Promise<void> => {
       if (!model?.id) return;
-      await deleteRoutine(db, model.id);
+      const id = model.id;
+      await enqueue(() => deleteRoutine(db, id));
       setDirty(false);
     },
   };

@@ -108,7 +108,7 @@ El **1RM estimado** usa la fórmula de Epley: `peso × (1 + reps / 30)`.
 ## 🙌 Créditos
 
 - Ejercicios, fotos e instrucciones: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público, Unlicense). Nombres e instrucciones traducidos al español.
-- Tipografía: [Inter](https://rsms.me/inter/).
+- Tipografía: [Barlow y Barlow Condensed](https://github.com/jpt/barlow) (SIL Open Font License).
 
 ## 📄 Licencia
 

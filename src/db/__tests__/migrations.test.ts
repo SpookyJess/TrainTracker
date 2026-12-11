@@ -23,14 +23,16 @@ async function seedWorkout(db: SqlDatabase): Promise<{ workoutId: number; weId: 
 }
 
 describe('migrate', () => {
-  it('returns 2 and creates the 7 tables on an empty database', async () => {
+  it('returns 3 and creates the 9 tables on an empty database', async () => {
     const db = createTestDatabase();
-    expect(await migrate(db)).toBe(2);
+    expect(await migrate(db)).toBe(3);
     const tables = await db.all<{ name: string }>(
       `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`,
     );
     expect(tables.map((t) => t.name).sort()).toEqual([
+      'activities',
       'exercises',
+      'plans',
       'routine_exercises',
       'routines',
       'sets',
@@ -38,7 +40,7 @@ describe('migrate', () => {
       'workout_exercises',
       'workouts',
     ]);
-    expect(MIGRATIONS).toHaveLength(2);
+    expect(MIGRATIONS).toHaveLength(3);
   });
 
   it('gives workout_exercises nullable per-exercise targets', async () => {
@@ -54,7 +56,7 @@ describe('migrate', () => {
   it('is idempotent', async () => {
     const db = createTestDatabase();
     await migrate(db);
-    expect(await migrate(db)).toBe(2);
+    expect(await migrate(db)).toBe(3);
   });
 
   it('migration 2 adds nullable muscle columns and keeps existing rows', async () => {
@@ -65,7 +67,7 @@ describe('migrate', () => {
       `INSERT INTO exercises (name_es, name_en, name_search, type, muscle_group, is_custom)
        VALUES ('Mio', 'Mine', 'mio mine', 'weight_reps', 'back', 1)`,
     );
-    expect(await migrate(db)).toBe(2);
+    expect(await migrate(db)).toBe(3);
     const cols = await db.all<{ name: string; notnull: number }>(`PRAGMA table_info(exercises)`);
     for (const name of ['primary_muscles', 'secondary_muscles']) {
       expect(cols.find((c) => c.name === name)).toMatchObject({ notnull: 0 });
@@ -96,6 +98,22 @@ describe('migrate', () => {
        VALUES ('B', 'B', 'b b', 'weight_reps', 'back', 1)`,
     );
     expect(r.lastInsertRowId).toBe(150001);
+  });
+});
+
+describe('migration 3', () => {
+  it('upgrades a v2 database keeping its data and adding the day index', async () => {
+    const db = createTestDatabase();
+    await db.exec(MIGRATIONS[0]);
+    await db.exec(MIGRATIONS[1]);
+    await db.exec('PRAGMA user_version = 2');
+    await db.run(`INSERT INTO routines (name, created_at, updated_at) VALUES ('r', 'a', 'a')`);
+    expect(await migrate(db)).toBe(3);
+    expect(await db.all(`SELECT name FROM routines`)).toEqual([{ name: 'r' }]);
+    expect(await db.all(`SELECT id FROM activities`)).toEqual([]);
+    expect(await db.all(`SELECT id FROM plans`)).toEqual([]);
+    const idx = await db.all<{ name: string }>(`PRAGMA index_list(activities)`);
+    expect(idx.map((i) => i.name)).toContain('idx_activities_day');
   });
 });
 

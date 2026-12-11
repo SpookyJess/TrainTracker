@@ -92,6 +92,26 @@ const COLUMN_TYPES: Record<string, Record<string, string>> = {
     completed_at: 't',
   },
   settings: { key: 'T', value: 'T' },
+  activities: {
+    id: 'I',
+    day: 'T',
+    sport: 'T',
+    custom_name: 't',
+    duration_min: 'I',
+    note: 't',
+    created_at: 'T',
+  },
+  plans: {
+    id: 'I',
+    day: 'T',
+    routine_id: 'i',
+    routine_name: 't',
+    routine_snapshot: 't',
+    sport: 't',
+    custom_name: 't',
+    status: 't',
+    created_at: 'T',
+  },
 };
 
 function validValue(code: string, v: unknown): boolean {
@@ -120,9 +140,14 @@ const TABLES: { name: string; columns: string[] }[] = [
   'workout_exercises',
   'sets',
   'settings',
+  'activities',
+  'plans',
 ].map((name) => ({ name, columns: Object.keys(COLUMN_TYPES[name]) }));
 
 const TABLE_NAMES = TABLES.map((t) => t.name);
+
+/** Tables that older backups (before the migration that created them) may not contain. */
+const OPTIONAL_TABLES = ['activities', 'plans'];
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -198,6 +223,8 @@ function parseAndValidate(json: string): BackupFile {
     if (!TABLE_NAMES.includes(key)) throw new BackupError('invalid_data', `unknown table ${key}`);
   }
   for (const name of TABLE_NAMES) {
+    // Tables added by later migrations are absent from older backups: absent means empty.
+    if (tables[name] === undefined && OPTIONAL_TABLES.includes(name)) tables[name] = [];
     const rows = tables[name];
     if (!Array.isArray(rows))
       throw new BackupError('invalid_data', `table ${name} must be an array`);

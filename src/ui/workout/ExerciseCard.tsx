@@ -1,31 +1,37 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import {
   exerciseName,
+  groupFamily,
+  platesForSet,
+  type PlateSettings,
   type SetAdjustment,
   type SetValues,
   type SetView,
-  type WeightUnit,
   type WorkoutExerciseView,
 } from '../../services';
-import { Button, Card, Icon, Stepper, Text, type NumberEntry } from '../components';
-import { unitLabel, weightText } from '../format';
+import { Button, Card, ExerciseIcon, Icon, Stepper, Text, type NumberEntry } from '../components';
+import { unitLabel, weightNumber } from '../format';
 import { typedWeightToKg, weightInputRules, weightInputValue } from '../numberInput';
 import { useLocale } from '../LocaleProvider';
+import { splitUnit } from '../stats/logic';
 import { t } from '../strings';
 import { useTheme } from '../theme';
 import {
   exerciseSubtitle,
   formatDuration,
-  formatReps,
-  formatWeight,
+  lastTimeText,
   previousLabel,
   setLabels,
+  setRowName,
+  setValueText,
   suggestionText,
   type SuggestionDirection,
 } from './logic';
-import { SET_COLUMNS, SetRow, SINGLE_VALUE_WIDTH } from './SetRow';
+import { PlateDiagram } from './PlateDiagram';
+import { SetRow } from './SetRow';
+import { PressableScale } from '../components/PressableScale';
 
 /** Steps of the time steppers: 5 s for timed exercises, 1 min for cardio. */
 export const TIME_STEP_S = 5;
@@ -37,9 +43,11 @@ export const MAX_TYPED_MINUTES = 600;
 
 export interface ExerciseCardProps {
   exercise: WorkoutExerciseView;
-  /** Set the steppers edit (lime outline), or null when there are no sets. */
+  /** Set the steppers edit (highlighted in the notebook), or null when there are no sets. */
   editingSetId: number | null;
   weightStepKg: number;
+  /** Unit, plates and bar, for the plates to load under the steppers. */
+  plateSettings: PlateSettings;
   /** Show the suggestion chip (default true; off when correcting a past session). */
   showSuggestion?: boolean;
   /**
@@ -58,19 +66,17 @@ export interface ExerciseCardProps {
   onMenu: () => void;
 }
 
-function values(set: SetView, type: WorkoutExerciseView['type'], unit: WeightUnit): string[] {
-  if (type === 'time' || type === 'cardio') return [formatDuration(set.durationS, type)];
-  return [formatWeight(set.weightKg, unit), formatReps(set.reps)];
-}
-
 /**
- * Current exercise: name, subtitle, suggestion, set table, steppers, "+ Añadir serie" and (in
- * the workout in progress) the "Siguiente ejercicio" button.
+ * Current exercise (mockup "R-Entreno"): pictogram, name and what was done last time; the sets
+ * as notebook lines with the one being edited marked in the exercise's color; one full-width
+ * stepper per value; the plates to load for barbell lifts; then "Añadir serie" and (in the
+ * workout in progress) "Siguiente ejercicio".
  */
 export function ExerciseCard({
   exercise,
   editingSetId,
   weightStepKg,
+  plateSettings,
   showSuggestion = true,
   nextLabel,
   nextDisabled = false,
@@ -82,102 +88,100 @@ export function ExerciseCard({
   onAddSet,
   onMenu,
 }: ExerciseCardProps) {
-  const { colors, radius, font, space, minTouch } = useTheme();
+  const { colors, radius, space, minTouch } = useTheme();
   const { language, unit } = useLocale();
   const name = exerciseName(exercise, language);
   const labels = setLabels(exercise.sets);
   const timed = exercise.type === 'time' || exercise.type === 'cardio';
+  const cardio = exercise.type === 'cardio';
   const editing = exercise.sets.find((s) => s.id === editingSetId) ?? null;
+  const family = groupFamily(exercise.muscleGroup);
+  const accent = family ? colors[family] : colors.ink;
   const suggestion =
     showSuggestion && exercise.suggestion
       ? suggestionText(exercise.suggestion, exercise.type, unit)
       : null;
-  const headerStyle = { textAlign: 'center' as const };
-  const cardio = exercise.type === 'cardio';
+  const lastTime = lastTimeText(exercise, unit);
+  const plates =
+    editing && !timed ? platesForSet(editing.weightKg, { ...plateSettings, unit }, exercise) : null;
 
   return (
-    <Card style={{ marginHorizontal: space.lg }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
+    <Card style={{ marginHorizontal: space.lg, gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <ExerciseIcon
+          exercise={{
+            id: exercise.exerciseId,
+            muscleGroup: exercise.muscleGroup,
+            type: exercise.type,
+            equipment: exercise.equipment,
+          }}
+          size={56}
+        />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="cardTitle" accessibilityRole="header">
+          <Text
+            variant="exercise"
+            accessibilityRole="header"
+            style={{ fontSize: 26, lineHeight: 28 }}
+          >
             {name}
           </Text>
           <Text variant="small" muted>
-            {exerciseSubtitle(exercise)}
+            {lastTime ?? exerciseSubtitle(exercise)}
           </Text>
+          {lastTime ? (
+            <Text variant="small" muted>
+              {exerciseSubtitle(exercise)}
+            </Text>
+          ) : null}
         </View>
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel={t('workout.exerciseMenu', { name })}
           onPress={onMenu}
           style={({ pressed }) => ({
             width: minTouch,
             height: minTouch,
-            marginTop: -10,
             marginRight: -10,
+            alignSelf: 'flex-start',
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: radius.button,
-            backgroundColor: pressed ? colors.surface2 : 'transparent',
+            backgroundColor: pressed ? colors.sunk : 'transparent',
           })}
         >
-          <Icon name="more" color={colors.muted} size={22} />
-        </Pressable>
+          <Icon name="more" color={colors.muted} size={22} strokeWidth={3} />
+        </PressableScale>
       </View>
 
       {suggestion ? <SuggestionChip {...suggestion} /> : null}
 
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{ flexDirection: 'row', gap: SET_COLUMNS.gap, paddingHorizontal: 2 }}
-      >
-        <Text variant="label" style={[headerStyle, { width: SET_COLUMNS.label - 2, fontSize: 11 }]}>
-          {t('workout.colSet')}
-        </Text>
-        <Text variant="label" style={{ flex: 1, fontSize: 11 }}>
-          {t('workout.colPrevious')}
-        </Text>
-        {timed ? (
-          <Text variant="label" style={[headerStyle, { width: SINGLE_VALUE_WIDTH, fontSize: 11 }]}>
-            {t(exercise.type === 'cardio' ? 'workout.colMinutes' : 'workout.colTime')}
-          </Text>
-        ) : (
-          <>
-            <Text variant="label" style={[headerStyle, { width: SET_COLUMNS.kg, fontSize: 11 }]}>
-              {unitLabel(unit)}
-            </Text>
-            <Text variant="label" style={[headerStyle, { width: SET_COLUMNS.reps, fontSize: 11 }]}>
-              {t('workout.colReps')}
-            </Text>
-          </>
-        )}
-      </View>
-
-      <View style={{ gap: space.xs }}>
-        {exercise.sets.map((set, i) => (
-          <SetRow
-            key={set.id}
-            label={labels[i]}
-            warmup={set.kind === 'warmup'}
-            previous={previousLabel(set.previous, exercise.type, unit)}
-            values={values(set, exercise.type, unit)}
-            completed={set.completed}
-            editing={set.id === editingSetId}
-            onSelect={() => onSelectSet(set)}
-            onLongPress={() => onSetMenu(set)}
-          />
-        ))}
-      </View>
+      {exercise.sets.length > 0 ? (
+        <View style={{ gap: 2 }}>
+          {exercise.sets.map((set, i) => (
+            <SetRow
+              key={set.id}
+              label={labels[i]}
+              name={setRowName(labels[i], set.kind)}
+              warmup={set.kind === 'warmup'}
+              previous={previousLabel(set.previous, exercise.type, unit)}
+              value={setValueText(set, exercise.type, unit)}
+              completed={set.completed}
+              editing={set.id === editingSetId}
+              accent={accent}
+              onSelect={() => onSelectSet(set)}
+              onLongPress={() => onSetMenu(set)}
+            />
+          ))}
+        </View>
+      ) : null}
 
       {editing ? (
-        // Tap a value to type it; no unit after the field here (the column headers say it, and
-        // two steppers share the row).
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
+        // One stepper per row; tap a value to type it (the unit is shown beside it).
+        <View style={{ gap: space.sm }}>
           {timed ? (
             <EditStepper
               key={`${editing.id}-time`}
-              value={formatDuration(editing.durationS ?? 0, exercise.type)}
+              text={formatDuration(editing.durationS ?? 0, exercise.type)}
               entry={{
                 value: editing.durationS === null ? null : editing.durationS / (cardio ? 60 : 1),
                 min: 0,
@@ -190,21 +194,17 @@ export function ExerciseCard({
               moreLabel={t('workout.moreTime')}
               lessDisabled={!editing.durationS}
               onLess={() =>
-                onAdjust(editing, {
-                  durationDeltaS: -(exercise.type === 'cardio' ? CARDIO_STEP_S : TIME_STEP_S),
-                })
+                onAdjust(editing, { durationDeltaS: -(cardio ? CARDIO_STEP_S : TIME_STEP_S) })
               }
               onMore={() =>
-                onAdjust(editing, {
-                  durationDeltaS: exercise.type === 'cardio' ? CARDIO_STEP_S : TIME_STEP_S,
-                })
+                onAdjust(editing, { durationDeltaS: cardio ? CARDIO_STEP_S : TIME_STEP_S })
               }
             />
           ) : (
             <>
               <EditStepper
                 key={`${editing.id}-weight`}
-                value={weightText(editing.weightKg ?? 0, unit)}
+                text={`${weightNumber(editing.weightKg ?? 0, unit)} ${unitLabel(unit)}`}
                 entry={{
                   ...weightInputRules(unit),
                   value: weightInputValue(editing.weightKg, unit),
@@ -219,7 +219,7 @@ export function ExerciseCard({
               />
               <EditStepper
                 key={`${editing.id}-reps`}
-                value={t('workout.reps', { n: editing.reps ?? 0 })}
+                text={t('workout.reps', { n: editing.reps ?? 0 })}
                 entry={{
                   value: editing.reps,
                   min: 0,
@@ -236,38 +236,33 @@ export function ExerciseCard({
               />
             </>
           )}
+          {plates ? <PlateDiagram load={plates} /> : null}
         </View>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('workout.addSetA11y')}
-        onPress={onAddSet}
-        style={({ pressed }) => ({
-          height: minTouch,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: radius.button,
-          borderWidth: 1,
-          borderStyle: 'dashed',
-          borderColor: colors.border,
-          backgroundColor: pressed ? colors.surface2 : 'transparent',
-        })}
-      >
-        <Text muted style={{ fontSize: 14, fontFamily: font.family.semibold }}>
-          {t('workout.addSet')}
-        </Text>
-      </Pressable>
-
-      {onNext && nextLabel ? (
-        <Button label={nextLabel} disabled={nextDisabled} onPress={onNext} />
-      ) : null}
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Button
+          label={t('workout.addSetA11y')}
+          variant="ghost"
+          onPress={onAddSet}
+          style={{ flex: 1, paddingHorizontal: space.sm }}
+        />
+        {onNext && nextLabel ? (
+          <Button
+            label={nextLabel}
+            disabled={nextDisabled}
+            onPress={onNext}
+            style={{ flex: 1.6, paddingHorizontal: space.sm }}
+          />
+        ) : null}
+      </View>
     </Card>
   );
 }
 
+/** A full-width stepper; `text` is the value with its unit ("82,5 kg"), split for display. */
 function EditStepper(props: {
-  value: string;
+  text: string;
   entry: NumberEntry;
   valueLabel: string;
   lessLabel: string;
@@ -276,9 +271,11 @@ function EditStepper(props: {
   onLess: () => void;
   onMore: () => void;
 }) {
+  const [value, unit] = splitUnit(props.text);
   return (
     <Stepper
-      value={props.value}
+      value={value}
+      unit={unit || undefined}
       valueLabel={props.valueLabel}
       entry={props.entry}
       decrementLabel={props.lessLabel}
@@ -286,12 +283,11 @@ function EditStepper(props: {
       decrementDisabled={props.lessDisabled}
       onDecrement={props.onLess}
       onIncrement={props.onMore}
-      style={{ flex: 1, padding: 4, justifyContent: 'space-between' }}
     />
   );
 }
 
-/** Tint pill with an arrow: "↑ Sugerencia: sube a 62,5 kg × 8". */
+/** Sunk note with an arrow: "↑ Sugerencia: sube a 62,5 kg × 8". */
 function SuggestionChip({ text, direction }: { text: string; direction: SuggestionDirection }) {
   const { colors, radius, font } = useTheme();
   const path =
@@ -307,10 +303,11 @@ function SuggestionChip({ text, direction }: { text: string; direction: Suggesti
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        paddingVertical: 6,
+        paddingVertical: 8,
         paddingHorizontal: 10,
-        borderRadius: radius.pill,
-        backgroundColor: colors.tint,
+        borderRadius: radius.row,
+        borderCurve: 'continuous',
+        backgroundColor: colors.sunk,
       }}
     >
       <Svg
@@ -318,7 +315,7 @@ function SuggestionChip({ text, direction }: { text: string; direction: Suggesti
         height={14}
         viewBox="0 0 24 24"
         fill="none"
-        stroke={colors.text}
+        stroke={colors.ink}
         strokeWidth={2.4}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -327,7 +324,9 @@ function SuggestionChip({ text, direction }: { text: string; direction: Suggesti
       >
         <Path d={path} />
       </Svg>
-      <Text style={{ fontSize: 13, fontFamily: font.family.semibold }}>{text}</Text>
+      <Text tabular style={{ fontSize: font.size.small, fontFamily: font.family.semibold }}>
+        {text}
+      </Text>
     </View>
   );
 }

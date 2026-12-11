@@ -1,10 +1,11 @@
 import { useFocusEffect, usePreventRemove, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Alert, TextInput, View } from 'react-native';
 
 import { exerciseName, type RoutineEditorItem } from '../../services';
 import {
   Button,
+  ExerciseIcon,
   Icon,
   OptionSheet,
   Screen,
@@ -13,12 +14,14 @@ import {
   Text,
   type SheetOption,
 } from '../components';
-import { targetLabel } from '../format';
+import { metaText, targetLabel } from '../format';
 import { MAX_SETS, useRoutineEditor } from '../hooks/useRoutines';
 import { useLocale } from '../LocaleProvider';
 import { newPickerRequest, takePickedExercises } from '../pickerSelection';
+import { splitUnit } from '../stats/logic';
 import { equipmentLabel, muscleGroupLabel, t } from '../strings';
 import { useTheme } from '../theme';
+import { PressableScale } from '../components/PressableScale';
 
 /** Rep ranges offered by the sheet (ruling "Rango de repeticiones en el editor"). */
 const REP_RANGES: [number, number][] = [
@@ -126,7 +129,7 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
 
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         onPress={close}
         style={{ minHeight: 44, minWidth: 64, justifyContent: 'center' }}
@@ -134,16 +137,12 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
         <Text muted style={{ fontFamily: font.family.semibold }}>
           {t('common.cancel')}
         </Text>
-      </Pressable>
+      </PressableScale>
       <Text
+        variant="rowTitle"
         accessibilityRole="header"
         numberOfLines={1}
-        style={{
-          flex: 1,
-          textAlign: 'center',
-          fontFamily: font.family.bold,
-          fontSize: font.size.bodyLarge + 1,
-        }}
+        style={{ flex: 1, textAlign: 'center' }}
       >
         {isNew ? t('editor.titleNew') : t('editor.titleEdit')}
       </Text>
@@ -151,7 +150,7 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
         label={t('editor.save')}
         onPress={save}
         disabled={!model || model.name.trim() === '' || saving}
-        style={{ height: 44, paddingHorizontal: 16 }}
+        style={{ minHeight: 44, paddingHorizontal: 16 }}
       />
     </View>
   );
@@ -270,15 +269,16 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
             maxLength={60}
             returnKeyType="done"
             style={{
-              minHeight: 48,
+              minHeight: 52,
               paddingHorizontal: 14,
               borderRadius: radius.button,
-              borderWidth: 1,
-              borderColor: colors.border,
+              borderCurve: 'continuous',
+              borderWidth: 1.5,
+              borderColor: colors.line,
               backgroundColor: colors.surface,
-              color: colors.text,
-              fontFamily: font.family.semibold,
-              fontSize: font.size.bodyLarge,
+              color: colors.ink,
+              fontFamily: font.family.condSemibold,
+              fontSize: font.size.rowTitle,
             }}
           />
         </View>
@@ -291,13 +291,14 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
               <View
                 key={`group-${model.exercises[b.indexes[0]].uid}`}
                 style={{
-                  backgroundColor: colors.tint,
+                  backgroundColor: colors.sunk,
                   borderRadius: radius.card,
+                  borderCurve: 'continuous',
                   padding: 10,
                   gap: 10,
                 }}
               >
-                <Text variant="label" style={{ color: colors.text, fontFamily: font.family.bold }}>
+                <Text variant="small" style={{ fontFamily: font.family.semibold, paddingLeft: 4 }}>
                   {t('editor.superset')}
                 </Text>
                 {b.indexes.map(renderItem)}
@@ -306,7 +307,7 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
               renderItem(b.indexes[0])
             ),
           )}
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/elegir-ejercicios', params: { request } })}
             style={({ pressed }) => ({
@@ -315,16 +316,16 @@ export function RoutineEditorScreen({ routeId }: { routeId: string }) {
               alignItems: 'center',
               justifyContent: 'center',
               gap: space.sm,
-              borderRadius: radius.card,
-              borderWidth: 1,
+              borderRadius: radius.button,
+              borderWidth: 1.5,
               borderStyle: 'dashed',
-              borderColor: colors.border,
-              opacity: pressed ? 0.75 : 1,
+              borderColor: colors.line,
+              backgroundColor: pressed ? colors.sunk : 'transparent',
             })}
           >
-            <Icon name="plus" color={colors.text} size={20} />
+            <Icon name="plus" color={colors.ink} size={20} />
             <Text style={{ fontFamily: font.family.semibold }}>{t('editor.addExercise')}</Text>
-          </Pressable>
+          </PressableScale>
         </View>
 
         {model.id !== null ? (
@@ -367,26 +368,35 @@ function EditorItemCard({
 }) {
   const { colors, radius, font, space } = useTheme();
   const { language } = useLocale();
-  const subtitle = [equipmentLabel(item.equipment), muscleGroupLabel(item.muscleGroup)]
-    .filter((s): s is string => s !== null)
-    .join(' · ');
+  const subtitle = metaText([equipmentLabel(item.equipment), muscleGroupLabel(item.muscleGroup)]);
   const target = targetLabel(item);
+  const [sets, setsUnit] = splitUnit(
+    item.targetSets === 1 ? t('editor.setsOne') : t('editor.sets', { n: item.targetSets }),
+  );
   return (
-    <Pressable
+    <PressableScale
       onLongPress={onMenu}
       accessibilityHint={t('common.more')}
       style={{
         backgroundColor: colors.surface,
-        borderColor: colors.border,
-        borderWidth: 1,
-        borderRadius: radius.card,
+        borderRadius: radius.button,
+        borderCurve: 'continuous',
         padding: space.md,
         gap: 10,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontFamily: font.family.semibold }} numberOfLines={2}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <ExerciseIcon
+          exercise={{
+            id: item.exerciseId,
+            muscleGroup: item.muscleGroup,
+            type: item.type,
+            equipment: item.equipment,
+          }}
+          size={44}
+        />
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text variant="rowTitle" style={{ fontSize: 20, lineHeight: 23 }} numberOfLines={2}>
             {exerciseName(item, language)}
           </Text>
           {subtitle ? (
@@ -395,7 +405,7 @@ function EditorItemCard({
             </Text>
           ) : null}
         </View>
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel={`${t('common.more')}: ${exerciseName(item, language)}`}
           onPress={onMenu}
@@ -405,24 +415,24 @@ function EditorItemCard({
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: radius.button,
-            backgroundColor: pressed ? colors.surface2 : 'transparent',
+            backgroundColor: pressed ? colors.sunk : 'transparent',
           })}
         >
-          <Icon name="more" color={colors.muted} size={22} />
-        </Pressable>
+          <Icon name="more" color={colors.muted} size={22} strokeWidth={3} />
+        </PressableScale>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Stepper
-          value={
-            item.targetSets === 1 ? t('editor.setsOne') : t('editor.sets', { n: item.targetSets })
-          }
+          size="compact"
+          style={{ flex: 1 }}
+          value={sets}
+          unit={setsUnit || undefined}
           valueLabel={t('editor.setsLabel')}
           entry={{
             value: item.targetSets,
             min: 1,
             max: MAX_SETS,
             decimals: 0,
-            suffix: t('editor.setsLabel').toLowerCase(),
             onSubmit: onSetSets,
           }}
           onDecrement={onLess}
@@ -433,7 +443,7 @@ function EditorItemCard({
           incrementDisabled={item.targetSets >= MAX_SETS}
         />
         {target ? (
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             onPress={onTarget}
             style={({ pressed }) => ({
@@ -441,15 +451,16 @@ function EditorItemCard({
               paddingHorizontal: 14,
               justifyContent: 'center',
               borderRadius: radius.button,
-              backgroundColor: pressed ? colors.border : colors.surface2,
+              borderCurve: 'continuous',
+              backgroundColor: pressed ? colors.line : colors.sunk,
             })}
           >
-            <Text tabular style={{ fontFamily: font.family.bold }}>
+            <Text tabular style={{ fontSize: 18, fontFamily: font.family.condBold }}>
               {target}
             </Text>
-          </Pressable>
+          </PressableScale>
         ) : null}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }

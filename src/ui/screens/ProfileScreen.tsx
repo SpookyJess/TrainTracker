@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import {
   defaultWeightStepKg,
@@ -10,9 +10,11 @@ import {
 } from '../../services';
 import {
   Card,
+  Chip,
   EditableNumber,
   Icon,
   OptionSheet,
+  RecordDisc,
   Screen,
   SectionLabel,
   Segmented,
@@ -22,11 +24,13 @@ import {
   type NumberEntry,
   type SheetOption,
 } from '../components';
-import { unitLabel } from '../format';
+import { formatDecimal, unitLabel } from '../format';
 import { selectionHaptic } from '../haptics';
 import { useBackup } from '../hooks/useBackup';
 import { useSettings } from '../hooks/useSettings';
+import { PLATE_CHOICES, plateColor } from '../plates/logic';
 import {
+  BAR_RULES,
   BODY_WEIGHT_KG,
   bmiText,
   bodyWeightInputRules,
@@ -37,8 +41,10 @@ import {
   languageLabel,
   LANGUAGES,
   sameStep,
+  stepBar,
   stepBodyWeight,
   stepHeight,
+  togglePlate,
   typedBodyWeight,
   weightStepLabel,
   weightStepOptions,
@@ -47,23 +53,31 @@ import { useLocale } from '../LocaleProvider';
 import { weightInputValue } from '../numberInput';
 import { t, type StringKey } from '../strings';
 import { useTheme } from '../theme';
+import { plateFill } from '../workout/PlateDiagram';
+import { PressableScale } from '../components/PressableScale';
 
 const UNITS: { value: WeightUnit; label: StringKey }[] = [
   { value: 'kg', label: 'profile.unitKg' },
   { value: 'lb', label: 'profile.unitLb' },
 ];
 
+/** "Días por semana": the weekly goal, 1 to 7. */
+const WEEKLY_GOALS = [1, 2, 3, 4, 5, 6, 7];
+
 type Sheet = 'step' | 'language' | null;
 
+/** Extra space above each section heading after the first block. */
+const SECTION_GAP = { marginTop: 8 };
+
 /**
- * Perfil: body data with the BMI, a link to the records, the settings (unit, weight step,
- * language) and the backup. Body data is set with − and +, or by tapping the value to type it.
+ * Perfil: body data with the BMI, a link to the records, the settings (unit, days per week,
+ * weight step, language), "Mi gimnasio" (the plates you have and your bar) and the backup. Body data is set with − and +, or by tapping the value to type it.
  */
 export function ProfileScreen() {
   // Re-render in a new language or unit at once (see i18n.ts).
   useLocale();
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, font } = useTheme();
   const { settings, error, update, reload } = useSettings();
   const backup = useBackup(reload);
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -114,9 +128,7 @@ export function ProfileScreen() {
       ) : (
         <>
           <Card>
-            <Text variant="label" accessibilityRole="header">
-              {t('profile.body')}
-            </Text>
+            <SectionLabel>{t('profile.body')}</SectionLabel>
             <BodyRow
               label={t('profile.weight')}
               value={bodyWeightText(settings.bodyWeightKg, settings.unit)}
@@ -159,18 +171,37 @@ export function ProfileScreen() {
             </Text>
           </Card>
 
-          <SectionLabel>{t('profile.exercises')}</SectionLabel>
-          <SettingRow title={t('profile.records')} onPress={() => router.push('/records')} />
+          <SectionLabel style={SECTION_GAP}>{t('profile.exercises')}</SectionLabel>
+          <SettingRow
+            title={t('profile.records')}
+            leading={<RecordDisc size={22} />}
+            onPress={() => router.push('/records')}
+          />
 
-          <SectionLabel>{t('profile.settings')}</SectionLabel>
+          <SectionLabel style={SECTION_GAP}>{t('profile.settings')}</SectionLabel>
           <View style={{ gap: 8 }}>
-            <Text>{t('profile.units')}</Text>
+            <Text style={{ fontFamily: font.family.semibold }}>{t('profile.units')}</Text>
             <Segmented
               accessibilityLabel={t('profile.units')}
               options={UNITS.map((u) => ({ value: u.value, label: t(u.label) }))}
               value={settings.unit}
               onChange={changeUnit}
             />
+          </View>
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontFamily: font.family.semibold }}>{t('profile.weeklyGoal')}</Text>
+            <Segmented
+              accessibilityLabel={t('profile.weeklyGoal')}
+              options={WEEKLY_GOALS.map((n) => ({ value: String(n), label: String(n) }))}
+              value={String(settings.weeklyGoal)}
+              onChange={(v) => {
+                selectionHaptic();
+                update({ weeklyGoal: Number(v) });
+              }}
+            />
+            <Text variant="small" muted>
+              {t('profile.weeklyGoalHint')}
+            </Text>
           </View>
           <SettingRow
             title={t('profile.weightStep')}
@@ -183,7 +214,10 @@ export function ProfileScreen() {
             onPress={() => setSheet('language')}
           />
 
-          <SectionLabel>{t('profile.backup')}</SectionLabel>
+          <SectionLabel style={SECTION_GAP}>{t('profile.gym')}</SectionLabel>
+          <GymCard settings={settings} update={update} />
+
+          <SectionLabel style={SECTION_GAP}>{t('profile.backup')}</SectionLabel>
           <SettingRow
             title={t('profile.export')}
             onPress={backup.exportData}
@@ -252,10 +286,12 @@ function BodyRow({
           text={value}
           accessibilityLabel={t('profile.rowValue', { title: label, value })}
           entry={entry}
+          textStyle={{ fontSize: 24 }}
           style={{ marginLeft: -space.xs }}
         />
       </View>
       <Stepper
+        size="compact"
         style={{ gap: space.xs }}
         decrementLabel={decrementLabel}
         incrementLabel={incrementLabel}
@@ -272,12 +308,14 @@ function BodyRow({
 function SettingRow({
   title,
   value,
+  leading,
   onPress,
   busy,
   disabled,
 }: {
   title: string;
   value?: string;
+  leading?: ReactNode;
   onPress: () => void;
   busy?: boolean;
   disabled?: boolean;
@@ -286,25 +324,25 @@ function SettingRow({
   let trailing: ReactNode = <Icon name="chevron" color={colors.muted} size={20} />;
   if (busy) trailing = <ActivityIndicator color={colors.muted} />;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={value ? t('profile.rowValue', { title, value }) : title}
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 52,
+        minHeight: 54,
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.md,
         paddingHorizontal: space.lg,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.card,
-        backgroundColor: pressed ? colors.surface2 : colors.surface,
+        borderRadius: radius.button,
+        borderCurve: 'continuous',
+        backgroundColor: pressed ? colors.sunk : colors.surface,
         opacity: disabled && !busy ? 0.6 : 1,
       })}
     >
+      {leading}
       <Text style={{ flex: 1, fontFamily: font.family.semibold }}>{title}</Text>
       {value ? (
         <Text muted tabular>
@@ -312,6 +350,90 @@ function SettingRow({
         </Text>
       ) : null}
       {trailing}
-    </Pressable>
+    </PressableScale>
+  );
+}
+
+/**
+ * "Mi gimnasio": the plate sizes you have, as chips in the current unit (each with its plate
+ * color), and the bar's weight with − and + or typed. They feed the plates shown in a workout.
+ */
+function GymCard({
+  settings,
+  update,
+}: {
+  settings: AppSettings;
+  update: (patch: (s: AppSettings) => Partial<AppSettings>) => void;
+}) {
+  const { colors, radius, font, space } = useTheme();
+  const { unit } = settings;
+  const lb = unit === 'lb';
+  const plates = lb ? settings.platesLb : settings.platesKg;
+  const bar = lb ? settings.barWeightLb : settings.barWeightKg;
+  const rules = BAR_RULES[unit];
+  const unitText = unitLabel(unit);
+  const setBar = (n: number) => update(() => (lb ? { barWeightLb: n } : { barWeightKg: n }));
+  return (
+    <Card style={{ gap: space.md }}>
+      <View style={{ gap: 2 }}>
+        <Text style={{ fontFamily: font.family.semibold }}>{t('profile.plates')}</Text>
+        <Text variant="small" muted>
+          {t('profile.platesHint')}
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {PLATE_CHOICES[unit].map((p) => {
+          const weight = `${formatDecimal(p)} ${unitText}`;
+          return (
+            <Chip
+              key={p}
+              numeric
+              label={formatDecimal(p)}
+              accessibilityLabel={t('profile.plateA11y', { weight })}
+              selected={plates.includes(p)}
+              leading={
+                <View
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: radius.pill,
+                    borderWidth: 1.5,
+                    borderColor: colors.ink,
+                    backgroundColor: plateFill(plateColor(p, unit), colors),
+                  }}
+                />
+              }
+              onPress={() => {
+                selectionHaptic();
+                update((s) =>
+                  lb
+                    ? { platesLb: togglePlate(s.platesLb, p) }
+                    : { platesKg: togglePlate(s.platesKg, p) },
+                );
+              }}
+            />
+          );
+        })}
+      </View>
+      <View style={{ gap: space.sm, paddingTop: space.xs }}>
+        <Text style={{ fontFamily: font.family.semibold }}>{t('profile.bar')}</Text>
+        <Stepper
+          value={formatDecimal(bar, rules.decimals)}
+          unit={unitText}
+          valueLabel={t('profile.bar')}
+          entry={{
+            ...rules,
+            value: bar,
+            onSubmit: setBar,
+          }}
+          decrementLabel={t('profile.lessBar')}
+          incrementLabel={t('profile.moreBar')}
+          decrementDisabled={bar <= rules.min}
+          incrementDisabled={bar >= rules.max}
+          onDecrement={() => setBar(stepBar(bar, -1, unit))}
+          onIncrement={() => setBar(stepBar(bar, 1, unit))}
+        />
+      </View>
+    </Card>
   );
 }

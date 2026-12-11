@@ -12,7 +12,7 @@
 
 export type Pt = readonly [number, number];
 
-/** Paint roles: ink = colors.text, accent = colors.accent, tile = colors.surface2. */
+/** Paint roles: ink = colors.ink, accent = the exercise's family color, tile = colors.sunk. */
 export type Paint = 'ink' | 'accent' | 'tile';
 
 /** One drawable: an SVG path with an optional fill and stroke. */

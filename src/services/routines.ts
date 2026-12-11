@@ -9,7 +9,9 @@ import {
   type RoutineExerciseInput,
 } from '../db/routineRepo';
 import type { SqlDatabase } from '../db/SqlDatabase';
+import { routineFamily, type MovementFamily } from '../domain/families';
 import type { ExerciseType } from '../domain/types';
+import { todayKey } from './days';
 
 /** One routine as listed on Inicio and Rutinas. */
 export interface RoutineSummary {
@@ -19,9 +21,24 @@ export interface RoutineSummary {
   exerciseCount: number;
   /** Distinct muscle groups of its exercises, in routine order (keys such as 'chest'). */
   muscleGroups: string[];
+  /** The movement family most of its exercises belong to (ties: the first's); null if empty. */
+  family: MovementFamily | null;
+  /** Its first exercises (up to PREVIEW_EXERCISES), for their pictograms on Inicio. */
+  preview: RoutinePreviewExercise[];
   /** `started_at` of the last finished workout of this routine, or null if never done. */
   lastDoneAt: string | null;
 }
+
+/** What a pictogram needs of an exercise (see src/ui/icons). */
+export interface RoutinePreviewExercise {
+  id: number;
+  muscleGroup: string;
+  type: ExerciseType;
+  equipment: string | null;
+}
+
+/** How many exercises a routine summary previews. */
+export const PREVIEW_EXERCISES = 3;
 
 /** One exercise in the routine editor, with what the editor needs to draw it. */
 export interface RoutineEditorItem {
@@ -255,6 +272,8 @@ export async function saveRoutine(
       ]);
       if (!exists) throw new Error(`Routine ${model.id} not found`);
       await renameRoutine(db, model.id, name, now);
+      // Plans keep a copy of the routine's name; keep it in step.
+      await db.run('UPDATE plans SET routine_name = ? WHERE routine_id = ?', [name, model.id]);
     }
     await replaceRoutineExercises(db, id, items, now);
   });
@@ -274,9 +293,28 @@ export async function duplicateRoutineNamed(
   return duplicateRoutine(db, id, now, name);
 }
 
-/** Deletes a routine; its past workouts stay, with no routine. */
-export async function deleteRoutine(db: SqlDatabase, id: number): Promise<void> {
-  await deleteRoutineRow(db, id);
+/**
+ * Deletes a routine; its past workouts stay, with no routine. Its plans before `today` keep
+ * its name and a copy of it (`routine_snapshot`: the editor model without id) so "Copiar
+ * rutina" can recreate it; its plans for `today` and later are deleted. One transaction.
+ */
+export async function deleteRoutine(
+  db: SqlDatabase,
+  id: number,
+  today: string = todayKey(),
+): Promise<void> {
+  await db.transaction(async () => {
+    const exists = await db.get<{ id: number }>('SELECT id FROM routines WHERE id = ?', [id]);
+    if (exists) {
+      const { name, exercises } = await getRoutineEditor(db, id);
+      await db.run(
+        'UPDATE plans SET routine_name = ?, routine_snapshot = ? WHERE routine_id = ? AND day < ?',
+        [name, JSON.stringify({ name, exercises }), id, today],
+      );
+      await db.run('DELETE FROM plans WHERE routine_id = ? AND day >= ?', [id, today]);
+    }
+    await deleteRoutineRow(db, id);
+  });
 }
 
 /** All routines with their counts, muscle groups and last finished workout, by name. */
@@ -294,16 +332,29 @@ export async function listRoutineSummaries(db: SqlDatabase): Promise<RoutineSumm
          WHERE w.routine_id = r.id AND w.finished_at IS NOT NULL) AS last_done_at
      FROM routines r`,
   );
-  const groups = await db.all<{ routine_id: number; muscle_group: string }>(
-    `SELECT re.routine_id, e.muscle_group FROM routine_exercises re
+  const groups = await db.all<{
+    routine_id: number;
+    id: number;
+    muscle_group: string;
+    type: ExerciseType;
+    equipment: string | null;
+  }>(
+    `SELECT re.routine_id, e.id, e.muscle_group, e.type, e.equipment FROM routine_exercises re
      JOIN exercises e ON e.id = re.exercise_id
      ORDER BY re.routine_id, re.position, re.id`,
   );
+  /** Every exercise's group, in routine order (for the family). */
   const byRoutine = new Map<number, string[]>();
+  const previews = new Map<number, RoutinePreviewExercise[]>();
   for (const g of groups) {
     const list = byRoutine.get(g.routine_id) ?? [];
-    if (!list.includes(g.muscle_group)) list.push(g.muscle_group);
+    list.push(g.muscle_group);
     byRoutine.set(g.routine_id, list);
+    const preview = previews.get(g.routine_id) ?? [];
+    if (preview.length < PREVIEW_EXERCISES) {
+      preview.push({ id: g.id, muscleGroup: g.muscle_group, type: g.type, equipment: g.equipment });
+    }
+    previews.set(g.routine_id, preview);
   }
   const summaries = rows.map((r) => ({
     key: spanishSortKey(r.name),
@@ -312,7 +363,9 @@ export async function listRoutineSummaries(db: SqlDatabase): Promise<RoutineSumm
       name: r.name,
       createdAt: r.created_at,
       exerciseCount: r.exercise_count,
-      muscleGroups: byRoutine.get(r.id) ?? [],
+      muscleGroups: [...new Set(byRoutine.get(r.id) ?? [])],
+      family: routineFamily(byRoutine.get(r.id) ?? []),
+      preview: previews.get(r.id) ?? [],
       lastDoneAt: r.last_done_at,
     },
   }));

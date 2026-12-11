@@ -9,7 +9,8 @@ export interface QueryState<T> {
   data: T | undefined;
   error: Error | null;
   loading: boolean;
-  reload: () => void;
+  /** Loads again; resolves once the result (or error) is in state, or was superseded. */
+  reload: () => Promise<void>;
 }
 
 /**
@@ -26,10 +27,10 @@ export function useServiceQuery<T>(load: (db: AppDatabase) => Promise<T>): Query
   });
   const run = useRef(0);
 
-  const reload = useCallback(() => {
+  const reload = useCallback((): Promise<void> => {
     const id = ++run.current;
     setState((s) => ({ ...s, loading: true }));
-    load(db).then(
+    return load(db).then(
       (data) => {
         if (id === run.current) setState({ data, error: null, loading: false });
       },
@@ -47,7 +48,7 @@ export function useServiceQuery<T>(load: (db: AppDatabase) => Promise<T>): Query
 
   useFocusEffect(
     useCallback(() => {
-      reload();
+      void reload();
       return () => {
         // Blur/unmount: ignore whatever is still in flight.
         run.current++;

@@ -3,7 +3,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 // Stroke icons (2 px on a 24 px grid), drawn as in the approved mockups.
 const ICONS = {
   home: <Path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
-  list: <Path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
+  list: <Path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />,
   calendar: (
     <>
       <Rect x={4} y={5} width={16} height={15} rx={2} />
@@ -16,7 +16,7 @@ const ICONS = {
       <Path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
     </>
   ),
-  play: <Path d="M7 4.5v15l12-7.5z" />,
+  play: <Path d="M8 5v14l11-7z" />,
   plus: <Path d="M12 5v14M5 12h14" />,
   x: <Path d="M6 6l12 12M18 6L6 18" />,
   grip: <Path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth={3} />,
@@ -41,17 +41,20 @@ export interface IconProps {
   name: IconName;
   color: string;
   size?: number;
+  /** Stroke width on the 24 px grid (default 2). */
+  strokeWidth?: number;
 }
 
-export function Icon({ name, color, size = 20 }: IconProps) {
+/** Stroke icon; decorative (hidden from screen readers). */
+export function Icon({ name, color, size = 20, strokeWidth = 2 }: IconProps) {
   return (
     <Svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill={name === 'play' ? color : 'none'}
+      fill="none"
       stroke={color}
-      strokeWidth={2}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       accessibilityElementsHidden
