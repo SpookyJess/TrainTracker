@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrainTracker: tu entreno del gimnasio, apuntado a toques</title>
+    <meta
+      name="description"
+      content="App para apuntar tu entreno del gimnasio sin teclear. Rutinas, planes, rachas, récords y estadísticas. Sin cuentas, sin anuncios y todo en tu móvil."
+    />
+    <meta name="theme-color" content="#15191C" />
+    <meta property="og:title" content="TrainTracker" />
+    <meta
+      property="og:description"
+      content="Tu entreno del gimnasio, apuntado a toques. Sin cuentas, sin anuncios y todo en tu móvil."
+    />
+    <meta property="og:image" content="https://spookyjess.github.io/TrainTracker/img/hero.png" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="fonts/BarlowCondensed_700Bold.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+
+    <header class="top">
+      <div class="wrap top__in">
+        <a class="brand" href="#" aria-label="TrainTracker, inicio">
+          <span class="brand__plates" aria-hidden="true"
+            ><i class="p-push"></i><i class="p-pull"></i><i class="p-legs"></i><i class="p-core"></i
+          ></span>
+          TrainTracker
+        </a>
+        <nav class="nav" aria-label="Principal">
+          <a href="#funciones">Funciones</a>
+          <a href="#privacidad">Privacidad</a>
+          <a class="nav__cta" href="#descargar">Descargar</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero__in">
+          <div class="hero__text">
+            <h1>Tu entreno del gimnasio, apuntado a toques.</h1>
+            <p class="lead">
+              Abres la app, tocas <b>Empezar entreno</b> y cada ejercicio ya trae el peso y las
+              repeticiones de la última vez. Si repites, no haces nada más.
+            </p>
+            <div class="actions">
+              <a class="btn btn--primary" href="#descargar">Descargar para Android</a>
+              <a class="btn" href="https://github.com/SpookyJess/TrainTracker">Ver el código</a>
+            </div>
+            <p class="fine">
+              Gratis y de código abierto. Sin cuentas, sin anuncios y sin conexión.
+            </p>
+          </div>
+          <div class="hero__phones">
+            <img
+              class="phone"
+              src="img/inicio.png"
+              width="366"
+              height="812"
+              alt="Inicio: hoy toca pierna, la semana con 3 de 4 días y una racha de 4 semanas"
+            />
+            <img
+              class="phone phone--up"
+              src="img/entreno.png"
+              width="366"
+              height="812"
+              alt="Entreno en curso: sentadilla con barra, 100 kg por 5, y los discos que cargar en cada lado"
+            />
+          </div>
+        </div>
+        <svg
+          class="bar"
+          viewBox="0 0 1200 120"
+          preserveAspectRatio="xMidYMid meet"
+          aria-hidden="true"
+        >
+          <rect x="0" y="54" width="1200" height="12" rx="6" fill="#7C878F" />
+          <rect x="268" y="40" width="22" height="40" rx="4" fill="#9AA4AC" />
+          <rect x="910" y="40" width="22" height="40" rx="4" fill="#9AA4AC" />
+          <g>
+            <rect x="292" y="4" width="34" height="112" rx="7" fill="#F0544E" />
+            <rect x="328" y="12" width="30" height="96" rx="7" fill="#5E8FEF" />
+            <rect x="360" y="22" width="26" height="76" rx="6" fill="#F2BF1F" />
+            <rect x="388" y="32" width="22" height="56" rx="6" fill="#3CB879" />
+          </g>
+          <g>
+            <rect x="874" y="4" width="34" height="112" rx="7" fill="#F0544E" />
+            <rect x="842" y="12" width="30" height="96" rx="7" fill="#5E8FEF" />
+            <rect x="814" y="22" width="26" height="76" rx="6" fill="#F2BF1F" />
+            <rect x="790" y="32" width="22" height="56" rx="6" fill="#3CB879" />
+          </g>
+        </svg>
+      </section>
+
+      <section id="funciones" class="feature">
+        <div class="wrap feature__in">
+          <img
+            class="phone"
+            src="img/entreno.png"
+            width="366"
+            height="812"
+            loading="lazy"
+            alt="Pantalla de entreno con cuatro series de sentadilla precargadas"
+          />
+          <div class="feature__text">
+            <h2>
+              <span class="notch p-push" aria-hidden="true"></span>Entre serie y serie, sin teclear
+            </h2>
+            <p>
+              Lo que necesitas mientras entrenas está en una pantalla y se maneja con el pulgar.
+            </p>
+            <ul class="points">
+              <li><b>Series precargadas.</b> Tu última marca, o una sugerencia para progresar.</li>
+              <li>
+                <b>Peso y reps con − / +.</b> Si quieres un número grande, lo tocas y lo escribes.
+              </li>
+              <li>
+                <b>Sobrecarga progresiva.</b> Mira tus últimas sesiones y te propone más peso, más
+                repeticiones o mantener.
+              </li>
+              <li>
+                <b>Discos por lado.</b> Te dice qué cargar en la barra con los discos que hay en tu
+                gimnasio.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature feature--flip">
+        <div class="wrap feature__in">
+          <img
+            class="phone"
+            src="img/inicio.png"
+            width="366"
+            height="812"
+            loading="lazy"
+            alt="Inicio con la tarjeta Hoy toca pierna y los botones Empezar entreno, Ya lo hice y Hoy no"
+          />
+          <div class="feature__text">
+            <h2><span class="notch p-pull" aria-hidden="true"></span>Sabes qué toca hoy</h2>
+            <p>
+              Planea una rutina o un deporte para cualquier día. Cuando llega, Inicio te lo dice y
+              lo confirmas con un toque.
+            </p>
+            <ul class="points">
+              <li><b>Empezar entreno</b> abre la rutina con todo preparado.</li>
+              <li><b>Ya lo hice</b> si entrenaste sin apuntarlo.</li>
+              <li><b>Hoy no</b> si no puedes. Si luego entrenas, cuenta igual.</li>
+            </ul>
+            <p>
+              Tú eliges cuántos días por semana quieres entrenar, de 1 a 7, y la racha cuenta las
+              semanas en que llegas.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature">
+        <div class="wrap feature__in">
+          <img
+            class="phone"
+            src="img/historial.png"
+            width="366"
+            height="812"
+            loading="lazy"
+            alt="Historial con el resumen de semana, mes y año, la racha y el calendario de diciembre"
+          />
+          <div class="feature__text">
+            <h2><span class="notch p-legs" aria-hidden="true"></span>El pádel también cuenta</h2>
+            <p>
+              Si un día no vas al gimnasio pero juegas al fútbol, al pádel o haces boxeo, lo apuntas
+              en dos toques: el deporte y Guardar. Trae 13 deportes y puedes añadir los tuyos.
+            </p>
+            <p>
+              El historial lo junta todo: días entrenados y tiempo de la semana, el mes y el año, tu
+              racha y cuánto fue gimnasio y cuánto otras cosas. Toca cualquier día del calendario
+              para ver lo que hiciste o planear lo que viene.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature feature--flip">
+        <div class="wrap feature__in">
+          <img
+            class="phone"
+            src="img/estadisticas.png"
+            width="366"
+            height="812"
+            loading="lazy"
+            alt="Estadísticas del curl con barra: 1RM estimado de 47,3 kg, gráfica y últimas sesiones"
+          />
+          <div class="feature__text">
+            <h2><span class="notch p-core" aria-hidden="true"></span>Mira cómo progresas</h2>
+            <p>
+              Cada ejercicio tiene su ficha con el 1RM estimado, el peso máximo, el volumen y una
+              gráfica de evolución.
+            </p>
+            <p>
+              Cuando superas tu mejor marca, la app te avisa. Todos tus récords están en una lista
+              con buscador.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="colors">
+        <div class="wrap">
+          <h2>Un color por cada movimiento</h2>
+          <p class="colors__lead">
+            Los colores salen de los discos de competición. Cada ejercicio, rutina y día del
+            calendario lleva el de su familia, así que sabes qué entrenaste de un vistazo.
+          </p>
+          <ul class="families">
+            <li>
+              <span class="disc p-push"></span><b>Empuje</b><span>Pecho, hombro y tríceps</span>
+            </li>
+            <li><span class="disc p-pull"></span><b>Tirón</b><span>Espalda y bíceps</span></li>
+            <li>
+              <span class="disc p-legs"></span><b>Pierna</b
+              ><span>Cuádriceps, femoral y glúteo</span>
+            </li>
+            <li><span class="disc p-core"></span><b>Core</b><span>Abdomen y cardio</span></li>
+          </ul>
+          <img
+            class="icons"
+            src="img/icons.png"
+            width="1280"
+            height="200"
+            loading="lazy"
+            alt="Pictogramas de 26 ejercicios, cada uno con el color de su familia"
+          />
+          <p class="note">
+            245 ejercicios con fotos e instrucciones, y un pictograma propio para cada uno.
+          </p>
+        </div>
+      </section>
+
+      <section id="privacidad" class="privacy">
+        <div class="wrap">
+          <h2>Tus datos se quedan en tu móvil</h2>
+          <div class="privacy__grid">
+            <div>
+              <h3>Sin cuentas</h3>
+              <p>Abres la app y empiezas. No hay registro ni contraseñas.</p>
+            </div>
+            <div>
+              <h3>Sin servidores</h3>
+              <p>
+                Todo se guarda en el móvil. Funciona sin conexión, también en el sótano del
+                gimnasio.
+              </p>
+            </div>
+            <div>
+              <h3>Sin anuncios</h3>
+              <p>Ni anuncios ni rastreo. Lo que entrenas solo lo ves tú.</p>
+            </div>
+            <div>
+              <h3>Con copia de seguridad</h3>
+              <p>
+                Exporta todo a un archivo y guárdalo en Drive, iCloud o tu correo. Se importa igual
+                de fácil.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="gallery" aria-labelledby="gal-title">
+        <div class="wrap">
+          <h2 id="gal-title">Más pantallas</h2>
+          <div class="gallery__row">
+            <figure>
+              <img
+                class="phone"
+                src="img/rutinas.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Lista de rutinas"
+              />
+              <figcaption>Rutinas</figcaption>
+            </figure>
+            <figure>
+              <img
+                class="phone"
+                src="img/editar-rutina.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Editor de rutina"
+              />
+              <figcaption>Editar rutina</figcaption>
+            </figure>
+            <figure>
+              <img
+                class="phone"
+                src="img/records.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Lista de récords"
+              />
+              <figcaption>Récords</figcaption>
+            </figure>
+            <figure>
+              <img
+                class="phone"
+                src="img/ficha-ejercicio.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Ficha del press de banca con fotos y pasos"
+              />
+              <figcaption>Ficha del ejercicio</figcaption>
+            </figure>
+            <figure>
+              <img
+                class="phone"
+                src="img/mi-gimnasio.png"
+                width="366"
+                height="812"
+                loading="lazy"
+                alt="Discos disponibles y peso de la barra"
+              />
+              <figcaption>Mi gimnasio</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="descargar" class="download">
+        <div class="wrap">
+          <h2>Pruébala</h2>
+          <div class="download__grid">
+            <div class="card">
+              <h3>Android</h3>
+              <ol class="steps">
+                <li>Descarga el APK desde el móvil.</li>
+                <li>
+                  Si Android avisa de que puede ser dañino, pulsa <b>Descargar de todos modos</b>.
+                  Lo dice con cualquier app que no venga de Google Play.
+                </li>
+                <li>
+                  Ábrelo y pulsa <b>Instalar</b>. Si te lo pide, permite instalar apps de esta
+                  fuente.
+                </li>
+              </ol>
+              <a
+                class="btn btn--primary"
+                href="https://github.com/SpookyJess/TrainTracker/releases/latest"
+                >Descargar el APK</a
+              >
+            </div>
+            <div class="card">
+              <h3>iPhone</h3>
+              <p>
+                Todavía no está en la App Store. Mientras tanto se puede probar con la app gratuita
+                <b>Expo Go</b>, abriendo el enlace que comparte el desarrollador.
+              </p>
+              <a class="btn" href="https://apps.apple.com/app/expo-go/id982107779"
+                >Expo Go en la App Store</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot__in">
+        <p>
+          TrainTracker es de código abierto, con licencia MIT. Hecho por
+          <a href="https://github.com/SpookyJess">SpookyJess</a>.
+        </p>
+        <p class="foot__small">
+          Ejercicios e imágenes de
+          <a href="https://github.com/yuhonas/free-exercise-db">free-exercise-db</a>. Tipografía
+          Barlow (SIL Open Font License).
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
