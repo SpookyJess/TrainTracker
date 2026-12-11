@@ -75,9 +75,15 @@ Las animaciones son cortas y tienen un motivo: los botones se hunden al pulsarlo
 
 ## 📲 Pruébala
 
-**Android:** el APK estará en [Releases](https://github.com/SpookyJess/TrainTracker/releases). Al instalarlo, Android te pedirá permitir apps de origen desconocido.
+Hay tres formas. **No hace falta descargar mi APK:** si prefieres no instalar un archivo de otra persona, clona el repositorio y compílala tú.
 
-**Desde el código**, con [Node.js](https://nodejs.org) 22 o superior y la app [Expo Go](https://expo.dev/go) en el móvil:
+### 1. Descargar el APK (Android)
+
+El APK está en [Releases](https://github.com/SpookyJess/TrainTracker/releases). Al instalarlo, Android te pedirá permitir apps de origen desconocido.
+
+### 2. Abrirla con Expo Go, sin compilar nada
+
+Con [Node.js](https://nodejs.org) 22 o superior en el PC y la app [Expo Go](https://expo.dev/go) en el móvil:
 
 ```bash
 git clone https://github.com/SpookyJess/TrainTracker.git
@@ -86,7 +92,31 @@ npm install
 npm start
 ```
 
-Escanea el código QR con Expo Go (Android) o con la cámara (iPhone).
+Escanea el código QR con Expo Go (Android) o con la cámara (iPhone). El móvil y el PC tienen que estar en la misma red; si no, usa `npm start -- --tunnel`. La app se ejecuta desde tu PC mientras `npm start` siga abierto.
+
+### 3. Compilar tu propio APK
+
+Para tener la app instalada de verdad, compilada desde el código que tú has revisado:
+
+- **En tu PC**, con [Android Studio](https://developer.android.com/studio) instalado (trae el SDK y el emulador). Conecta el móvil por USB con la depuración USB activada, o abre un emulador, y ejecuta:
+
+  ```bash
+  npx expo run:android --variant release
+  ```
+
+  Compila la app y la instala en el móvil o el emulador. La primera vez tarda unos minutos.
+
+- **En la nube de Expo**, sin instalar Android Studio. Necesitas una cuenta gratuita de [Expo](https://expo.dev):
+
+  ```bash
+  npx eas-cli login
+  npx eas-cli init --force
+  npx eas-cli build --platform android --profile preview
+  ```
+
+  `eas-cli init --force` vincula el proyecto a tu cuenta: cambia el `projectId` de `app.json` por el tuyo. No subas ese cambio en una pull request.
+
+  Al terminar te da un enlace para descargar tu APK.
 
 ## 🛠️ Cómo está hecha
 
@@ -120,6 +150,16 @@ npm run lint        # ESLint, con las reglas de capas
 npm test            # Jest
 npm run format      # Prettier
 ```
+
+## 🤝 Cómo contribuir
+
+Cualquiera puede mejorar TrainTracker, y no hace falta programar para ayudar:
+
+- **¿Tienes una idea?** [Proponla](https://github.com/SpookyJess/TrainTracker/issues/new?labels=enhancement&title=Idea%3A%20): un ejercicio que falta, una función nueva o algo que harías distinto.
+- **¿Algo falla?** [Avisa del fallo](https://github.com/SpookyJess/TrainTracker/issues/new?labels=bug&title=Fallo%3A%20) con los pasos para repetirlo y, si puedes, una captura.
+- **¿Quieres tocar el código?** Haz un fork, prueba tu cambio con la app compilada en tu PC ([ver arriba](#-pruébala)) y abre una pull request contra `develop`.
+
+Los pasos y las reglas del proyecto están en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 🧮 La sobrecarga progresiva, explicada
 
