@@ -139,8 +139,10 @@ Reglas (decisiones del diseñador, para que el estado sea siempre uno):
 - **Días pasados**: un plan No hecho se puede marcar "Ya lo hice" después, desde la hoja del día.
   Es una app personal y olvidar un toque no debe costar la racha. Lo que no se puede es crear un
   plan nuevo en un día pasado; para eso está "Apuntar actividad".
-- **Planes de deporte**: no tienen "Ya lo hice" en ningún sitio. Apuntar la actividad es la
-  confirmación, y así el tiempo queda registrado.
+- **Planes de deporte**: no tienen "Ya lo hice" aparte. Su botón es **Apuntar**, que abre la hoja
+  de actividad con el deporte y la duración ya puestos: confirmar es un toque más (Guardar), y así el
+  tiempo queda registrado. En un día pasado, la hoja del día ofrece lo mismo. (Aclarado con el autor
+  el 2026-12-11.)
 
 ### "Hoy toca" (Inicio)
 
@@ -175,7 +177,10 @@ Desde el calendario, en un día de hoy o futuro:
   - **Quitar**.
 
 Si se borra una rutina, sus planes de hoy y futuros se borran con ella. Los pasados conservan el
-nombre que tenía la rutina (columna `routine_name`). Un plan pasado de una rutina borrada cuenta
+nombre que tenía la rutina (columna `routine_name`) y **una copia completa de la rutina**
+(columna `routine_snapshot`, JSON con nombre y ejercicios tal como estaban al borrarla), para que
+el usuario pueda recuperarla: en la hoja de ese día, **"Copiar rutina"** la crea de nuevo en Rutinas
+(los ejercicios que ya no existan se omiten). Petición del autor del 2026-12-11. Un plan pasado de una rutina borrada cuenta
 como Cumplido si ese día hubo algún entreno de gym terminado.
 
 ## Calendario (Historial)
@@ -258,6 +263,7 @@ CREATE TABLE plans (
   day TEXT NOT NULL UNIQUE,       -- un plan por día
   routine_id INTEGER REFERENCES routines(id) ON DELETE SET NULL,
   routine_name TEXT,              -- copia del nombre al planear (se actualiza si se renombra)
+  routine_snapshot TEXT,          -- JSON de la rutina, escrito al borrarla (solo planes pasados)
   sport TEXT,                     -- plan de deporte: clave fija o 'custom'
   custom_name TEXT,
   status TEXT,                    -- null | 'done' | 'skipped'
