@@ -3,6 +3,7 @@ import { localDay } from '../db/workoutRepo';
 import { streaks, weekStartKey, type PlanStatus } from '../domain/consistency';
 import { routineFamily, type MovementFamily } from '../domain/families';
 import { addDays, assertDay } from './days';
+import { sessionDurationMin } from './history';
 import { loadDays, type DayBundle } from './plans';
 
 /** How a day looks in the calendar and the week rack. */
@@ -57,12 +58,6 @@ export async function getMonthCalendar(
   return out;
 }
 
-/** Whole minutes (rounded down) of a session; 0 when its times cannot be read. */
-function gymMinutes(startedAt: string, finishedAt: string): number {
-  const ms = Date.parse(finishedAt) - Date.parse(startedAt);
-  return Number.isFinite(ms) && ms > 0 ? Math.floor(ms / 60000) : 0;
-}
-
 /**
  * Trained days and time for this week, month and year, and the weekly streak over all
  * history. A trained day has a finished workout, an activity or a plan marked done; several
@@ -89,7 +84,7 @@ export async function getConsistency(
     const day = localDay(w.started_at);
     if (day > today) continue;
     trained.add(day);
-    add(gym, day, gymMinutes(w.started_at, w.finished_at));
+    add(gym, day, sessionDurationMin(w.started_at, w.finished_at) ?? 0);
   }
   const activities = await db.all<{ day: string; duration_min: number }>(
     'SELECT day, duration_min FROM activities WHERE day <= ?',

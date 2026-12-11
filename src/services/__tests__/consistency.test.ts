@@ -26,10 +26,10 @@ describe('consistency service', () => {
     ))!.id;
   }
 
-  /** A finished workout from `start` lasting `minutes` (plus some seconds, rounded down). */
+  /** A finished workout from `start` lasting `minutes` (plus 20 s, rounded away). */
   async function workout(start: string, minutes: number, exerciseId = BENCH, routineId?: number) {
     const id = await logSession(db, exerciseId, start, SET, routineId ?? null);
-    const end = new Date(Date.parse(start) + minutes * 60_000 + 40_000).toISOString();
+    const end = new Date(Date.parse(start) + minutes * 60_000 + 20_000).toISOString();
     await db.run('UPDATE workouts SET finished_at = ? WHERE id = ?', [end, id]);
     return id;
   }
@@ -62,7 +62,7 @@ describe('consistency service', () => {
       await workout('2026-12-09T18:00:00.000Z', 30); // Wed: gym 30 ...
       await activity('2026-12-09', 45); // ... and 45 of activity: still one day
       await insertPlan(db, { day: '2026-12-10', routineId: r, routineName: 'Empuje' });
-      await markPlanDone(db, '2026-12-10'); // Thu: a day, no minutes
+      await markPlanDone(db, '2026-12-10', TODAY); // Thu: a day, no minutes
       await activity('2026-12-01', 60); // this month, earlier week
       await workout('2026-03-01T10:00:00.000Z', 40); // this year
       await activity('2025-12-30', 50); // last year

@@ -265,13 +265,25 @@ export async function planDay(
   return insertPlan(db, { day, ...(await targetColumns(db, target)) });
 }
 
-/** "Cambiar": replaces what the day's plan is for; its stored status is cleared. */
-export async function changePlan(db: SqlDatabase, day: string, target: PlanTarget): Promise<void> {
+/**
+ * "Cambiar": replaces what the plan of `day` (today or later) is for; its stored status is
+ * cleared. Past plans stay as history.
+ */
+export async function changePlan(
+  db: SqlDatabase,
+  day: string,
+  target: PlanTarget,
+  today: string,
+): Promise<void> {
+  if (day < today) throw new RangeError('Cannot change a past plan');
   const plan = await requirePlan(db, day);
   await updatePlan(db, plan.id, { ...(await targetColumns(db, target)), status: null });
 }
 
-/** "Mover a otro día": to a free day, today or later. The stored status is cleared. */
+/**
+ * "Mover a otro día": a plan of today or later, to a free day today or later. Past plans stay
+ * as history. The stored status is cleared.
+ */
 export async function movePlan(
   db: SqlDatabase,
   fromDay: string,
@@ -279,6 +291,7 @@ export async function movePlan(
   today: string,
 ): Promise<void> {
   assertDay(toDay);
+  if (fromDay < today) throw new RangeError('Cannot move a past plan');
   const plan = await requirePlan(db, fromDay);
   if (toDay < today) throw new RangeError('Cannot move a plan to a past day');
   if (await getPlanByDay(db, toDay)) throw new Error(`${toDay} already has a plan`);
@@ -291,20 +304,25 @@ export async function removePlan(db: SqlDatabase, day: string): Promise<void> {
   if (plan) await deletePlan(db, plan.id);
 }
 
-/** "Ya lo hice": routine plans only (a sport plan is done by logging the activity). */
-export async function markPlanDone(db: SqlDatabase, day: string): Promise<void> {
+/**
+ * "Ya lo hice": today or a past day (a missed plan can be marked later), routine plans only (a
+ * sport plan is done by logging the activity).
+ */
+export async function markPlanDone(db: SqlDatabase, day: string, today: string): Promise<void> {
+  if (day > today) throw new RangeError('Cannot mark a future plan done');
   const plan = await requirePlan(db, day);
   if (plan.sport !== null) throw new Error('Sport plans are done by logging the activity');
   await updatePlan(db, plan.id, { status: 'done' });
 }
 
-/** "Hoy no". */
-export async function skipPlan(db: SqlDatabase, day: string): Promise<void> {
+/** "Hoy no": today or a future day. */
+export async function skipPlan(db: SqlDatabase, day: string, today: string): Promise<void> {
+  if (day < today) throw new RangeError('Cannot skip a past plan');
   const plan = await requirePlan(db, day);
   await updatePlan(db, plan.id, { status: 'skipped' });
 }
 
-/** Undoes "Ya lo hice" or "Hoy no". */
+/** Undoes "Ya lo hice" or "Hoy no", on any day. */
 export async function undoPlanStatus(db: SqlDatabase, day: string): Promise<void> {
   const plan = await requirePlan(db, day);
   await updatePlan(db, plan.id, { status: null });

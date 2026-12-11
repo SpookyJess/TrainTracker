@@ -81,8 +81,8 @@ describe('plans service', () => {
     it('changePlan swaps the target and clears the stored status', async () => {
       const r = await makeRoutine('Empuje');
       await planDay(db, TODAY, { routineId: r }, TODAY);
-      await skipPlan(db, TODAY);
-      await changePlan(db, TODAY, { sport: 'padel', customName: null });
+      await skipPlan(db, TODAY, TODAY);
+      await changePlan(db, TODAY, { sport: 'padel', customName: null }, TODAY);
       expect(await getPlanByDay(db, TODAY)).toMatchObject({
         routineId: null,
         routineName: null,
@@ -90,13 +90,18 @@ describe('plans service', () => {
         customName: null,
         status: null,
       });
-      await changePlan(db, TODAY, { routineId: r });
+      await changePlan(db, TODAY, { routineId: r }, TODAY);
       expect(await getPlanByDay(db, TODAY)).toMatchObject({
         routineId: r,
         routineName: 'Empuje',
         sport: null,
       });
-      await expect(changePlan(db, '2026-12-20', { routineId: r })).rejects.toThrow();
+      await expect(changePlan(db, '2026-12-20', { routineId: r }, TODAY)).rejects.toThrow();
+      await insertPlan(db, { day: '2026-12-01', routineId: r, routineName: 'Empuje' });
+      await expect(
+        changePlan(db, '2026-12-01', { sport: 'yoga', customName: null }, TODAY),
+      ).rejects.toThrow();
+      expect(await getPlanByDay(db, '2026-12-01')).toMatchObject({ routineId: r, sport: null });
     });
 
     it('movePlan moves to a free day today or later; a taken or past day is an error', async () => {
@@ -105,6 +110,9 @@ describe('plans service', () => {
       await expect(movePlan(db, '2026-12-15', '2026-12-16', TODAY)).rejects.toThrow();
       await expect(movePlan(db, '2026-12-15', '2026-12-10', TODAY)).rejects.toThrow();
       await expect(movePlan(db, '2026-12-20', '2026-12-21', TODAY)).rejects.toThrow();
+      await insertPlan(db, { day: '2026-12-01', sport: 'yoga' });
+      await expect(movePlan(db, '2026-12-01', '2026-12-17', TODAY)).rejects.toThrow();
+      expect(await getPlanByDay(db, '2026-12-01')).not.toBeNull();
       await movePlan(db, '2026-12-15', TODAY, TODAY);
       expect(await getPlanByDay(db, '2026-12-15')).toBeNull();
       expect(await getPlanByDay(db, TODAY)).toMatchObject({ sport: 'yoga' });
@@ -118,25 +126,48 @@ describe('plans service', () => {
   });
 
   describe('status', () => {
-    it('markPlanDone marks a routine plan done; sport plans have no "Ya lo hice"', async () => {
+    it('markPlanDone marks a routine plan done today or later on; sport plans have no "Ya lo hice"', async () => {
       const r = await makeRoutine('Empuje');
       await planDay(db, TODAY, { routineId: r }, TODAY);
-      await markPlanDone(db, TODAY);
+      await markPlanDone(db, TODAY, TODAY);
       expect((await getDayDetail(db, TODAY, TODAY)).plan?.status).toBe('done');
-      await planDay(db, '2026-12-12', { sport: 'yoga', customName: null }, TODAY);
-      await expect(markPlanDone(db, '2026-12-12')).rejects.toThrow();
-      await expect(markPlanDone(db, '2026-12-13')).rejects.toThrow();
+      // A missed past plan can still be marked done.
+      await insertPlan(db, { day: '2026-12-01', routineId: r, routineName: 'Empuje' });
+      expect((await getDayDetail(db, '2026-12-01', TODAY)).plan?.status).toBe('missed');
+      await markPlanDone(db, '2026-12-01', TODAY);
+      expect((await getDayDetail(db, '2026-12-01', TODAY)).plan?.status).toBe('done');
+      // Not a future one.
+      await planDay(db, '2026-12-12', { routineId: r }, TODAY);
+      await expect(markPlanDone(db, '2026-12-12', TODAY)).rejects.toThrow();
+      expect((await getPlanByDay(db, '2026-12-12'))?.status).toBeNull();
+      // Not a sport plan, even on a past day.
+      await insertPlan(db, { day: '2026-12-02', sport: 'yoga' });
+      await expect(markPlanDone(db, '2026-12-02', TODAY)).rejects.toThrow();
+      await expect(markPlanDone(db, '2026-12-03', TODAY)).rejects.toThrow(); // no plan
+    });
+
+    it('skipPlan works today and later, not on past days; undo works on any day', async () => {
+      const r = await makeRoutine('Empuje');
+      await planDay(db, '2026-12-14', { routineId: r }, TODAY);
+      await skipPlan(db, '2026-12-14', TODAY);
+      expect((await getPlanByDay(db, '2026-12-14'))?.status).toBe('skipped');
+      await insertPlan(db, { day: '2026-12-01', routineId: r, routineName: 'Empuje' });
+      await expect(skipPlan(db, '2026-12-01', TODAY)).rejects.toThrow();
+      expect((await getPlanByDay(db, '2026-12-01'))?.status).toBeNull();
+      await markPlanDone(db, '2026-12-01', TODAY);
+      await undoPlanStatus(db, '2026-12-01');
+      expect((await getDayDetail(db, '2026-12-01', TODAY)).plan?.status).toBe('missed');
     });
 
     it('skipPlan and undoPlanStatus; undo on a past day gives missed', async () => {
       const r = await makeRoutine('Empuje');
       await planDay(db, TODAY, { routineId: r }, TODAY);
-      await skipPlan(db, TODAY);
+      await skipPlan(db, TODAY, TODAY);
       expect((await getDayDetail(db, TODAY, TODAY)).plan?.status).toBe('skipped');
       await undoPlanStatus(db, TODAY);
       expect((await getDayDetail(db, TODAY, TODAY)).plan?.status).toBe('pending');
       expect((await getDayDetail(db, TODAY, '2026-12-12')).plan?.status).toBe('missed');
-      await markPlanDone(db, TODAY);
+      await markPlanDone(db, TODAY, TODAY);
       expect((await getDayDetail(db, TODAY, '2026-12-12')).plan?.status).toBe('done');
     });
 
@@ -146,7 +177,7 @@ describe('plans service', () => {
       await planDay(db, TODAY, { routineId: r }, TODAY);
       await logSession(db, BENCH, '2026-12-11T08:00:00.000Z', SET, other);
       expect((await getDayDetail(db, TODAY, TODAY)).plan?.status).toBe('pending');
-      await skipPlan(db, TODAY);
+      await skipPlan(db, TODAY, TODAY);
       await startWorkoutFromRoutine(db, r, () => '2026-12-11T17:00:00.000Z');
       expect((await getDayDetail(db, TODAY, TODAY)).plan?.status).toBe('skipped'); // unfinished
       await finishActiveWorkout(db, () => '2026-12-11T18:00:00.000Z');
@@ -185,7 +216,7 @@ describe('plans service', () => {
         exerciseCount: 2,
         canCopyRoutine: false,
       });
-      await skipPlan(db, TODAY);
+      await skipPlan(db, TODAY, TODAY);
       expect(await getTodayPlan(db, TODAY)).toBeNull();
       await undoPlanStatus(db, TODAY);
       await logSession(db, BENCH, '2026-12-11T09:00:00.000Z', SET, r);

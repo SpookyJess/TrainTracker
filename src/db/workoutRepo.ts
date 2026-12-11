@@ -488,31 +488,6 @@ async function workoutGroups(
 }
 
 /**
- * Local days (YYYY-MM-DD) with a finished workout started within [fromIso, toIso] (inclusive),
- * ascending, each with the muscle groups of that day's exercises: workouts in start order, then
- * exercise order.
- */
-export async function listWorkoutDayGroups(
-  db: SqlDatabase,
-  fromIso: string,
-  toIso: string,
-): Promise<{ day: string; muscleGroups: string[] }[]> {
-  const workouts = await db.all<{ id: number; started_at: string }>(
-    `SELECT id, started_at FROM workouts
-     WHERE finished_at IS NOT NULL AND started_at >= ? AND started_at <= ?
-     ORDER BY started_at, id`,
-    [fromIso, toIso],
-  );
-  const groups = await workoutGroups(db, fromIso, toIso);
-  const byDay = new Map<string, string[]>();
-  for (const w of workouts) {
-    const day = localDay(w.started_at);
-    byDay.set(day, [...(byDay.get(day) ?? []), ...(groups.get(w.id) ?? [])]);
-  }
-  return [...byDay.keys()].sort().map((day) => ({ day, muscleGroups: byDay.get(day) ?? [] }));
-}
-
-/**
  * Finished workouts started within [fromIso, toIso) (ISO instants), newest first, with the
  * name of their routine (null for a free workout or a deleted routine) and exercise count.
  */

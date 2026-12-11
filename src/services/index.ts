@@ -1,10 +1,31 @@
 // Public API of the services layer: the only data access the UI (src/ui hooks) may use.
 export * from './activities';
 export * from './bootstrap';
-export * from './consistency';
+export {
+  getConsistency,
+  getMonthCalendar,
+  type CalendarDay,
+  type Consistency,
+  type MonthCalendar,
+} from './consistency';
 export * from './exercises';
 export * from './history';
-export * from './plans';
+export {
+  changePlan,
+  copyRoutineFromPlan,
+  getDayDetail,
+  getTodayPlan,
+  markPlanDone,
+  movePlan,
+  planDay,
+  removePlan,
+  skipPlan,
+  undoPlanStatus,
+  type DayDetail,
+  type PlanStatus,
+  type PlanTarget,
+  type PlanView,
+} from './plans';
 export * from './plates';
 export * from './records';
 export * from './routines';
