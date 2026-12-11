@@ -34,6 +34,8 @@ export interface ThemeColors {
   onPlate: Record<MovementFamily, string>;
   /** The white 5 kg / 10 lb plate in the plate diagram. */
   plateWhite: string;
+  /** Lines and marks drawn on the white plate (sport pictograms): dark in both themes. */
+  onPlateWhite: string;
   /** Bar, collars and small change plates. */
   chrome: string;
   /** Progress text ("6,1 kg más"): the only colored text, it passes contrast. */
@@ -58,6 +60,7 @@ export const COLORS: Record<ColorScheme, ThemeColors> = {
     core: '#1E8E55',
     onPlate: { push: '#FFFFFF', pull: '#FFFFFF', legs: '#1C2126', core: '#FFFFFF' },
     plateWhite: '#FFFFFF',
+    onPlateWhite: '#1C2126',
     chrome: '#AEB6BB',
     up: '#1B7A49',
     scrim: 'rgba(0, 0, 0, 0.4)',
@@ -77,6 +80,7 @@ export const COLORS: Record<ColorScheme, ThemeColors> = {
     core: '#3CB879',
     onPlate: { push: '#15191C', pull: '#15191C', legs: '#15191C', core: '#15191C' },
     plateWhite: '#D9DEE0',
+    onPlateWhite: '#15191C',
     chrome: '#7C878F',
     up: '#5FD394',
     scrim: 'rgba(0, 0, 0, 0.6)',

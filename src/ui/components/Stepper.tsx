@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useImperativeHandle, useRef, type Ref } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../theme';
@@ -29,6 +29,8 @@ export interface StepperProps {
    */
   size?: 'large' | 'compact';
   style?: StyleProp<ViewStyle>;
+  /** With `entry`: saves a value being typed (e.g. before the form around it is saved). */
+  ref?: Ref<EditableNumberHandle>;
 }
 
 /**
@@ -49,10 +51,12 @@ export function Stepper({
   incrementDisabled,
   size = 'large',
   style,
+  ref,
 }: StepperProps) {
   const { colors, radius, font, space, minTouch } = useTheme();
   const large = size === 'large';
   const field = useRef<EditableNumberHandle>(null);
+  useImperativeHandle(ref, () => ({ commit: () => field.current?.commit() }), []);
   const step = (onPress: () => void) => () => {
     field.current?.commit();
     onPress();
