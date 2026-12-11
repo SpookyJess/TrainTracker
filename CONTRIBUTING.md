@@ -15,6 +15,16 @@ Gracias por querer mejorar TrainTracker. Hay tres formas de ayudar, y ninguna ex
 - tu móvil y su versión de Android o iOS;
 - una captura, si puedes.
 
+## Prueba la app sin descargar el APK
+
+No necesitas el APK publicado para probarla o para comprobar un fallo. Puedes clonar el repositorio y ejecutarla desde tu PC:
+
+- **Con Expo Go**, sin compilar: `npm install` y `npm start`, y escanea el QR con la app Expo Go.
+- **Compilándola tú**, con Android Studio instalado y un móvil por USB o un emulador: `npx expo run:android --variant release`.
+- **En la nube de Expo**, con una cuenta gratuita: `npx eas-cli init --force` para vincularla a tu cuenta y `npx eas-cli build --platform android --profile preview`. No incluyas el cambio de `app.json` en tu pull request.
+
+Los detalles están en el apartado [Pruébala](README.md#-pruébala) del README.
+
 ## Mejora el código
 
 1. Haz un fork del repositorio y crea una rama desde `develop`, con un nombre como `feature/mi-cambio` o `fix/mi-arreglo`.
@@ -24,6 +34,8 @@ Gracias por querer mejorar TrainTracker. Hay tres formas de ayudar, y ninguna ex
    npm install
    npm start
    ```
+
+   Ábrela con Expo Go o, si tu cambio toca algo nativo, compílala con `npx expo run:android`.
 
 3. Haz tu cambio. Antes de subirlo, comprueba que todo pasa:
 
