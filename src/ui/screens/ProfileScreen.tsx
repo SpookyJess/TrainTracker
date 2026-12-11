@@ -61,14 +61,17 @@ const UNITS: { value: WeightUnit; label: StringKey }[] = [
   { value: 'lb', label: 'profile.unitLb' },
 ];
 
+/** "Días por semana": the weekly goal, 1 to 7. */
+const WEEKLY_GOALS = [1, 2, 3, 4, 5, 6, 7];
+
 type Sheet = 'step' | 'language' | null;
 
 /** Extra space above each section heading after the first block. */
 const SECTION_GAP = { marginTop: 8 };
 
 /**
- * Perfil: body data with the BMI, a link to the records, the settings (unit, weight step,
- * language), "Mi gimnasio" (the plates you have and your bar) and the backup. Body data is set with − and +, or by tapping the value to type it.
+ * Perfil: body data with the BMI, a link to the records, the settings (unit, days per week,
+ * weight step, language), "Mi gimnasio" (the plates you have and your bar) and the backup. Body data is set with − and +, or by tapping the value to type it.
  */
 export function ProfileScreen() {
   // Re-render in a new language or unit at once (see i18n.ts).
@@ -184,6 +187,21 @@ export function ProfileScreen() {
               value={settings.unit}
               onChange={changeUnit}
             />
+          </View>
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontFamily: font.family.semibold }}>{t('profile.weeklyGoal')}</Text>
+            <Segmented
+              accessibilityLabel={t('profile.weeklyGoal')}
+              options={WEEKLY_GOALS.map((n) => ({ value: String(n), label: String(n) }))}
+              value={String(settings.weeklyGoal)}
+              onChange={(v) => {
+                selectionHaptic();
+                update({ weeklyGoal: Number(v) });
+              }}
+            />
+            <Text variant="small" muted>
+              {t('profile.weeklyGoalHint')}
+            </Text>
           </View>
           <SettingRow
             title={t('profile.weightStep')}

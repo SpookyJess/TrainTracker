@@ -4,6 +4,7 @@ import {
   changePlan,
   copyRoutineFromPlan,
   getDayDetail,
+  getTodayPlan,
   markPlanDone,
   movePlan,
   planDay,
@@ -12,6 +13,7 @@ import {
   undoPlanStatus,
   type AppDatabase,
   type DayDetail,
+  type PlanView,
   type PlanTarget,
 } from '../../services';
 import { useDatabase } from '../AppDataProvider';
@@ -30,6 +32,15 @@ export function useDayDetail(day: string | null) {
   // Never show another day's content while the new one loads.
   const data = query.data && query.data.day === day ? query.data : undefined;
   return { ...query, data };
+}
+
+/** "Hoy toca": today's plan while it is pending, else null; reloaded on focus and per day. */
+export function useTodayPlan(today: string) {
+  const load = useCallback(
+    (db: AppDatabase): Promise<PlanView | null> => getTodayPlan(db, today),
+    [today],
+  );
+  return useServiceQuery(load);
 }
 
 /**

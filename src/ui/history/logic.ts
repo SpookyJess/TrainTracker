@@ -159,16 +159,11 @@ export function dayLook(d: CalendarDay | undefined): DayLook {
 }
 
 /**
- * Screen reader label of a calendar day: "9 de diciembre, hoy, entrenado: pierna, con
- * actividad" or "12 de diciembre, plan pendiente".
+ * What a screen reader says about a day after its date: "hoy", "entrenado: pierna", "con
+ * actividad", "plan pendiente"... (the calendar and Inicio's week rack share it).
  */
-export function dayA11yLabel(
-  ym: YearMonth,
-  day: number,
-  d: CalendarDay | undefined,
-  isToday: boolean,
-): string {
-  const parts = [t('history.day', { day, month: monthName(ym.month) })];
+export function dayStateParts(d: CalendarDay | undefined, isToday: boolean): string[] {
+  const parts: string[] = [];
   if (isToday) parts.push(t('history.dayState.today'));
   const doneMark = d?.plan?.status === 'done' && !d.gym && !d.activity;
   if (d && (d.gym || d.activity || doneMark)) {
@@ -183,7 +178,22 @@ export function dayA11yLabel(
   if (status === 'pending') parts.push(t('history.dayState.planned'));
   else if (status === 'missed') parts.push(t('history.dayState.missed'));
   else if (status === 'skipped') parts.push(t('history.dayState.skipped'));
-  return parts.join(', ');
+  return parts;
+}
+
+/**
+ * Screen reader label of a calendar day: "9 de diciembre, hoy, entrenado: pierna, con
+ * actividad" or "12 de diciembre, plan pendiente".
+ */
+export function dayA11yLabel(
+  ym: YearMonth,
+  day: number,
+  d: CalendarDay | undefined,
+  isToday: boolean,
+): string {
+  return [t('history.day', { day, month: monthName(ym.month) }), ...dayStateParts(d, isToday)].join(
+    ', ',
+  );
 }
 
 /** What can be done from the day sheet with a day's plan (or lack of one). */

@@ -5,7 +5,7 @@ import type { MonthCalendar } from '../../services';
 import { Icon, Text } from '../components';
 import { PressableScale } from '../components/PressableScale';
 import { t, type StringKey } from '../strings';
-import { useTheme } from '../theme';
+import { useTheme, type ThemeColors } from '../theme';
 import {
   dayA11yLabel,
   dayLook,
@@ -203,36 +203,50 @@ interface DayMarkProps {
   pressed: boolean;
 }
 
+/**
+ * The colors of a day's look: its fill (transparent when none), its ring (null when none) and
+ * the text drawn on it. Shared by the calendar and Inicio's week rack so both read the same.
+ */
+export function lookColors(
+  { fill, ring }: DayLook,
+  colors: ThemeColors,
+  future = false,
+): { fill: string; ring: string | null; text: string } {
+  return {
+    fill:
+      fill === null
+        ? 'transparent'
+        : fill === 'iron'
+          ? colors.ink
+          : fill === 'white'
+            ? colors.plateWhite
+            : colors[fill],
+    ring:
+      ring === null
+        ? null
+        : ring === 'ink'
+          ? colors.ink
+          : ring === 'muted'
+            ? colors.muted
+            : colors[ring],
+    text:
+      fill === null
+        ? future && ring === null
+          ? colors.muted
+          : colors.ink
+        : fill === 'iron'
+          ? colors.bg
+          : fill === 'white'
+            ? colors.onPlateWhite
+            : colors.onPlate[fill],
+  };
+}
+
 /** One day's square: fill, ring, activity dot and today's outline (see dayLook). */
 function DayMark({ day, look, isToday, future, pressed }: DayMarkProps) {
   const { colors, radius, font } = useTheme();
   const { fill, ring, dot } = look;
-  const fillColor =
-    fill === null
-      ? 'transparent'
-      : fill === 'iron'
-        ? colors.ink
-        : fill === 'white'
-          ? colors.plateWhite
-          : colors[fill];
-  const textColor =
-    fill === null
-      ? future && ring === null
-        ? colors.muted
-        : colors.ink
-      : fill === 'iron'
-        ? colors.bg
-        : fill === 'white'
-          ? colors.onPlateWhite
-          : colors.onPlate[fill];
-  const ringColor =
-    ring === null
-      ? null
-      : ring === 'ink'
-        ? colors.ink
-        : ring === 'muted'
-          ? colors.muted
-          : colors[ring];
+  const { fill: fillColor, ring: ringColor, text: textColor } = lookColors(look, colors, future);
   const marked = fill !== null || ring !== null;
   // The white plate keeps its ink rim; a plan is a 2 px ring. Today: an ink border on a plain
   // day, else an outline just outside the mark so the mark keeps its look.

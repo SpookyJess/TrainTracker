@@ -80,6 +80,8 @@ export const es = {
   'count.exercises.other': '{n} ejercicios',
   'count.workouts.one': '{n} entreno',
   'count.workouts.other': '{n} entrenos',
+  'count.weeks.one': '{n} semana',
+  'count.weeks.other': '{n} semanas',
 
   // Inicio.
   'home.headline': 'Hoy toca {name}',
@@ -95,8 +97,9 @@ export const es = {
   'home.emptyBody': 'Guarda tus ejercicios en una rutina y empieza cada entreno con un toque.',
   'home.createRoutine': 'Crear rutina',
   'home.week': 'Esta semana',
-  'home.dayTrained': '{day}, entrenado',
-  'home.dayToday': '{day}, hoy',
+  'home.weekProgress': '{days} de {goal}',
+  'home.weekProgressA11y': '{days} de {goal} días entrenados esta semana',
+  'home.streak': 'Racha: {weeks}',
   'home.otherRoutines': 'Otras rutinas',
 
   // Rutinas.
@@ -335,6 +338,8 @@ export const es = {
   'profile.records': 'Récords',
   'profile.settings': 'Ajustes',
   'profile.units': 'Unidades',
+  'profile.weeklyGoal': 'Días por semana',
+  'profile.weeklyGoalHint': 'Tu racha cuenta las semanas en que llegas a este número.',
   'profile.unitKg': 'kg',
   'profile.unitLb': 'lb',
   'profile.weightStep': 'Salto de peso',
@@ -530,6 +535,8 @@ export const en: Record<StringKey, string> = {
   'count.exercises.other': '{n} exercises',
   'count.workouts.one': '{n} workout',
   'count.workouts.other': '{n} workouts',
+  'count.weeks.one': '{n} week',
+  'count.weeks.other': '{n} weeks',
 
   // Home.
   'home.headline': 'Today: {name}',
@@ -545,8 +552,9 @@ export const en: Record<StringKey, string> = {
   'home.emptyBody': 'Save your exercises in a routine and start each workout with one tap.',
   'home.createRoutine': 'Create routine',
   'home.week': 'This week',
-  'home.dayTrained': '{day}, trained',
-  'home.dayToday': '{day}, today',
+  'home.weekProgress': '{days} of {goal}',
+  'home.weekProgressA11y': '{days} of {goal} training days this week',
+  'home.streak': 'Streak: {weeks}',
   'home.otherRoutines': 'Other routines',
 
   // Routines.
@@ -785,6 +793,8 @@ export const en: Record<StringKey, string> = {
   'profile.records': 'Records',
   'profile.settings': 'Settings',
   'profile.units': 'Units',
+  'profile.weeklyGoal': 'Days per week',
+  'profile.weeklyGoalHint': 'Your streak counts the weeks in which you reach this number.',
   'profile.unitKg': 'kg',
   'profile.unitLb': 'lb',
   'profile.weightStep': 'Weight step',
@@ -910,7 +920,10 @@ export function t(key: StringKey, params?: Record<string, string | number>): str
 }
 
 /** "1 ejercicio" / "3 ejercicios" ("1 exercise" / "3 exercises"). */
-export function tCount(base: 'count.exercises' | 'count.workouts', n: number): string {
+export function tCount(
+  base: 'count.exercises' | 'count.workouts' | 'count.weeks',
+  n: number,
+): string {
   return t(n === 1 ? `${base}.one` : `${base}.other`, { n });
 }
 

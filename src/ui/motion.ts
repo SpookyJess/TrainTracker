@@ -1,7 +1,14 @@
 // Motion tokens. Every animation in the app takes its curve and duration from here, so the
 // whole app moves with one voice. Values follow the expo-animation / animate-expo tables:
 // strong ease-out for UI, the iOS sheet curve for sheets, never ease-in.
-import { cubicBezier, Easing, FadeIn, Keyframe, ReduceMotion } from 'react-native-reanimated';
+import {
+  cubicBezier,
+  Easing,
+  FadeIn,
+  FadeOut,
+  Keyframe,
+  ReduceMotion,
+} from 'react-native-reanimated';
 
 /** Strong ease-out: enters, exits and state changes. */
 export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
@@ -47,3 +54,11 @@ export const CARD_ENTER = new Keyframe({
 
 /** CARD_ENTER under reduce motion: the fade only. */
 export const CARD_ENTER_REDUCED = FadeIn.duration(duration.enter);
+
+/**
+ * A card leaving because of the user's action ("Hoy no" on "Hoy toca"): fades out, 150 ms.
+ * Under reduce motion the system setting skips it.
+ */
+export const CARD_EXIT = FadeOut.duration(duration.state)
+  .easing(EASE_OUT)
+  .reduceMotion(ReduceMotion.System);
