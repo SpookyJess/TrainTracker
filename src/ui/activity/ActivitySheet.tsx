@@ -11,13 +11,11 @@ import {
   type SportRef,
 } from '../../services';
 import { sameSport } from '../../domain/sports';
-import { Button, PressableScale, Sheet, Stepper, Text } from '../components';
+import { Button, Sheet, Stepper, Text } from '../components';
 import type { EditableNumberHandle } from '../components';
 import { dayKey, longDate } from '../format';
 import { successHaptic } from '../haptics';
 import { useActivityActions } from '../hooks/useActivities';
-import { SportIcon } from '../icons/sportIcons';
-import type { SportIconKey } from '../icons/sportShapes';
 import { t } from '../strings';
 import { useTheme } from '../theme';
 import {
@@ -30,10 +28,10 @@ import {
   isChosen,
   needsDefault,
   sportChoices,
-  sportLabel,
   stepDuration,
   type SportChoice,
 } from './logic';
+import { SportGrid } from './SportGrid';
 
 export interface ActivitySheetProps {
   visible: boolean;
@@ -277,23 +275,12 @@ function ActivityForm({ day, initial, onClose, onSaved }: FormProps) {
           <Text style={{ fontFamily: font.family.semibold, paddingHorizontal: space.xs }}>
             {t('activity.sport')}
           </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {choices.map((ref) => (
-              <SportChip
-                key={ref.sport === 'custom' ? `custom:${ref.customName}` : ref.sport}
-                icon={ref.sport}
-                label={sportLabel(ref)}
-                selected={isChosen(choice, ref)}
-                onPress={() => pick(ref)}
-              />
-            ))}
-            <SportChip
-              icon="custom"
-              label={t('activity.other')}
-              selected={choice?.kind === 'other'}
-              onPress={pickOther}
-            />
-          </View>
+          <SportGrid
+            choices={choices}
+            isSelected={(ref) => isChosen(choice, ref)}
+            onPick={pick}
+            other={{ selected: choice?.kind === 'other', onPress: pickOther }}
+          />
           {choice?.kind === 'other' ? (
             <View onLayout={(e) => (otherY.current = e.nativeEvent.layout.y)}>
               <TextInput
@@ -375,52 +362,5 @@ function ActivityForm({ day, initial, onClose, onSaved }: FormProps) {
         ) : null}
       </View>
     </>
-  );
-}
-
-interface SportChipProps {
-  icon: SportIconKey;
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}
-
-/**
- * A sport in the grid: its pictogram and name. Chosen: a sunk fill and an iron border (not the
- * iron fill of other chips, which would swallow the pictogram's ink) and a bold name.
- */
-function SportChip({ icon, label, selected, onPress }: SportChipProps) {
-  const { colors, radius, font } = useTheme();
-  return (
-    <PressableScale
-      accessibilityRole="radio"
-      accessibilityLabel={label}
-      accessibilityState={{ selected, checked: selected }}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 48,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingLeft: 8,
-        paddingRight: 12,
-        borderRadius: radius.row,
-        borderCurve: 'continuous',
-        borderWidth: 1.5,
-        borderColor: selected ? colors.ink : colors.line,
-        backgroundColor: selected || pressed ? colors.sunk : colors.surface,
-      })}
-    >
-      <SportIcon sport={icon} size={28} tile={false} />
-      <Text
-        numberOfLines={1}
-        style={{
-          fontFamily: selected ? font.family.bold : font.family.semibold,
-          fontSize: font.size.small,
-        }}
-      >
-        {label}
-      </Text>
-    </PressableScale>
   );
 }

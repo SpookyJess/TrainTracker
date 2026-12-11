@@ -26,6 +26,8 @@ export interface PlanView {
   id: number;
   day: string;
   status: PlanStatus;
+  /** What the user marked ("Ya lo hice" / "Hoy no"); `status` may differ (fulfilled wins). */
+  storedStatus: 'done' | 'skipped' | null;
   kind: 'routine' | 'sport';
   /** Routine name (current, or as it was when deleted); for a sport, its key or custom name. */
   title: string;
@@ -157,6 +159,7 @@ function toPlanView(
       id: p.id,
       day: p.day,
       status,
+      storedStatus: p.status,
       kind: 'sport',
       title: sport.sport === 'custom' ? (sport.customName ?? '') : sport.sport,
       family: null,
@@ -173,6 +176,7 @@ function toPlanView(
     id: p.id,
     day: p.day,
     status,
+    storedStatus: p.status,
     kind: 'routine',
     title: routine?.name ?? p.routineName ?? snapshot?.name ?? '',
     family: routineFamily(groups),

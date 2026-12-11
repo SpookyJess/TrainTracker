@@ -208,6 +208,7 @@ describe('plans service', () => {
         id: expect.any(Number),
         day: TODAY,
         status: 'pending',
+        storedStatus: null,
         kind: 'routine',
         title: 'Empuje',
         family: 'push',
@@ -218,6 +219,10 @@ describe('plans service', () => {
       });
       await skipPlan(db, TODAY, TODAY);
       expect(await getTodayPlan(db, TODAY)).toBeNull();
+      expect((await getDayDetail(db, TODAY, TODAY)).plan).toMatchObject({
+        status: 'skipped',
+        storedStatus: 'skipped',
+      });
       await undoPlanStatus(db, TODAY);
       await logSession(db, BENCH, '2026-12-11T09:00:00.000Z', SET, r);
       expect(await getTodayPlan(db, TODAY)).toBeNull();
