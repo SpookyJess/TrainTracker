@@ -1,6 +1,7 @@
 import {
   dayKey,
   familyLabel,
+  formatMinutes,
   inlineText,
   lastDoneLabel,
   listText,
@@ -82,5 +83,17 @@ describe('ui format helpers', () => {
     expect(familyLabel('pull')).toBe('pull');
     setLanguage('es');
     expect(familyLabel('pull')).toBe('tirón');
+  });
+});
+
+describe('formatMinutes', () => {
+  beforeAll(() => setLanguage('es'));
+
+  it('shows minutes, whole hours, and hours with minutes', () => {
+    expect(formatMinutes(0)).toBe('0 min');
+    expect(formatMinutes(45)).toBe('45 min');
+    expect(formatMinutes(60)).toBe('1 h');
+    expect(formatMinutes(130)).toBe('2 h 10 min');
+    expect(formatMinutes(3120)).toBe('52 h');
   });
 });

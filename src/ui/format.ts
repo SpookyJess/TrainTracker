@@ -164,3 +164,12 @@ export function metaText(parts: readonly (string | null | undefined)[]): string 
 export function familyLabel(family: MovementFamily): string {
   return t(`family.${family}`);
 }
+
+/** "2 h 10 min", "52 h", "45 min" (minutes rounded; 0 shows "0 min"). */
+export function formatMinutes(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h === 0) return t('duration.m', { m });
+  return m === 0 ? t('duration.h', { h }) : t('duration.hm', { h, m });
+}

@@ -3,13 +3,14 @@
 import type {
   ActivityView,
   CalendarDay,
+  Consistency,
   DayDetail,
   MovementFamily,
   PlanView,
   SessionSummary,
 } from '../../services';
 import { sportLabel } from '../activity/logic';
-import { familyLabel, metaText } from '../format';
+import { familyLabel, formatMinutes, metaText } from '../format';
 import { t, tCount, type StringKey } from '../strings';
 
 /** A calendar month; `month` is 1-12. */
@@ -274,4 +275,41 @@ export function planErrorMessage(e: unknown): string {
   if (/^Routine \d+ not found/.test(message)) return t('plan.error.routineGone');
   if (e instanceof RangeError && /past/.test(message)) return t('plan.error.past');
   return message;
+}
+
+export interface SummaryColumn {
+  key: 'week' | 'month' | 'year';
+  title: string;
+  days: string;
+  time: string;
+}
+
+/** The Semana / Mes / Año columns of the summary table, already formatted. */
+export function summaryColumns(c: Consistency): SummaryColumn[] {
+  return [
+    {
+      key: 'week',
+      title: t('summary.week'),
+      days: t('summary.weekDays', { n: c.week.days, goal: c.week.goal }),
+      time: formatMinutes(c.week.minutes),
+    },
+    {
+      key: 'month',
+      title: t('summary.month'),
+      days: String(c.month.days),
+      time: formatMinutes(c.month.minutes),
+    },
+    {
+      key: 'year',
+      title: t('summary.year'),
+      days: String(c.year.days),
+      time: formatMinutes(c.year.minutes),
+    },
+  ];
+}
+
+/** Share (0..1) of the month's time spent at the gym; null when the month has no time. */
+export function gymShare(month: Consistency['month']): number | null {
+  const total = month.gymMinutes + month.otherMinutes;
+  return total > 0 ? month.gymMinutes / total : null;
 }

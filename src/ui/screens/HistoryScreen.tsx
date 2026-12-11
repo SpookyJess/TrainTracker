@@ -9,6 +9,7 @@ import { ListRow, SectionLabel, Text } from '../components';
 import { dayKey } from '../format';
 import { Calendar } from '../history/Calendar';
 import { DaySheet } from '../history/DaySheet';
+import { Summary } from '../history/Summary';
 import {
   canGoForward,
   monthCount,
@@ -19,6 +20,7 @@ import {
   shiftMonth,
   type YearMonth,
 } from '../history/logic';
+import { useConsistency } from '../hooks/useConsistency';
 import { useHistory } from '../hooks/useHistory';
 import { useLocale } from '../LocaleProvider';
 import { t } from '../strings';
@@ -45,6 +47,11 @@ export function HistoryScreen() {
   const [month, setMonth] = useState<YearMonth>(() => monthOf(today));
   const history = useHistory(month.year, month.month);
   const data = history.data;
+  const consistency = useConsistency(dayKey(today));
+  const reloadAll = () => {
+    void history.reload();
+    void consistency.reload();
+  };
 
   // The day sheet keeps its day while it closes.
   const [daySheet, setDaySheet] = useState({ day: dayKey(today), open: false });
@@ -64,6 +71,8 @@ export function HistoryScreen() {
       <Text variant="title" accessibilityRole="header" style={{ paddingTop: 8 }}>
         {t('history.title')}
       </Text>
+
+      <Summary data={consistency.data} />
 
       <Calendar
         month={month}
@@ -103,7 +112,7 @@ export function HistoryScreen() {
         visible={daySheet.open}
         day={daySheet.day}
         onClose={() => setDaySheet((s) => ({ ...s, open: false }))}
-        onChanged={history.reload}
+        onChanged={reloadAll}
         onOpenSession={(id) => router.push(`/sesion/${id}`)}
         onOpenActivity={(day, initial) => {
           setActivity({ day, initial });
@@ -116,7 +125,7 @@ export function HistoryScreen() {
           day={activity.day}
           initial={activity.initial}
           onClose={() => setActivityOpen(false)}
-          onSaved={history.reload}
+          onSaved={reloadAll}
         />
       ) : null}
     </ScrollView>

@@ -1,5 +1,6 @@
 import {
   compareMonths,
+  gymShare,
   monthCount,
   monthGrid,
   monthTitle,
@@ -7,6 +8,7 @@ import {
   sessionName,
   sessionSubtitle,
   shiftMonth,
+  summaryColumns,
 } from '../history/logic';
 
 describe('history helpers', () => {
@@ -62,5 +64,27 @@ describe('history helpers', () => {
     expect(sessionDay(s)).toBe(9);
     expect(sessionName(null)).toBe('Entreno libre');
     expect(sessionName('Pierna')).toBe('Pierna');
+  });
+});
+
+describe('summary helpers', () => {
+  const c = {
+    week: { days: 2, goal: 3, minutes: 130 },
+    month: { days: 9, minutes: 665, gymMinutes: 420, otherMinutes: 245 },
+    year: { days: 41, minutes: 3120 },
+    streak: { current: 5, best: 8 },
+  };
+
+  it('formats the three columns', () => {
+    expect(summaryColumns(c).map((x) => [x.days, x.time])).toEqual([
+      ['2 de 3', '2 h 10 min'],
+      ['9', '11 h 5 min'],
+      ['41', '52 h'],
+    ]);
+  });
+
+  it('computes the gym share, null without time', () => {
+    expect(gymShare(c.month)).toBeCloseTo(420 / 665);
+    expect(gymShare({ days: 0, minutes: 0, gymMinutes: 0, otherMinutes: 0 })).toBeNull();
   });
 });
