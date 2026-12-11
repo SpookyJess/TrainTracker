@@ -23,10 +23,22 @@ export function Summary({ data }: { data: Consistency | undefined }) {
     gap: space.sm,
   };
 
+  const streakLine = (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text variant="bodyLarge">
+        {t('summary.streak', { weeks: tCount('count.weeks', data.streak.current) })}
+      </Text>
+      <Text variant="bodyLarge" tabular>
+        {t('summary.best', { n: data.streak.best })}
+      </Text>
+    </View>
+  );
+
   if (data.year.days === 0) {
     return (
       <View style={card}>
         <Text muted>{t('summary.empty')}</Text>
+        {data.streak.best > 0 ? streakLine : null}
       </View>
     );
   }
@@ -82,14 +94,7 @@ export function Summary({ data }: { data: Consistency | undefined }) {
         })}
       </View>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text variant="bodyLarge">
-          {t('summary.streak', { weeks: tCount('count.weeks', data.streak.current) })}
-        </Text>
-        <Text variant="bodyLarge" tabular>
-          {t('summary.best', { n: data.streak.best })}
-        </Text>
-      </View>
+      {streakLine}
 
       {share !== null ? (
         <View

@@ -297,6 +297,9 @@ describe('plans service', () => {
         'Otra',
       ]);
       await expect(copyRoutineFromPlan(db, '2026-12-07')).rejects.toThrow();
+      // Once a routine with that name exists (any case), it cannot be copied again.
+      expect((await getDayDetail(db, '2026-12-05', TODAY)).plan?.canCopyRoutine).toBe(false);
+      expect((await getDayDetail(db, '2026-12-06', TODAY)).plan?.canCopyRoutine).toBe(false);
     });
 
     it('a deleted-routine past plan is done when any workout finished that day', async () => {

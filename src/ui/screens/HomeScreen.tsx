@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -38,6 +38,7 @@ import { useActiveWorkout, useStartWorkout } from '../hooks/useActiveWorkout';
 import { useConsistency } from '../hooks/useConsistency';
 import { usePlanActions, useTodayPlan } from '../hooks/usePlans';
 import { useRoutines } from '../hooks/useRoutines';
+import { useToday } from '../hooks/useToday';
 import { useTrainedDays } from '../hooks/useTrainedDays';
 import { useLocale } from '../LocaleProvider';
 import { CARD_EXIT } from '../motion';
@@ -58,7 +59,7 @@ export function HomeScreen() {
   const router = useRouter();
   // Re-render in a new language at once (see i18n.ts).
   useLocale();
-  const now = new Date();
+  const now = useToday();
   const todayKey = dayKey(now);
   const routines = useRoutines();
   const active = useActiveWorkout();
@@ -73,6 +74,8 @@ export function HomeScreen() {
 
   // "Hoy no" hides the card at once (it fades out) while the write goes through.
   const [dismissed, setDismissed] = useState<number | null>(null);
+  // Back on this screen the plan's status is current: forget the optimistic hide.
+  useFocusEffect(useCallback(() => setDismissed(null), []));
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [activityInitial, setActivityInitial] = useState<SportRef | undefined>(undefined);
@@ -178,9 +181,9 @@ export function HomeScreen() {
             onSkip={() => {
               const id = plan.id;
               setDismissed(id);
-              void runPlanWrite(() => planActions.skip(todayKey)).then((ok) => {
-                if (!ok) setDismissed(null);
-              });
+              // Done or failed, the plan's own status decides from here: skipped is not
+              // pending, so the card stays away until it is pending again (undo, Cambiar).
+              void runPlanWrite(() => planActions.skip(todayKey)).then(() => setDismissed(null));
             }}
           />
         </Animated.View>

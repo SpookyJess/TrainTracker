@@ -62,6 +62,11 @@ describe('showsTodayPlan', () => {
     expect(showsTodayPlan(plan({ status: 'done' }), false, null)).toBe(false);
   });
 
+  it('shows the plan again once it is pending and nothing is dismissed (undo skip)', () => {
+    expect(showsTodayPlan(plan({ id: 1, status: 'skipped' }), false, null)).toBe(false);
+    expect(showsTodayPlan(plan({ id: 1 }), false, null)).toBe(true);
+  });
+
   it('shows a new plan after another one was dismissed', () => {
     expect(showsTodayPlan(plan({ id: 2 }), false, 1)).toBe(true);
   });

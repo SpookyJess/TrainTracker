@@ -22,6 +22,7 @@ import {
 } from '../history/logic';
 import { useConsistency } from '../hooks/useConsistency';
 import { useHistory } from '../hooks/useHistory';
+import { useToday } from '../hooks/useToday';
 import { useLocale } from '../LocaleProvider';
 import { t } from '../strings';
 import { useTheme } from '../theme';
@@ -43,7 +44,7 @@ export function HistoryScreen() {
   const router = useRouter();
   const { colors, space } = useTheme();
   const insets = useSafeAreaInsets();
-  const today = new Date();
+  const today = useToday();
   const [month, setMonth] = useState<YearMonth>(() => monthOf(today));
   const history = useHistory(month.year, month.month);
   const data = history.data;

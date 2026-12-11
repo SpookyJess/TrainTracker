@@ -139,16 +139,22 @@ export async function loadDays(
     db,
     plans.flatMap((p) => (p.routineId !== null ? [p.routineId] : [])),
   );
+  const names = new Set(
+    (await db.all<{ name: string }>('SELECT name FROM routines')).map((r) => normName(r.name)),
+  );
   for (const p of plans) {
     const b = bundle(p.day);
-    b.plan = toPlanView(p, info, isFulfilled(p, b.workouts, b.activities), today);
+    b.plan = toPlanView(p, info, names, isFulfilled(p, b.workouts, b.activities), today);
   }
   return new Map([...days.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
+const normName = (name: string): string => name.trim().toLowerCase();
+
 function toPlanView(
   p: PlanRow,
   info: Map<number, { name: string; groups: string[] }>,
+  routineNames: Set<string>,
   fulfilled: boolean,
   today: string,
 ): PlanView {
@@ -183,7 +189,8 @@ function toPlanView(
     routineId: routine ? p.routineId : null,
     sport: null,
     exerciseCount: groups.length,
-    canCopyRoutine: !routine && snapshot !== null,
+    // A routine with the same name already exists: copying again would only duplicate it.
+    canCopyRoutine: !routine && snapshot !== null && !routineNames.has(normName(snapshot.name)),
   };
 }
 
