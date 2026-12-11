@@ -87,7 +87,10 @@ export function DaySheet({
 
   const today = dayKey(new Date());
   const when = dayWhen(day, today);
-  const data = detail.data;
+  // While the sheet closes (the query is off) keep showing the last loaded day.
+  const [kept, setKept] = useState(detail.data);
+  if (detail.data && detail.data !== kept) setKept(detail.data);
+  const data = visible ? detail.data : kept;
   const plan = data?.plan ?? null;
 
   const afterClose = (fn: () => void) => {
@@ -107,8 +110,9 @@ export function DaySheet({
     setBusy(true);
     try {
       await write();
-      detail.reload();
       onChanged();
+      // The summary must show the new state before any mode switch back to it.
+      await detail.reload();
       return true;
     } catch (e) {
       Alert.alert(t('common.error'), planErrorMessage(e));
