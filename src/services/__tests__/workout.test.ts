@@ -601,8 +601,8 @@ describe('workout service', () => {
       expect(
         await listTrainedDays(db, '2026-11-30T00:00:00.000Z', '2026-12-07T00:00:00.000Z'),
       ).toEqual([
-        { day: '2026-12-01', family: 'push' },
-        { day: '2026-12-04', family: 'legs' }, // Europe/Madrid: 23:30Z is the next day
+        { day: '2026-12-01', gym: true, family: 'push', activity: false, plan: null },
+        { day: '2026-12-04', gym: true, family: 'legs', activity: false, plan: null }, // Europe/Madrid: 23:30Z is the next day
       ]);
     });
   });

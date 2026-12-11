@@ -11,6 +11,7 @@ import {
 import type { SqlDatabase } from '../db/SqlDatabase';
 import { routineFamily, type MovementFamily } from '../domain/families';
 import type { ExerciseType } from '../domain/types';
+import { todayKey } from './days';
 
 /** One routine as listed on Inicio and Rutinas. */
 export interface RoutineSummary {
@@ -271,6 +272,8 @@ export async function saveRoutine(
       ]);
       if (!exists) throw new Error(`Routine ${model.id} not found`);
       await renameRoutine(db, model.id, name, now);
+      // Plans keep a copy of the routine's name; keep it in step.
+      await db.run('UPDATE plans SET routine_name = ? WHERE routine_id = ?', [name, model.id]);
     }
     await replaceRoutineExercises(db, id, items, now);
   });
@@ -290,9 +293,28 @@ export async function duplicateRoutineNamed(
   return duplicateRoutine(db, id, now, name);
 }
 
-/** Deletes a routine; its past workouts stay, with no routine. */
-export async function deleteRoutine(db: SqlDatabase, id: number): Promise<void> {
-  await deleteRoutineRow(db, id);
+/**
+ * Deletes a routine; its past workouts stay, with no routine. Its plans before `today` keep
+ * its name and a copy of it (`routine_snapshot`: the editor model without id) so "Copiar
+ * rutina" can recreate it; its plans for `today` and later are deleted. One transaction.
+ */
+export async function deleteRoutine(
+  db: SqlDatabase,
+  id: number,
+  today: string = todayKey(),
+): Promise<void> {
+  await db.transaction(async () => {
+    const exists = await db.get<{ id: number }>('SELECT id FROM routines WHERE id = ?', [id]);
+    if (exists) {
+      const { name, exercises } = await getRoutineEditor(db, id);
+      await db.run(
+        'UPDATE plans SET routine_name = ?, routine_snapshot = ? WHERE routine_id = ? AND day < ?',
+        [name, JSON.stringify({ name, exercises }), id, today],
+      );
+      await db.run('DELETE FROM plans WHERE routine_id = ? AND day >= ?', [id, today]);
+    }
+    await deleteRoutineRow(db, id);
+  });
 }
 
 /** All routines with their counts, muscle groups and last finished workout, by name. */

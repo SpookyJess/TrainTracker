@@ -388,7 +388,7 @@ function pad2(n: number): string {
 }
 
 /** YYYY-MM-DD of an ISO instant in the device's local timezone. */
-function localDay(iso: string): string {
+export function localDay(iso: string): string {
   const d = new Date(iso);
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }

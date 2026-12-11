@@ -1,7 +1,10 @@
 // Public API of the services layer: the only data access the UI (src/ui hooks) may use.
+export * from './activities';
 export * from './bootstrap';
+export * from './consistency';
 export * from './exercises';
 export * from './history';
+export * from './plans';
 export * from './plates';
 export * from './records';
 export * from './routines';

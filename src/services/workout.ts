@@ -10,7 +10,7 @@ import {
   getExerciseHistory,
   getWorkout,
   insertWorkout,
-  listWorkoutDayGroups,
+  localDay,
   reorderWorkoutExercises,
   updateSet,
   writeWorkoutExerciseOrder,
@@ -18,13 +18,16 @@ import {
   type SetRow,
   type WorkoutExerciseDetail,
 } from '../db/workoutRepo';
-import { routineFamily, type MovementFamily } from '../domain/families';
+import type { MovementFamily } from '../domain/families';
 import { suggestNext, type Suggestion, type SuggestionReason } from '../domain/overload';
 import { prefillSets } from '../domain/prefill';
 import { hasAnyValue } from '../domain/stats';
 import type { ExerciseType, LoggedSet, SessionLog, SetKind } from '../domain/types';
 import { roundKg } from '../domain/units';
 import { exerciseImages } from './exercises';
+import { toCalendarDay, type CalendarDay } from './consistency';
+import { dayStartIso, todayKey } from './days';
+import { loadDays } from './plans';
 import { getAppSettings } from './settings';
 
 export type { Suggestion, SuggestionReason };
@@ -721,20 +724,40 @@ export async function discardActiveWorkout(db: SqlDatabase): Promise<void> {
   });
 }
 
-/** A local day with a finished workout, and the movement family of what was trained. */
-export interface TrainedDay {
+/**
+ * A local day of the week rack: its finished workouts (and the movement family of what was
+ * trained), activities and plan, shown like a calendar day.
+ */
+export interface TrainedDay extends Omit<CalendarDay, 'gymFamily'> {
   /** Local YYYY-MM-DD. */
   day: string;
-  /** The family most of the day's exercises belong to; null when it had none. */
+  /** The family most of the day's gym exercises belong to; null when it had none. */
   family: MovementFamily | null;
 }
 
-/** Local days with a finished workout started within [fromIso, toIso], ascending. */
+/**
+ * Local days within [fromIso, toIso] with a finished workout started in that span, an
+ * activity or a plan, ascending. Activities and plans count for the days that start within
+ * [fromIso, toIso). `today` (local YYYY-MM-DD) sets the plans' status.
+ */
 export async function listTrainedDays(
   db: SqlDatabase,
   fromIso: string,
   toIso: string,
+  today: string = todayKey(),
 ): Promise<TrainedDay[]> {
-  const days = await listWorkoutDayGroups(db, fromIso, toIso);
-  return days.map(({ day, muscleGroups }) => ({ day, family: routineFamily(muscleGroups) }));
+  const out: TrainedDay[] = [];
+  for (const [day, b] of await loadDays(db, localDay(fromIso), localDay(toIso), today)) {
+    const start = dayStartIso(day);
+    const wholeDay = start >= fromIso && start < toIso;
+    const bundle = {
+      workouts: b.workouts.filter((w) => w.startedAt >= fromIso && w.startedAt <= toIso),
+      activities: wholeDay ? b.activities : [],
+      plan: wholeDay ? b.plan : null,
+    };
+    if (bundle.workouts.length === 0 && bundle.activities.length === 0 && !bundle.plan) continue;
+    const { gymFamily, ...rest } = toCalendarDay(bundle);
+    out.push({ day, ...rest, family: gymFamily });
+  }
+  return out;
 }

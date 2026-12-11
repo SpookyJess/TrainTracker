@@ -227,7 +227,9 @@ function WeekRack({ todayKey, now }: { todayKey: string; now: Date }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const week = useMemo(() => weekOf(now), [todayKey]);
   const trained = useTrainedDays(week[0].date, week[6].date);
-  const days = new Map((trained.data ?? []).map((d) => [d.day, d.family]));
+  const days = new Map(
+    (trained.data ?? []).filter((d) => d.gym).map((d) => [d.day, d.family] as const),
+  );
   const count = week.filter((d) => days.has(d.key)).length;
 
   return (

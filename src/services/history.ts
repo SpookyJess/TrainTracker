@@ -30,7 +30,8 @@ export interface MonthWorkouts {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function durationMin(startedAt: string, finishedAt: string): number | null {
+/** Whole minutes (rounded) from start to finish of a session; null if unreadable. */
+export function sessionDurationMin(startedAt: string, finishedAt: string): number | null {
   const ms = Date.parse(finishedAt) - Date.parse(startedAt);
   return Number.isFinite(ms) && ms >= 0 ? Math.round(ms / 60000) : null;
 }
@@ -67,7 +68,7 @@ export async function listMonthWorkouts(
       id: r.id,
       name: r.routineName,
       startedAt: r.startedAt,
-      durationMin: durationMin(r.startedAt, r.finishedAt),
+      durationMin: sessionDurationMin(r.startedAt, r.finishedAt),
       exerciseCount: r.exerciseCount,
       family: routineFamily(r.muscleGroups),
     });
