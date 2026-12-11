@@ -1,5 +1,7 @@
 # Cómo contribuir
 
+**Español** · [English](CONTRIBUTING.en.md)
+
 Gracias por querer mejorar TrainTracker. Hay tres formas de ayudar, y ninguna exige saber programar.
 
 ## Propón una idea
